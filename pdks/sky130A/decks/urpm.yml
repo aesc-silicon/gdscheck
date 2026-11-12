@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Ultra-high precision resistor implant.
+rules:
+  - id: urpm.1a
+    check: min_width
+    layers: [urpm]
+    value: 1.27
+  - id: urpm.2
+    check: min_space
+    layers: [urpm]
+    value: 0.84
+  - id: urpm.2
+    check: min_notch
+    layers: [urpm]
+    value: 0.84

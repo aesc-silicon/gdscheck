@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Diffusion and tap.
+rules:
+  - id: difftap.1
+    check: min_width
+    layers: [diffAcrossCe]
+    value: 0.15
+  - id: difftap.1_a
+    check: min_width
+    layers: [diffOffCe]
+    value: 0.15
+  - id: difftap.2
+    check: min_width
+    layers: [diffCore]
+    value: 0.14
+  - id: difftap.1_b
+    check: min_width
+    layers: [tapAcrossCe]
+    value: 0.15
+  - id: difftap.1_c
+    check: min_width
+    layers: [tapPeri]
+    value: 0.15
+  - id: difftap.3
+    check: min_space
+    layers: [diffTap]
+    value: 0.27
+  - id: difftap.3
+    check: min_notch
+    layers: [diffTap]
+    value: 0.27

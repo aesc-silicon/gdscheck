@@ -1,0 +1,30 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Poly.
+rules:
+  - id: poly.1a
+    check: min_width
+    layers: [poly]
+    value: 0.15
+  - id: poly.2
+    check: min_space
+    layers: [polyPeri]
+    value: 0.21
+  - id: poly.2
+    check: min_notch
+    layers: [polyPeri]
+    value: 0.21
+  - id: poly.3
+    check: min_space
+    layers: [polyCoreNarrow]
+    value: 0.16
+    params:
+      facing: x
+  - id: poly.3
+    check: min_space
+    layers: [polyCoreNarrow]
+    value: 0.16
+    params:
+      facing: y

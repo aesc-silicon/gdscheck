@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# High-Vt PMOS resistor implant.
+rules:
+  - id: hvtr.1
+    check: min_width
+    layers: [hvtr]
+    value: 0.38
+  - id: hvtr.2
+    check: min_space
+    layers: [hvtr, hvtp]
+    value: 0.38
+    params:
+      abutting: report
+  - id: hvtr.2_a
+    check: forbidden
+    layers: [hvtr, hvtp]
+    value: 0.0
+    params:
+      op: overlap

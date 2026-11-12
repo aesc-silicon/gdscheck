@@ -1,0 +1,76 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# P+ source/drain implant.
+rules:
+  - id: psdm.1
+    check: min_space
+    layers: [psdmPeri]
+    value: 0.38
+  - id: psdm.1
+    check: min_notch
+    layers: [psdmPeri]
+    value: 0.38
+  - id: psdm.2
+    check: min_width
+    layers: [psdmOffCe]
+    value: 0.38
+  - id: psdm.3
+    check: forbidden
+    layers: [psdmNarrowAcrossCe]
+    value: 0.0
+  - id: psdm.4
+    check: forbidden
+    layers: [psdmGapAcrossCe]
+    value: 0.0
+  - id: psdm.4
+    check: min_space
+    layers: [psdmNearCe]
+    value: 0.38
+    params:
+      facing: none
+    layer_params:
+      gap_outside: ceInterior
+  - id: psdm.5
+    check: min_width
+    layers: [psdmCore]
+    value: 0.29
+  - id: psdm.6
+    check: min_space
+    layers: [psdmCore]
+    value: 0.29
+  - id: psdm.6
+    check: min_notch
+    layers: [psdmCore]
+    value: 0.29
+  - id: psdm.6a
+    check: min_space
+    layers: [psdmCore]
+    value: 0.38
+    params:
+      facing: x
+  - id: psdm.6a
+    check: min_space
+    layers: [psdmCore]
+    value: 0.38
+    params:
+      facing: y
+  - id: psdm.6a
+    check: min_notch
+    layers: [psdmCore]
+    value: 0.38
+    params:
+      facing: x
+  - id: psdm.6a
+    check: min_notch
+    layers: [psdmCore]
+    value: 0.38
+    params:
+      facing: y
+  - id: nsdm_psdm_overlap
+    check: forbidden
+    layers: [psdm, nsdm, diff]
+    value: 0.0
+    params:
+      op: overlap

@@ -1,0 +1,29 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# N-well.
+rules:
+  - id: nwell.1
+    check: min_width
+    layers: [nwell]
+    value: 0.84
+  - id: nwell.2a
+    check: min_space
+    layers: [nwell]
+    value: 1.27
+  - id: nwell.2a
+    check: min_notch
+    layers: [nwell]
+    value: 1.27
+  - id: nwell.6
+    check: min_enclosure
+    layers: [dnwell, nwellHoles]
+    value: 1.03
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: nwell.9
+    check: forbidden
+    layers: [nwellHvOff]
+    value: 0.0

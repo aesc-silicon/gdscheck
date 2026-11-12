@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# P-well drain extension.
+rules:
+  - id: pwde.1
+    check: min_width
+    layers: [pwde]
+    value: 0.84
+  - id: pwde.2
+    check: min_space
+    layers: [pwdeHv]
+    value: 1.27
+  - id: pwde.2
+    check: min_notch
+    layers: [pwdeHv]
+    value: 1.27

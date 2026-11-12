@@ -13,6 +13,9 @@ suites:
   - name: main
     path: suites/main.yml
     description: Full DRC - every deck
+  - name: feol
+    path: suites/feol.yml
+    description: Wells, implants, diffusion, poly and licon
   - name: beol
     path: suites/beol.yml
     description: Local interconnect to met5, vias, MIM and pad
@@ -24,6 +27,72 @@ suites:
     description: Metal touching no via (opt-in upstream)
 
 decks:
+  - name: dnwell
+    path: decks/dnwell.yml
+    description: Deep n-well
+  - name: nwell
+    path: decks/nwell.yml
+    description: N-well
+  - name: hvtp
+    path: decks/hvtp.yml
+    description: High-Vt PMOS implant
+  - name: pwde
+    path: decks/pwde.yml
+    description: P-well drain extension
+  - name: hvtr
+    path: decks/hvtr.yml
+    description: High-Vt PMOS resistor implant
+  - name: lvtn
+    path: decks/lvtn.yml
+    description: Low-Vt implant
+  - name: ncm
+    path: decks/ncm.yml
+    description: N-core implant
+  - name: difftap
+    path: decks/difftap.yml
+    description: Diffusion and tap
+  - name: tunm
+    path: decks/tunm.yml
+    description: Tunnel implant
+  - name: hvi
+    path: decks/hvi.yml
+    description: High-voltage marker
+  - name: hvntm
+    path: decks/hvntm.yml
+    description: High-voltage N tip implant
+  - name: thkox
+    path: decks/thkox.yml
+    description: Thick oxide
+  - name: poly
+    path: decks/poly.yml
+    description: Poly
+  - name: ldntm
+    path: decks/ldntm.yml
+    description: LDMOS n-tip implant
+  - name: rpm
+    path: decks/rpm.yml
+    description: Precision resistor implant
+  - name: urpm
+    path: decks/urpm.yml
+    description: Ultra-high precision resistor implant
+  - name: rdl
+    path: decks/rdl.yml
+    description: Redistribution layer
+  - name: npc
+    path: decks/npc.yml
+    description: Nitride poly cut
+  - name: nsdm
+    path: decks/nsdm.yml
+    description: N+ source/drain implant
+  - name: psdm
+    path: decks/psdm.yml
+    description: P+ source/drain implant
+  - name: licon
+    path: decks/licon.yml
+    description: Contact to diffusion, tap and poly
+  - name: nsm
+    path: decks/nsm.yml
+    description: Nitride seal mask
   - name: li1
     path: decks/li1.yml
     description: Local interconnect
@@ -76,12 +145,70 @@ decks:
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
 waivers:
+  - cells: ["*sky130_sram_*kbyte_*", "*sky130_fd_io__gpiov2_amux",
+            "*sky130_fd_io__simple_pad_and_busses"]
+    rules: [nwell.6]
+    reason: the KLayout deck reads the dnwell enclosure of nwell holes without these cells
   - cells: ["s8cell_ee_plus_sseln_a", "s8cell_ee_plus_sseln_b", "s8cell_ee_plus_sselp_a",
             "s8cell_ee_plus_sselp_b", "s8fs_cmux4_fm"]
     rules: [791_m1.4]
     reason: legacy cells with their own met1 enclosure of mcon (m1.4a)
 
 virtual_layers:
+  # ---- Wells and implants -------------------------------------------------
+  dnwellLv: dnwell not uhvi not vhvi
+  nwellHoles: nwell holes
+  hvMarker: hvi or rdl or uhvi or vhvi
+  nwellHvOff: nwell overlapping hvMarker not hvMarker
+  pwdeHv: pwde and (uhvi or vhvi)
+  lvtnStraddle: lvtn interacting nwell not_inside nwell edges inside_part nwell
+  ldntmCore: ldntm and areaid.ce
+  thkoxPeri: thkox not areaid.ce
+  hviPeri: hvi not areaid.ce
+  hvntmPeri: hvntm not areaid.ce
+  thkoxStraddle: thkox interacting diff not_inside diff edges inside_part diff
+
+  # ---- Diffusion and tap: across, outside and inside the core marker ------
+  # Across the core marker: KLayout reads the marker's own edge as outside it.
+  ceInterior: areaid.ce shrink 0.005
+  diffTap: diff or tap
+  diffAcrossCe: diff rectangle overlapping areaid.ce not_inside ceInterior
+  diffOffCe: diff outside areaid.ce
+  diffCore: diff inside areaid.ce
+  tapAcrossCe: tap rectangle overlapping areaid.ce not_inside ceInterior
+  tapPeri: tap not areaid.ce
+
+  # ---- Poly: the core's minimum-width lines -------------------------------
+  polyPeri: poly not areaid.ce
+  polyCore: poly inside areaid.ce
+  polyCoreNarrow: polyCore interacting (polyCore width_below 0.155)
+
+  # ---- Source/drain implants ----------------------------------------------
+  nsdmPeri: nsdm not areaid.ce
+  nsdmOffCe: nsdm outside areaid.ce
+  nsdmNarrowAcrossCe: nsdm not (nsdm open 0.189) interacting areaid.ce not_inside ceInterior
+  nsdmGapAcrossCe: nsdm close 0.189 not nsdm interacting areaid.ce not_inside ceInterior
+  nsdmNearCe: nsdm and (areaid.ce grow 0.38)
+  nsdmCore: nsdm inside areaid.ce
+  psdmPeri: psdm not areaid.ce
+  psdmOffCe: psdm outside areaid.ce
+  psdmNarrowAcrossCe: psdm not (psdm open 0.189) interacting areaid.ce not_inside ceInterior
+  psdmGapAcrossCe: psdm close 0.189 not psdm interacting areaid.ce not_inside ceInterior
+  psdmNearCe: psdm and (areaid.ce grow 0.38)
+  psdmCore: psdm inside areaid.ce
+
+  # ---- licon --------------------------------------------------------------
+  liconRing: licon1 with_holes
+  liconRectBent: licon1 not liconRing not_rectangle
+  precResistor: (rpm or urpm) and psdm and (poly interacting poly.res)
+  liconOffCe: licon1 outside areaid.ce
+  liconPeriOffRes: liconOffCe not precResistor
+  liconOffRes: licon1 not precResistor
+  liconPeriDiff: liconOffCe and diffTap
+  xfom: diffTap not poly
+  polyLiconCore: licon1 not_overlapping xfom overlapping poly and areaid.ce
+  polyLiconCoreOffNpc: polyLiconCore not npc
+
   # ---- Local interconnect -------------------------------------------------
   li1NotInCore: li1 not_inside areaid.ce
   li1OffCore: li1 not_interacting areaid.ce

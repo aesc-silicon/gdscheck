@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# High-Vt PMOS implant.
+rules:
+  - id: hvtp.1
+    check: min_width
+    layers: [hvtp]
+    value: 0.38
+  - id: hvtp.2
+    check: min_space
+    layers: [hvtp]
+    value: 0.38
+  - id: hvtp.2
+    check: min_notch
+    layers: [hvtp]
+    value: 0.38

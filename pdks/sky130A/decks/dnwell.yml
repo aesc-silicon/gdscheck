@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Deep n-well.
+rules:
+  - id: dnwell.1
+    check: min_width
+    layers: [dnwell]
+    value: 3.0
+  - id: dnwell.2
+    check: min_space
+    layers: [dnwellLv]
+    value: 6.3
+  - id: dnwell.2
+    check: min_notch
+    layers: [dnwellLv]
+    value: 6.3

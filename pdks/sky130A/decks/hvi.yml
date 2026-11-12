@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# High-voltage marker, in the periphery.
+rules:
+  - id: hvi.1
+    check: min_width
+    layers: [hviPeri]
+    value: 0.6
+  - id: hvi.2a
+    check: min_space
+    layers: [hviPeri]
+    value: 0.7
+  - id: hvi.2a
+    check: min_notch
+    layers: [hviPeri]
+    value: 0.7

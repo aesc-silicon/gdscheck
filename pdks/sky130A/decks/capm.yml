@@ -44,6 +44,8 @@ rules:
     check: min_space
     layers: [capm, via3]
     value: 0.14
+    params:
+      abutting: report
   - id: capm.11
     check: min_space
     layers: [met3OffCapm, capm]

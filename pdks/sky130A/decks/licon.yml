@@ -1,0 +1,51 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Contact to diffusion, tap and poly.
+rules:
+  - id: licon.1_c
+    check: forbidden
+    layers: [liconRectBent]
+    value: 0.0
+  - id: MR_licon.SP.1
+    check: min_space
+    layers: [liconPeriOffRes]
+    value: 0.17
+  - id: MR_licon.SP.1
+    check: min_notch
+    layers: [liconPeriOffRes]
+    value: 0.17
+  - id: licon.1
+    check: exact_edge_length
+    layers: [liconOffRes]
+    value: 0.17
+  - id: licon.13
+    check: min_space
+    layers: [liconPeriDiff, npc]
+    value: 0.09
+    params:
+      abutting: report
+  - id: licon.13_a
+    check: forbidden
+    layers: [liconPeriDiff, npc]
+    value: 0.0
+    params:
+      op: overlap
+  - id: licon.17
+    check: forbidden
+    layers: [licon1, poly, diffTap]
+    value: 0.0
+    params:
+      op: overlap
+  - id: licon.6
+    check: min_enclosure
+    layers: [npc, polyLiconCore]
+    value: 0.045
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: licon.6
+    check: forbidden
+    layers: [polyLiconCoreOffNpc]
+    value: 0.0

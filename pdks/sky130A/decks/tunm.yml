@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Tunnel implant, not allowed.
+rules:
+  - id: tunm.1
+    check: min_width
+    layers: [tunm]
+    value: 0.41
+  - id: tunm.2
+    check: min_space
+    layers: [tunm]
+    value: 0.5
+  - id: tunm.2
+    check: min_notch
+    layers: [tunm]
+    value: 0.5
+  - id: MR_tunm.CON.1
+    check: forbidden
+    layers: [tunm]
+    value: 0.0
