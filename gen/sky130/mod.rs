@@ -11,6 +11,7 @@
 //! generator checks the decks against them.
 
 mod beol;
+mod feol;
 
 use crate::helpers::{layer, library, rect, write_gz};
 use gds21::GdsElement;
@@ -128,4 +129,5 @@ pub fn generate(pdk: &PdkConfig) {
         .collect();
     let c = Corpus { pdk, rules };
     beol::generate(&c);
+    feol::generate(&c);
 }

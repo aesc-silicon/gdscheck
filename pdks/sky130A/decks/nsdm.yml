@@ -1,0 +1,70 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# N+ source/drain implant.
+rules:
+  - id: nsdm.1
+    check: min_space
+    layers: [nsdmPeri]
+    value: 0.38
+  - id: nsdm.1
+    check: min_notch
+    layers: [nsdmPeri]
+    value: 0.38
+  - id: nsdm.2
+    check: min_width
+    layers: [nsdmOffCe]
+    value: 0.38
+  - id: nsdm.3
+    check: forbidden
+    layers: [nsdmNarrowAcrossCe]
+    value: 0.0
+  - id: nsdm.4
+    check: forbidden
+    layers: [nsdmGapAcrossCe]
+    value: 0.0
+  - id: nsdm.4
+    check: min_space
+    layers: [nsdmNearCe]
+    value: 0.38
+    params:
+      facing: none
+    layer_params:
+      gap_outside: ceInterior
+  - id: nsdm.5
+    check: min_width
+    layers: [nsdmCore]
+    value: 0.29
+  - id: nsdm.6
+    check: min_space
+    layers: [nsdmCore]
+    value: 0.29
+  - id: nsdm.6
+    check: min_notch
+    layers: [nsdmCore]
+    value: 0.29
+  - id: nsdm.6a
+    check: min_space
+    layers: [nsdmCore]
+    value: 0.38
+    params:
+      facing: x
+  - id: nsdm.6a
+    check: min_space
+    layers: [nsdmCore]
+    value: 0.38
+    params:
+      facing: y
+  - id: nsdm.6a
+    check: min_notch
+    layers: [nsdmCore]
+    value: 0.38
+    params:
+      facing: x
+  - id: nsdm.6a
+    check: min_notch
+    layers: [nsdmCore]
+    value: 0.38
+    params:
+      facing: y

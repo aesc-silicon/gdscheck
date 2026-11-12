@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Nitride poly cut.
+rules:
+  - id: npc.1
+    check: min_width
+    layers: [npc]
+    value: 0.27
+  - id: npc.2
+    check: min_space
+    layers: [npc]
+    value: 0.27
+  - id: npc.2
+    check: min_notch
+    layers: [npc]
+    value: 0.27

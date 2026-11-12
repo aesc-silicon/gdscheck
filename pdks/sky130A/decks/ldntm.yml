@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# LDMOS n-tip implant.
+rules:
+  - id: ldntm.1
+    check: min_width
+    layers: [ldntmCore]
+    value: 0.7
+  - id: ldntm.2
+    check: min_space
+    layers: [ldntmCore]
+    value: 0.7
+  - id: ldntm.2
+    check: min_notch
+    layers: [ldntmCore]
+    value: 0.7

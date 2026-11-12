@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Redistribution layer, not allowed.
+rules:
+  - id: rdl.1
+    check: min_width
+    layers: [rdl]
+    value: 10.0
+  - id: rdl.2
+    check: min_space
+    layers: [rdl]
+    value: 10.0
+  - id: rdl.2
+    check: min_notch
+    layers: [rdl]
+    value: 10.0
+  - id: MR_rdl.CON.1
+    check: forbidden
+    layers: [rdl]
+    value: 0.0

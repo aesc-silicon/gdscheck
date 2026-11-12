@@ -651,6 +651,8 @@ fn capm(c: &Corpus<'_>) {
         v
     };
     c.pair(d, "capm.5", "close", near(vs), near(vs - STEP));
+    // A via drawn against the plate's edge is a space of nothing.
+    c.pair(d, "capm.5", "abut", near(vs), near(0.0));
 
     let ms = c.v("capm.11", "min_space", 0.5);
     let bar = |gap: f64| {
@@ -721,6 +723,8 @@ fn cap2m(c: &Corpus<'_>) {
         v
     };
     c.pair(d, "cap2m.5", "close", near(vs), near(vs - STEP));
+    // A via drawn against the plate's edge is a space of nothing.
+    c.pair(d, "cap2m.5", "abut", near(vs), near(0.0));
 
     let ms = c.v("cap2m.11", "min_space", 0.5);
     let bar = |gap: f64| {

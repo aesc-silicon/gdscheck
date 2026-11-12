@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Low-Vt implant.
+rules:
+  - id: lvtn.1a
+    check: min_width
+    layers: [lvtn]
+    value: 0.38
+  - id: lvtn.2
+    check: min_space
+    layers: [lvtn]
+    value: 0.38
+  - id: lvtn.2
+    check: min_notch
+    layers: [lvtn]
+    value: 0.38
+  - id: MR_lvtn.OVL.2
+    check: forbidden
+    layers: [lvtnStraddle]
+    value: 0.0

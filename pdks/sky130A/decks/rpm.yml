@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Precision resistor implant.
+rules:
+  - id: rpm.1a
+    check: min_width
+    layers: [rpm]
+    value: 1.27
+  - id: rpm.2
+    check: min_space
+    layers: [rpm]
+    value: 0.84
+  - id: rpm.2
+    check: min_notch
+    layers: [rpm]
+    value: 0.84

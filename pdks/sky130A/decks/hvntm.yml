@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# High-voltage N tip implant, in the periphery.
+rules:
+  - id: hvntm.1
+    check: min_width
+    layers: [hvntmPeri]
+    value: 0.7
+  - id: hvntm.2
+    check: min_space
+    layers: [hvntmPeri]
+    value: 0.7
+  - id: hvntm.2
+    check: min_notch
+    layers: [hvntmPeri]
+    value: 0.7

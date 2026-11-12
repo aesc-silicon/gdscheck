@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Nitride seal mask.
+rules:
+  - id: nsm.1
+    check: min_space
+    layers: [nsm]
+    value: 4.0
+  - id: nsm.1
+    check: min_notch
+    layers: [nsm]
+    value: 4.0
+  - id: nsm.2
+    check: min_width
+    layers: [nsm]
+    value: 3.0

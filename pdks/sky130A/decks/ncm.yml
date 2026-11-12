@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# N-core implant.
+rules:
+  - id: ncm.1
+    check: min_width
+    layers: [ncm]
+    value: 0.38
+  - id: ncm.2a
+    check: min_space
+    layers: [ncm]
+    value: 0.38
+  - id: ncm.2a
+    check: min_notch
+    layers: [ncm]
+    value: 0.38

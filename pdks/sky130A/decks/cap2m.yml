@@ -38,6 +38,8 @@ rules:
     check: min_space
     layers: [cap2m, via4]
     value: 0.2
+    params:
+      abutting: report
   - id: cap2m.11
     check: min_space
     layers: [met4OffCap2m, cap2m]

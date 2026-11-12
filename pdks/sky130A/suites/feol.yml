@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+include:
+  - deck: dnwell
+  - deck: nwell
+  - deck: hvtp
+  - deck: pwde
+  - deck: hvtr
+  - deck: lvtn
+  - deck: ncm
+  - deck: difftap
+  - deck: tunm
+  - deck: hvi
+  - deck: hvntm
+  - deck: thkox
+  - deck: poly
+  - deck: ldntm
+  - deck: rpm
+  - deck: urpm
+  - deck: rdl
+  - deck: npc
+  - deck: nsdm
+  - deck: psdm
+  - deck: licon
+  - deck: nsm

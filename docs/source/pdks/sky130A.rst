@@ -14,14 +14,18 @@ metals, with the MIM capacitor options on met3 (``capm``) and met4 (``cap2m``). 
 rules follow the KLayout decks the PDK ships, ``libs.tech/klayout/drc/sky130A_mr.drc``
 and ``met_min_ca_density.lydrc``, and keep their rule ids.
 
-This first release covers the back end of line: li1 through met5, the vias, the MIM
-capacitors, the pad and the metal density. The front end (wells, diffusion, poly,
-licon, implants) is not yet checked.
+The decks cover the KLayout deck's front and back end of line and the metal density.
+The device rules only magic's deck (``magic/sky130A-drc.tech``) has, and the antenna
+rules, are not yet checked.
 
 ======== ==========================================================================
 Suite    Decks
 ======== ==========================================================================
-main     ``beol`` and ``density``
+main     ``feol``, ``beol`` and ``density``
+feol     ``dnwell``, ``nwell``, the implants and markers (``hvtp``, ``hvtr``,
+         ``lvtn``, ``ncm``, ``pwde``, ``tunm``, ``ldntm``, ``rpm``, ``urpm``,
+         ``npc``, ``nsdm``, ``psdm``, ``nsm``, ``rdl``, ``hvi``, ``hvntm``),
+         ``difftap``, ``thkox``, ``poly``, ``licon``
 beol     ``li1``, ``mcon``, ``met1`` … ``met5``, ``via`` … ``via4``, ``capm``,
          ``cap2m``, ``pad``
 density  ``density``: each metal's density over ``prBoundary`` (235/4)
@@ -44,6 +48,21 @@ Reading the KLayout deck
   ``met4Huge``), and a two-layer space from it to the metal. A plate exactly 3 µm
   across is not wide; a wide plate's corners count, and so does a wall that a narrow
   wire attached to it cuts.
+* Two different layers drawn edge to edge are a ``separation`` of nothing, which
+  KLayout reports (``hvtr.2``, ``licon.13``, ``capm.5``, ``cap2m.5``:
+  ``abutting: report``).
+* "Across ``areaid:ce``" (``difftap.1``, ``nsdm.3``/``.4``, ``psdm.3``/``.4``) is a
+  marker that touches the core marker and is not wholly inside it, where KLayout counts
+  the core marker's own edge as outside it: a bar inside the core that ends on its edge
+  is across it. The narrow parts are ``nsdm not (nsdm open 0.189)``, the gaps ``nsdm
+  close 0.189 not nsdm``, kept where they touch the marker and are not inside it shrunk
+  by a grid step; a corner-to-corner gap is a ``facing: none`` space near the marker.
+* ``poly.3``, KLayout's projection space between the core's minimum-width poly lines,
+  is two ``min_space`` entries, ``facing: x`` and ``facing: y``; ``nsdm.6a`` and
+  ``psdm.6a``, its parallel-edge space, add the two ``min_notch`` ones.
+* A layer that must not straddle another (``MR_lvtn.OVL.2``, ``MR_thkox.CON.1``) reads
+  the straddling shape's edges inside the other, as KLayout does: one drawn against the
+  other's edge from outside straddles it, one covering it whole does not.
 * KLayout's maximum widths ("at least ``v`` + 0.005") are ``max_width v`` on the 5 nm
   grid.
 * Vias in the seal ring are the ring-shaped ones (``with_holes``) and have their own
@@ -60,11 +79,18 @@ Differences from KLayout
 * KLayout leaves the met1 of five legacy cells out of ``791_m1.4`` by name; here the
   PDK waives ``791_m1.4`` in those cells, so their findings are reported as waived
   rather than dropped.
+* KLayout leaves the nwell of the SRAM macros and of two IO cells out of ``nwell.6``; here
+  ``nwell.6`` is waived in those cells.
 * ``m1.4a``, the looser enclosure those cells get instead, holds only inside them, and
   the engine cannot scope a rule to named cells; it is not checked.
 * ``cap2m.2b_a`` repeats ``cap2m.2b`` word for word, and ``cap2m.3`` as upstream
   writes it measures met4 inside cap2m, the reverse of its description; neither is
   checked, and ``cap2m.3_a`` carries the enclosure.
+* A capm drawn against the edge of a met3 it does not sit on is a ``capm.3`` enclosure
+  of nothing to KLayout; here a capm that does not overlap a met3 is not measured
+  against it.
+* A corner-to-corner nsdm or psdm gap outside the core marker, within 0.38 µm of it but
+  not touching it, is reported as ``nsdm.4``/``psdm.4`` as well as ``.1``.
 * A notch inside a plate wider than 3 µm, between two of its own parts, is checked at
   the narrow space, not the wide one.
 * Marker counts differ: a bar too narrow is marked on both walls, where KLayout marks

@@ -19,15 +19,18 @@ fn ids(pdk: &gdscheck::pdk::PdkConfig, suite: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn main_is_beol_and_density() {
+fn main_is_feol_beol_and_density() {
     let pdk = gdscheck::pdk::PdkConfig::for_process(PDK).expect("PDK loads");
-    let (beol, density) = (ids(&pdk, "beol"), ids(&pdk, "density"));
-    assert!(
-        beol.is_disjoint(&density),
-        "a rule in both beol and density"
-    );
-    let both: BTreeSet<String> = beol.union(&density).cloned().collect();
-    assert_eq!(ids(&pdk, "main"), both);
+    let parts = ["feol", "beol", "density"].map(|s| ids(&pdk, s));
+    let mut all = BTreeSet::new();
+    for part in &parts {
+        assert!(
+            all.is_disjoint(part),
+            "a rule in two of feol, beol and density"
+        );
+        all.extend(part.iter().cloned());
+    }
+    assert_eq!(ids(&pdk, "main"), all);
     assert!(ids(&pdk, "floating").is_disjoint(&ids(&pdk, "main")));
 }
 
@@ -89,12 +92,13 @@ fn pattern(deck: &str, rule: &str, case: &str, count: usize, ignore: &[&str]) {
 
 /// The MIM on met4.
 #[rstest]
-#[case("cap2m.11", "met4", 1)]
 #[case("cap2m.1", "narrow", 2)]
+#[case("cap2m.11", "met4", 1)]
 #[case("cap2m.2a", "close", 1)]
 #[case("cap2m.2b", "plates", 1)]
 #[case("cap2m.3_a", "short", 1)]
 #[case("cap2m.4", "short", 1)]
+#[case("cap2m.5", "abut", 1)]
 #[case("cap2m.5", "close", 1)]
 fn cap2m(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("cap2m", rule, case, count, &[]);
@@ -103,13 +107,14 @@ fn cap2m(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 /// The MIM on met3. A met3 within 0.5 µm of a capm is within 1.2 µm of its bottom
 /// plate, so capm.11 always brings capm.2b_a.
 #[rstest]
-#[case("capm.11", "met3", 1)]
 #[case("capm.1", "narrow", 2)]
+#[case("capm.11", "met3", 1)]
 #[case("capm.2a", "close", 1)]
-#[case("capm.2b_a", "met3", 1)]
 #[case("capm.2b", "plates", 1)]
+#[case("capm.2b_a", "met3", 1)]
 #[case("capm.3", "short", 1)]
 #[case("capm.4", "short", 1)]
+#[case("capm.5", "abut", 1)]
 #[case("capm.5", "close", 1)]
 fn capm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     let ignore: &[&str] = match rule {
@@ -131,6 +136,35 @@ fn density(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("density", rule, case, count, &[]);
 }
 
+/// Diffusion and tap, outside, inside and across the core marker, whose own edge
+/// KLayout reads as outside it. A narrow tap across the marker is narrow outside it as
+/// well, so difftap.1_b brings difftap.1_c.
+#[rstest]
+#[case("difftap.1", "across", 2)]
+#[case("difftap.1", "edge", 2)]
+#[case("difftap.1_a", "narrow", 2)]
+#[case("difftap.1_b", "across", 2)]
+#[case("difftap.1_b", "edge", 2)]
+#[case("difftap.1_c", "narrow", 2)]
+#[case("difftap.2", "core", 2)]
+#[case("difftap.3", "close", 1)]
+fn difftap(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match rule {
+        "difftap.1_b" => &["difftap.1_c"],
+        _ => &[],
+    };
+    pattern("difftap", rule, case, count, ignore);
+}
+
+/// Deep n-well; its space is not checked under a 20 V marker.
+#[rstest]
+#[case("dnwell.1", "narrow", 2)]
+#[case("dnwell.2", "close", 1)]
+#[case("dnwell.2", "uhvi", 1)]
+fn dnwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("dnwell", rule, case, count, &[]);
+}
+
 /// A metal touching no via.
 #[rstest]
 #[case("m1.x", "alone", 1)]
@@ -142,29 +176,102 @@ fn floating(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("floating", rule, case, count, &[]);
 }
 
+/// The high-voltage marker in the periphery.
+#[rstest]
+#[case("hvi.1", "narrow", 2)]
+#[case("hvi.2a", "close", 1)]
+fn hvi(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("hvi", rule, case, count, &[]);
+}
+
+/// The high-voltage N tip implant in the periphery.
+#[rstest]
+#[case("hvntm.1", "narrow", 2)]
+#[case("hvntm.2", "close", 1)]
+fn hvntm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("hvntm", rule, case, count, &[]);
+}
+
+/// The high-Vt PMOS implant.
+#[rstest]
+#[case("hvtp.1", "narrow", 2)]
+#[case("hvtp.2", "close", 1)]
+fn hvtp(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("hvtp", rule, case, count, &[]);
+}
+
+/// The high-Vt resistor implant, apart from hvtp: drawn edge to edge is a space of
+/// nothing.
+#[rstest]
+#[case("hvtr.1", "narrow", 2)]
+#[case("hvtr.2", "abut", 1)]
+#[case("hvtr.2", "close", 1)]
+#[case("hvtr.2_a", "overlap", 1)]
+fn hvtr(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("hvtr", rule, case, count, &[]);
+}
+
+/// The LDMOS n-tip implant in the core.
+#[rstest]
+#[case("ldntm.1", "narrow", 2)]
+#[case("ldntm.2", "close", 1)]
+fn ldntm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("ldntm", rule, case, count, &[]);
+}
+
 /// Local interconnect, outside and inside the core marker, and its resistor.
 #[rstest]
+#[case("MR_li.WID.4", "narrow", 2)]
 #[case("li.1", "narrow", 2)]
 #[case("li.3", "close", 1)]
 #[case("li.5", "opposite", 1)]
 #[case("li.6", "small", 1)]
 #[case("li.7", "close", 1)]
 #[case("li.8", "narrow", 2)]
-#[case("MR_li.WID.4", "narrow", 2)]
 fn li1(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("li1", rule, case, count, &[]);
+}
+
+/// The licon: its size, its shape, its space, npc beside it on diffusion and around
+/// it on core poly, and never on poly and diffusion at once. A bent licon has edges
+/// longer than 0.17 µm, so licon.1_c brings licon.1.
+#[rstest]
+#[case("MR_licon.SP.1", "close", 1)]
+#[case("licon.1", "size", 2)]
+#[case("licon.13", "abut", 1)]
+#[case("licon.13", "close", 1)]
+#[case("licon.13_a", "overlap", 1)]
+#[case("licon.17", "gate", 1)]
+#[case("licon.1_c", "ell", 1)]
+#[case("licon.6", "short", 2)]
+#[case("licon.6", "uncovered", 1)]
+fn licon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match rule {
+        "licon.1_c" => &["licon.1"],
+        _ => &[],
+    };
+    pattern("licon", rule, case, count, ignore);
+}
+
+/// The low-Vt implant, inside or outside nwell, not across it.
+#[rstest]
+#[case("MR_lvtn.OVL.2", "straddle", 3)]
+#[case("lvtn.1a", "narrow", 2)]
+#[case("lvtn.2", "close", 1)]
+fn lvtn(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("lvtn", rule, case, count, &[]);
 }
 
 /// The contact: a bent one also breaks its maximum length; a seal-ring one has its own
 /// width, maximum width and marker.
 #[rstest]
+#[case("ct.1", "ell", 1)]
 #[case("ct.1_a", "narrow", 2)]
 #[case("ct.1_b", "long", 1)]
-#[case("ct.1", "ell", 1)]
 #[case("ct.2", "close", 1)]
+#[case("ct.3", "ring", 8)]
 #[case("ct.3_a", "ring", 1)]
 #[case("ct.3_b", "ring", 1)]
-#[case("ct.3", "ring", 8)]
 #[case("ct.4", "uncovered", 1)]
 fn mcon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     let ignore: &[&str] = match rule {
@@ -201,9 +308,9 @@ fn met1(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("m2.3ab", "tail", 1)]
 #[case("m2.3ab", "three", 1)]
 #[case("m2.3ab", "wide", 1)]
+#[case("m2.4", "short", 1)]
 #[case("m2.4_a", "uncovered", 1)]
 #[case("m2.4_b", "core", 1)]
-#[case("m2.4", "short", 1)]
 #[case("m2.5", "opposite", 1)]
 #[case("m2.6", "small", 1)]
 #[case("m2.7", "hole", 1)]
@@ -219,8 +326,8 @@ fn met2(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("m3.3cd", "tail", 1)]
 #[case("m3.3cd", "three", 1)]
 #[case("m3.3cd", "wide", 1)]
-#[case("m3.4_a", "uncovered", 1)]
 #[case("m3.4", "short", 1)]
+#[case("m3.4_a", "uncovered", 1)]
 #[case("m3.6", "small", 1)]
 #[case("m3.7", "hole", 1)]
 fn met3(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
@@ -231,8 +338,8 @@ fn met3(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[rstest]
 #[case("m4.1", "narrow", 2)]
 #[case("m4.2", "close", 1)]
-#[case("m4.3_a", "uncovered", 1)]
 #[case("m4.3", "short", 1)]
+#[case("m4.3_a", "uncovered", 1)]
 #[case("m4.4a", "small", 1)]
 #[case("m4.5ab", "corner", 1)]
 #[case("m4.5ab", "tail", 1)]
@@ -248,8 +355,8 @@ fn met4(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[rstest]
 #[case("m5.1", "narrow", 2)]
 #[case("m5.2", "close", 1)]
-#[case("m5.3_a", "uncovered", 1)]
 #[case("m5.3", "short", 1)]
+#[case("m5.3_a", "uncovered", 1)]
 #[case("m5.4", "small", 1)]
 #[case("m5.7", "hole", 1)]
 fn met5(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
@@ -260,6 +367,56 @@ fn met5(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("met5", rule, case, count, ignore);
 }
 
+/// The n-core implant.
+#[rstest]
+#[case("ncm.1", "narrow", 2)]
+#[case("ncm.2a", "close", 1)]
+fn ncm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("ncm", rule, case, count, &[]);
+}
+
+/// The nitride poly cut.
+#[rstest]
+#[case("npc.1", "narrow", 2)]
+#[case("npc.2", "close", 1)]
+fn npc(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("npc", rule, case, count, &[]);
+}
+
+/// The N+ implant in the periphery, the core, and across the core marker's edge,
+/// which KLayout reads as outside the marker.
+#[rstest]
+#[case("nsdm.1", "close", 1)]
+#[case("nsdm.2", "narrow", 2)]
+#[case("nsdm.3", "across", 1)]
+#[case("nsdm.3", "edge", 1)]
+#[case("nsdm.4", "across", 1)]
+#[case("nsdm.4", "notch", 1)]
+#[case("nsdm.5", "core", 2)]
+#[case("nsdm.6", "corner", 1)]
+#[case("nsdm.6a", "core", 1)]
+fn nsdm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("nsdm", rule, case, count, &[]);
+}
+
+/// The nitride seal mask.
+#[rstest]
+#[case("nsm.1", "close", 1)]
+#[case("nsm.2", "narrow", 2)]
+fn nsm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("nsm", rule, case, count, &[]);
+}
+
+/// N-well, the dnwell enclosure of its holes, and the high-voltage marker over it.
+#[rstest]
+#[case("nwell.1", "narrow", 2)]
+#[case("nwell.2a", "close", 1)]
+#[case("nwell.6", "pocket", 1)]
+#[case("nwell.9", "marker", 1)]
+fn nwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("nwell", rule, case, count, &[]);
+}
+
 /// The pad space and the module-cut marker.
 #[rstest]
 #[case("moduleCut.1", "marker", 1)]
@@ -268,17 +425,124 @@ fn pad(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("pad", rule, case, count, &[]);
 }
 
+/// Poly; in the core, minimum-width lines may run closer.
+#[rstest]
+#[case("poly.1a", "narrow", 2)]
+#[case("poly.2", "close", 1)]
+#[case("poly.3", "core", 1)]
+fn poly(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("poly", rule, case, count, &[]);
+}
+
+/// As nsdm, and never over diffusion together with nsdm.
+#[rstest]
+#[case("nsdm_psdm_overlap", "diff", 1)]
+#[case("psdm.1", "close", 1)]
+#[case("psdm.2", "narrow", 2)]
+#[case("psdm.3", "across", 1)]
+#[case("psdm.3", "edge", 1)]
+#[case("psdm.4", "across", 1)]
+#[case("psdm.4", "notch", 1)]
+#[case("psdm.5", "core", 2)]
+#[case("psdm.6", "corner", 1)]
+#[case("psdm.6a", "core", 1)]
+fn psdm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("psdm", rule, case, count, &[]);
+}
+
+/// The p-well drain extension; its space holds under a 20 V marker.
+#[rstest]
+#[case("pwde.1", "narrow", 2)]
+#[case("pwde.2", "vhvi", 1)]
+fn pwde(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("pwde", rule, case, count, &[]);
+}
+
+/// The redistribution layer: prohibited, so every fixture of it also breaks
+/// MR_rdl.CON.1.
+#[rstest]
+#[case("MR_rdl.CON.1", "present", 1)]
+#[case("rdl.1", "narrow", 2)]
+#[case("rdl.2", "close", 1)]
+fn rdl(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match rule {
+        "rdl.1" => &["MR_rdl.CON.1"],
+        "rdl.2" => &["MR_rdl.CON.1"],
+        _ => &[],
+    };
+    pattern("rdl", rule, case, count, ignore);
+}
+
+/// The precision resistor implant.
+#[rstest]
+#[case("rpm.1a", "narrow", 2)]
+#[case("rpm.2", "close", 1)]
+fn rpm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("rpm", rule, case, count, &[]);
+}
+
+/// Thick oxide in the periphery, inside or outside diffusion.
+#[rstest]
+#[case("MR_thkox.CON.1", "straddle", 3)]
+#[case("thkox.1", "narrow", 2)]
+#[case("thkox.2", "close", 1)]
+fn thkox(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("thkox", rule, case, count, &[]);
+}
+
+/// The tunnel implant: prohibited, so every fixture of it also breaks MR_tunm.CON.1.
+#[rstest]
+#[case("MR_tunm.CON.1", "present", 1)]
+#[case("tunm.1", "narrow", 2)]
+#[case("tunm.2", "close", 1)]
+fn tunm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match rule {
+        "tunm.1" => &["MR_tunm.CON.1"],
+        "tunm.2" => &["MR_tunm.CON.1"],
+        _ => &[],
+    };
+    pattern("tunm", rule, case, count, ignore);
+}
+
+/// The ultra-high precision resistor implant.
+#[rstest]
+#[case("urpm.1a", "narrow", 2)]
+#[case("urpm.2", "close", 1)]
+fn urpm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("urpm", rule, case, count, &[]);
+}
+
+/// The via: a bent one also breaks its maximum length.
+#[rstest]
+#[case("via.1a", "ell", 1)]
+#[case("via.1a_a", "narrow", 2)]
+#[case("via.1a_b", "long", 1)]
+#[case("via.2", "close", 1)]
+#[case("via.3", "ring", 8)]
+#[case("via.3_a", "ring", 1)]
+#[case("via.3_b", "ring", 1)]
+#[case("via.4a", "short", 1)]
+#[case("via.4a_a", "uncovered", 1)]
+#[case("via.5a", "opposite", 1)]
+fn via(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match rule {
+        "via.1a" => &["via.1a_b"],
+        _ => &[],
+    };
+    pattern("via", rule, case, count, ignore);
+}
+
 /// The via2: a bent one also breaks its maximum length.
 #[rstest]
+#[case("via2.1a", "ell", 1)]
 #[case("via2.1a_a", "narrow", 2)]
 #[case("via2.1a_b", "long", 1)]
-#[case("via2.1a", "ell", 1)]
 #[case("via2.2", "close", 1)]
+#[case("via2.3", "ring", 8)]
 #[case("via2.3_a", "ring", 1)]
 #[case("via2.3_b", "ring", 1)]
-#[case("via2.3", "ring", 8)]
-#[case("via2.4_a", "uncovered", 1)]
 #[case("via2.4", "short", 1)]
+#[case("via2.4_a", "uncovered", 1)]
 #[case("via2.5", "opposite", 1)]
 fn via2(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     let ignore: &[&str] = match rule {
@@ -290,12 +554,12 @@ fn via2(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 
 /// The via3: a bent one also breaks its maximum length.
 #[rstest]
+#[case("via3.1", "ell", 1)]
 #[case("via3.1_a", "narrow", 2)]
 #[case("via3.1_b", "long", 1)]
-#[case("via3.1", "ell", 1)]
 #[case("via3.2", "close", 1)]
-#[case("via3.4_a", "uncovered", 1)]
 #[case("via3.4", "short", 1)]
+#[case("via3.4_a", "uncovered", 1)]
 #[case("via3.5", "opposite", 1)]
 fn via3(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     let ignore: &[&str] = match rule {
@@ -307,39 +571,19 @@ fn via3(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 
 /// The via4: a bent one also breaks its maximum length.
 #[rstest]
+#[case("via4.1", "ell", 1)]
 #[case("via4.1_a", "narrow", 2)]
 #[case("via4.1_b", "long", 1)]
-#[case("via4.1", "ell", 1)]
 #[case("via4.2", "close", 1)]
+#[case("via4.3", "ring", 8)]
 #[case("via4.3_a", "ring", 1)]
 #[case("via4.3_b", "ring", 1)]
-#[case("via4.3", "ring", 8)]
-#[case("via4.4_a", "uncovered", 1)]
 #[case("via4.4", "short", 1)]
+#[case("via4.4_a", "uncovered", 1)]
 fn via4(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     let ignore: &[&str] = match rule {
         "via4.1" => &["via4.1_b"],
         _ => &[],
     };
     pattern("via4", rule, case, count, ignore);
-}
-
-/// The via: a bent one also breaks its maximum length.
-#[rstest]
-#[case("via.1a_a", "narrow", 2)]
-#[case("via.1a_b", "long", 1)]
-#[case("via.1a", "ell", 1)]
-#[case("via.2", "close", 1)]
-#[case("via.3_a", "ring", 1)]
-#[case("via.3_b", "ring", 1)]
-#[case("via.3", "ring", 8)]
-#[case("via.4a_a", "uncovered", 1)]
-#[case("via.4a", "short", 1)]
-#[case("via.5a", "opposite", 1)]
-fn via(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
-    let ignore: &[&str] = match rule {
-        "via.1a" => &["via.1a_b"],
-        _ => &[],
-    };
-    pattern("via", rule, case, count, ignore);
 }
