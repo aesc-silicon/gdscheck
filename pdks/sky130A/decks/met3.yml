@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Metal 3.
+rules:
+  - id: m3.1
+    check: min_width
+    layers: [met3]
+    value: 0.3
+  - id: m3.2
+    check: min_space
+    layers: [met3]
+    value: 0.3
+  - id: m3.2
+    check: min_notch
+    layers: [met3]
+    value: 0.3
+  - id: m3.3cd
+    check: min_space
+    layers: [met3Huge, met3]
+    value: 0.4
+  - id: m3.4
+    check: min_enclosure
+    layers: [met3, via2]
+    value: 0.065
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: m3.4_a
+    check: forbidden
+    layers: [via2OffMet3]
+    value: 0.0
+  - id: m3.6
+    check: min_area
+    layers: [met3]
+    value: 0.24
+  - id: m3.7
+    check: min_area
+    layers: [met3]
+    value: 0.2
+    params:
+      scope: hole

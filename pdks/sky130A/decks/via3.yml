@@ -1,0 +1,44 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Via from met3 to met4.
+rules:
+  - id: via3.1
+    check: forbidden
+    layers: [via3RectNoMtBent]
+    value: 0.0
+  - id: via3.1_a
+    check: min_width
+    layers: [via3RectNoMt]
+    value: 0.2
+  - id: via3.1_b
+    check: max_length
+    layers: [via3RectNoMt]
+    value: 0.2
+  - id: via3.2
+    check: min_space
+    layers: [via3]
+    value: 0.2
+  - id: via3.2
+    check: min_notch
+    layers: [via3]
+    value: 0.2
+  - id: via3.4
+    check: min_enclosure
+    layers: [met3, via3]
+    value: 0.06
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: via3.4_a
+    check: forbidden
+    layers: [via3OffMet3]
+    value: 0.0
+  - id: via3.5
+    check: min_enclosure
+    layers: [met3, via3]
+    value: 0.09
+    params:
+      sides: opposite
+      interacting_only: 1

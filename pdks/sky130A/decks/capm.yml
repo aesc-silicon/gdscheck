@@ -1,0 +1,50 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# MIM capacitor on met3.
+rules:
+  - id: capm.1
+    check: min_width
+    layers: [capm]
+    value: 1.0
+  - id: capm.2a
+    check: min_space
+    layers: [capm]
+    value: 0.84
+  - id: capm.2a
+    check: min_notch
+    layers: [capm]
+    value: 0.84
+  - id: capm.2b
+    check: min_space
+    layers: [capmBottomPlate]
+    value: 1.2
+    layer_params:
+      gap_outside: met3
+  - id: capm.2b_a
+    check: min_space
+    layers: [met3OffBottomPlate, capmBottomPlate]
+    value: 1.2
+  - id: capm.3
+    check: min_enclosure
+    layers: [met3, capm]
+    value: 0.14
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: capm.4
+    check: min_enclosure
+    layers: [capm, via3]
+    value: 0.14
+    params:
+      metric: euclidian
+      interacting_only: 1
+  - id: capm.5
+    check: min_space
+    layers: [capm, via3]
+    value: 0.14
+  - id: capm.11
+    check: min_space
+    layers: [met3OffCapm, capm]
+    value: 0.5

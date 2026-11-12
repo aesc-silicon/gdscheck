@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Every deck but the opt-in floating-metal one.
+include:
+  - deck: li1
+  - deck: mcon
+  - deck: met1
+  - deck: via
+  - deck: met2
+  - deck: via2
+  - deck: met3
+  - deck: via3
+  - deck: met4
+  - deck: via4
+  - deck: met5
+  - deck: capm
+  - deck: cap2m
+  - deck: pad
+  - deck: density

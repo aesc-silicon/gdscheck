@@ -10,6 +10,7 @@ mod gt;
 mod helpers;
 mod ihp_sg13cmos5l;
 mod ihp_sg13g2;
+mod sky130;
 
 use clap::Parser;
 use gdscheck::pdk::PdkConfig;
@@ -45,6 +46,7 @@ fn main() {
         "IHP SG13G2" => ihp_sg13g2::generate(&pdk),
         "IHP SG13CMOS5L" => ihp_sg13cmos5l::generate(&pdk),
         "GlobalFoundries GF180MCU (variant D)" => gf180mcuD::generate(&pdk),
+        "SkyWater SKY130 (variant A)" => sky130::generate(&pdk),
         "Engine" => engine::generate(&pdk),
         other => {
             eprintln!("No generator available for PDK '{other}'");

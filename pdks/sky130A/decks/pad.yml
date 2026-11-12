@@ -1,0 +1,18 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Pad opening and the module-cut marker.
+rules:
+  - id: pad.2
+    check: min_space
+    layers: [pad]
+    value: 1.27
+  - id: pad.2
+    check: min_notch
+    layers: [pad]
+    value: 1.27
+  - id: moduleCut.1
+    check: forbidden
+    layers: [areaid.mt]
+    value: 0.0

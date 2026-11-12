@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Metal density over the chip boundary: at least 40 % clear (24 % on met5).
+rules:
+  - id: li1.pd.1d
+    check: max_density
+    layers: [li1Density]
+    value: 60.0
+    layer_params:
+      boundary: prBoundary
+  - id: m1.pd.1d
+    check: max_density
+    layers: [met1Density]
+    value: 60.0
+    layer_params:
+      boundary: prBoundary
+  - id: m2.pd.1d
+    check: max_density
+    layers: [met2Density]
+    value: 60.0
+    layer_params:
+      boundary: prBoundary
+  - id: m3.pd.1d
+    check: max_density
+    layers: [met3Density]
+    value: 60.0
+    layer_params:
+      boundary: prBoundary
+  - id: m4.pd.1d
+    check: max_density
+    layers: [met4Density]
+    value: 60.0
+    layer_params:
+      boundary: prBoundary
+  - id: m5.pd.1d
+    check: max_density
+    layers: [met5Density]
+    value: 76.0
+    layer_params:
+      boundary: prBoundary
