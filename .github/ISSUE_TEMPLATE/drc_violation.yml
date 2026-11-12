@@ -25,6 +25,7 @@ body:
         - gf180mcuA
         - gt3
         - gt2n
+        - sky130A
         - a PDK of my own (say which below)
     validations:
       required: true

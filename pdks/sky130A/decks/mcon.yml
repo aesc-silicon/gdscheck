@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Contact from li1 to met1.
+rules:
+  - id: ct.1
+    check: forbidden
+    layers: [mconRectBent]
+    value: 0.0
+  - id: ct.1_a
+    check: min_width
+    layers: [mconRectPeri]
+    value: 0.17
+  - id: ct.1_b
+    check: max_length
+    layers: [mconRectPeri]
+    value: 0.17
+  - id: ct.2
+    check: min_space
+    layers: [mcon]
+    value: 0.19
+  - id: ct.2
+    check: min_notch
+    layers: [mcon]
+    value: 0.19
+  - id: ct.3
+    check: min_width
+    layers: [mconRing]
+    value: 0.17
+  - id: ct.3_a
+    check: max_width
+    layers: [mconRing]
+    value: 0.17
+  - id: ct.3_b
+    check: forbidden
+    layers: [mconRingOffSl]
+    value: 0.0
+  - id: ct.4
+    check: forbidden
+    layers: [mconPeriOffLi]
+    value: 0.0

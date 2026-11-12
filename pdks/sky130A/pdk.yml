@@ -1,0 +1,502 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# SkyWater SKY130, variant A: five metals over local interconnect, MIM option on met3
+# and met4.  The rules follow the open KLayout deck the PDK ships
+# (libs.tech/klayout/drc/sky130A_mr.drc) and its density deck (met_min_ca_density.lydrc),
+# rule ids as there.
+name: SkyWater SKY130 (variant A)
+version: "0.1"
+
+suites:
+  - name: main
+    path: suites/main.yml
+    description: Full DRC - every deck
+  - name: beol
+    path: suites/beol.yml
+    description: Local interconnect to met5, vias, MIM and pad
+  - name: density
+    path: suites/density.yml
+    description: Chip-level metal density
+  - name: floating
+    path: suites/floating.yml
+    description: Metal touching no via (opt-in upstream)
+
+decks:
+  - name: li1
+    path: decks/li1.yml
+    description: Local interconnect
+  - name: mcon
+    path: decks/mcon.yml
+    description: Contact from li1 to met1
+  - name: met1
+    path: decks/met1.yml
+    description: Metal 1
+  - name: via
+    path: decks/via.yml
+    description: Via from met1 to met2
+  - name: met2
+    path: decks/met2.yml
+    description: Metal 2
+  - name: via2
+    path: decks/via2.yml
+    description: Via from met2 to met3
+  - name: met3
+    path: decks/met3.yml
+    description: Metal 3
+  - name: via3
+    path: decks/via3.yml
+    description: Via from met3 to met4
+  - name: met4
+    path: decks/met4.yml
+    description: Metal 4
+  - name: via4
+    path: decks/via4.yml
+    description: Via from met4 to met5
+  - name: met5
+    path: decks/met5.yml
+    description: Metal 5
+  - name: capm
+    path: decks/capm.yml
+    description: MIM capacitor on met3
+  - name: cap2m
+    path: decks/cap2m.yml
+    description: MIM capacitor on met4
+  - name: pad
+    path: decks/pad.yml
+    description: Pad opening and the module-cut marker
+  - name: density
+    path: decks/density.yml
+    description: Metal density over the chip boundary
+  - name: floating
+    path: decks/floating.yml
+    description: Metal touching no via
+
+# Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
+# cells left out of the layout.
+waivers:
+  - cells: ["s8cell_ee_plus_sseln_a", "s8cell_ee_plus_sseln_b", "s8cell_ee_plus_sselp_a",
+            "s8cell_ee_plus_sselp_b", "s8fs_cmux4_fm"]
+    rules: [791_m1.4]
+    reason: legacy cells with their own met1 enclosure of mcon (m1.4a)
+
+virtual_layers:
+  # ---- Local interconnect -------------------------------------------------
+  li1NotInCore: li1 not_inside areaid.ce
+  li1OffCore: li1 not_interacting areaid.ce
+  li1Core: li1 and areaid.ce
+  licon1Peri: licon1 not areaid.ce
+
+  # ---- Metal wider than 3 um: the opening KLayout's sized(-1.5).sized(1.5) reads ----
+  met1Huge: met1 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
+  met2Huge: met2 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
+  met3Huge: met3 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
+  met4Huge: met4 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
+
+  # ---- Contacts and vias: ring-shaped (seal ring) and plain ---------------
+  mconRing: mcon with_holes
+  mconRect: mcon not mconRing
+  mconRectPeri: mconRect outside areaid.ce
+  mconRectBent: mconRect not_rectangle
+  mconRingOffSl: mconRing not areaid.sl
+  mconPeri: mcon not areaid.ce
+  mconPeriOffLi: mconPeri not li1
+  mconPeriOffMet1: mconPeri not met1
+
+  viaRing: via with_holes
+  viaRect: via not viaRing
+  viaRectNoMt: viaRect not areaid.mt
+  viaRectNoMtBent: viaRectNoMt not_rectangle
+  viaRingOffSl: viaRing not areaid.sl
+  via015: viaRect square with_bbox_max min 0.15 max 0.155
+  via015OffMet1: via015 not met1
+  viaPeri: via not areaid.ce
+  viaCore: via and areaid.ce
+  viaPeriOffMet2: viaPeri not met2
+
+  via2Ring: via2 with_holes
+  via2Rect: via2 not via2Ring
+  via2RectNoMt: via2Rect not areaid.mt
+  via2RectNoMtBent: via2RectNoMt not_rectangle
+  via2RingOffSl: via2Ring not areaid.sl
+  via2OffMet2: via2 not met2
+  via2OffMet3: via2 not met3
+
+  via3RectNoMt: via3 not areaid.mt
+  via3RectNoMtBent: via3RectNoMt not_rectangle
+  via3OffMet3: via3 not met3
+  via3OffMet4: via3 not met4
+
+  via4Ring: via4 with_holes
+  via4Rect: via4 not via4Ring
+  via4RectNoMt: via4Rect not areaid.mt
+  via4RectNoMtBent: via4RectNoMt not_rectangle
+  via4RingOffSl: via4Ring not areaid.sl
+  via4RectOffMet4: via4Rect not met4
+  via4OffMet5: via4 not met5
+
+  # ---- MIM ----------------------------------------------------------------
+  capmBottomPlate: capm and met3 grow 0.14
+  met3OffBottomPlate: met3 not_interacting capmBottomPlate
+  met3OffCapm: met3 not_interacting capm
+  met4UnderCap2m: met4 interacting cap2m
+  met4OffCap2m: met4 not_interacting cap2m
+
+  # ---- Floating metal -----------------------------------------------------
+  viaOrMcon: via or mcon
+  via1or2: via or via2
+  via2or3: via2 or via3
+  via3or4: via3 or via4
+  met1Floating: met1 not_interacting viaOrMcon
+  met2Floating: met2 not_interacting via1or2
+  met3Floating: met3 not_interacting via2or3
+  met4Floating: met4 not_interacting via3or4
+  met5Floating: met5 not_interacting via4
+
+  # ---- Density: drawing and fill ------------------------------------------
+  li1Density: li1 or li1.fill
+  met1Density: met1 or met1.fill
+  met2Density: met2 or met2.fill
+  met3Density: met3 or met3.fill
+  met4Density: met4 or met4.fill
+  met5Density: met5 or met5.fill
+
+layers:
+  - name: dnwell
+    gds_layer: 64
+    gds_datatype: 18
+  - name: nwell
+    gds_layer: 64
+    gds_datatype: 20
+  - name: pwbm
+    gds_layer: 19
+    gds_datatype: 44
+  - name: pwde
+    gds_layer: 124
+    gds_datatype: 20
+  - name: natfet
+    gds_layer: 124
+    gds_datatype: 21
+  - name: hvtr
+    gds_layer: 18
+    gds_datatype: 20
+  - name: hvtp
+    gds_layer: 78
+    gds_datatype: 44
+  - name: ldntm
+    gds_layer: 11
+    gds_datatype: 44
+  - name: hvi
+    gds_layer: 75
+    gds_datatype: 20
+  - name: thkox
+    gds_layer: 75
+    gds_datatype: 21
+  - name: tunm
+    gds_layer: 80
+    gds_datatype: 20
+  - name: lvtn
+    gds_layer: 125
+    gds_datatype: 44
+  - name: hvntm
+    gds_layer: 125
+    gds_datatype: 20
+  - name: diff
+    gds_layer: 65
+    gds_datatype: 20
+  - name: tap
+    gds_layer: 65
+    gds_datatype: 44
+  - name: poly
+    gds_layer: 66
+    gds_datatype: 20
+  - name: nsdm
+    gds_layer: 93
+    gds_datatype: 44
+  - name: psdm
+    gds_layer: 94
+    gds_datatype: 20
+  - name: rpm
+    gds_layer: 86
+    gds_datatype: 20
+  - name: urpm
+    gds_layer: 79
+    gds_datatype: 20
+  - name: npc
+    gds_layer: 95
+    gds_datatype: 20
+  - name: licon1
+    gds_layer: 66
+    gds_datatype: 44
+  - name: li1
+    gds_layer: 67
+    gds_datatype: 20
+  - name: mcon
+    gds_layer: 67
+    gds_datatype: 44
+  - name: met1
+    gds_layer: 68
+    gds_datatype: 20
+  - name: via
+    gds_layer: 68
+    gds_datatype: 44
+  - name: met2
+    gds_layer: 69
+    gds_datatype: 20
+  - name: via2
+    gds_layer: 69
+    gds_datatype: 44
+  - name: met3
+    gds_layer: 70
+    gds_datatype: 20
+  - name: via3
+    gds_layer: 70
+    gds_datatype: 44
+  - name: met4
+    gds_layer: 71
+    gds_datatype: 20
+  - name: via4
+    gds_layer: 71
+    gds_datatype: 44
+  - name: met5
+    gds_layer: 72
+    gds_datatype: 20
+  - name: pad
+    gds_layer: 76
+    gds_datatype: 20
+  - name: nsm
+    gds_layer: 61
+    gds_datatype: 20
+  - name: capm
+    gds_layer: 89
+    gds_datatype: 44
+  - name: cap2m
+    gds_layer: 97
+    gds_datatype: 44
+  - name: rdl
+    gds_layer: 74
+    gds_datatype: 20
+  - name: vhvi
+    gds_layer: 74
+    gds_datatype: 21
+  - name: uhvi
+    gds_layer: 74
+    gds_datatype: 22
+  - name: npn
+    gds_layer: 82
+    gds_datatype: 20
+  - name: inductor
+    gds_layer: 82
+    gds_datatype: 24
+  - name: pnp
+    gds_layer: 82
+    gds_datatype: 44
+  - name: vpp
+    gds_layer: 82
+    gds_datatype: 64
+  - name: lvs_prune
+    gds_layer: 84
+    gds_datatype: 44
+  - name: ncm
+    gds_layer: 92
+    gds_datatype: 44
+  - name: padcenter
+    gds_layer: 81
+    gds_datatype: 20
+  - name: mf
+    gds_layer: 76
+    gds_datatype: 44
+  - name: cfom
+    gds_layer: 22
+    gds_datatype: 20
+
+  # Resistor marks: the drawing layers' `res` datatype.
+  - name: pwell.res
+    gds_layer: 64
+    gds_datatype: 13
+  - name: diff.res
+    gds_layer: 65
+    gds_datatype: 13
+  - name: poly.res
+    gds_layer: 66
+    gds_datatype: 13
+  - name: li1.res
+    gds_layer: 67
+    gds_datatype: 13
+
+  # Fill, as the density deck reads it.
+  - name: poly.fill
+    gds_layer: 66
+    gds_datatype: 99
+  - name: li1.fill
+    gds_layer: 56
+    gds_datatype: 28
+  - name: met1.fill
+    gds_layer: 36
+    gds_datatype: 28
+  - name: met2.fill
+    gds_layer: 41
+    gds_datatype: 28
+  - name: met3.fill
+    gds_layer: 34
+    gds_datatype: 28
+  - name: met4.fill
+    gds_layer: 51
+    gds_datatype: 28
+  - name: met5.fill
+    gds_layer: 59
+    gds_datatype: 28
+
+  # Area identification markers (81/*).
+  - name: areaid.sl
+    gds_layer: 81
+    gds_datatype: 1
+  - name: areaid.ce
+    gds_layer: 81
+    gds_datatype: 2
+  - name: areaid.fe
+    gds_layer: 81
+    gds_datatype: 3
+  - name: areaid.sc
+    gds_layer: 81
+    gds_datatype: 4
+  - name: areaid.sf
+    gds_layer: 81
+    gds_datatype: 6
+  - name: areaid.sw
+    gds_layer: 81
+    gds_datatype: 7
+  - name: areaid.sr
+    gds_layer: 81
+    gds_datatype: 8
+  - name: areaid.mt
+    gds_layer: 81
+    gds_datatype: 10
+  - name: areaid.dt
+    gds_layer: 81
+    gds_datatype: 11
+  - name: areaid.ft
+    gds_layer: 81
+    gds_datatype: 12
+  - name: areaid.ww
+    gds_layer: 81
+    gds_datatype: 13
+  - name: areaid.ld
+    gds_layer: 81
+    gds_datatype: 14
+  - name: areaid.ns
+    gds_layer: 81
+    gds_datatype: 15
+  - name: areaid.ij
+    gds_layer: 81
+    gds_datatype: 17
+  - name: areaid.zr
+    gds_layer: 81
+    gds_datatype: 18
+  - name: areaid.ed
+    gds_layer: 81
+    gds_datatype: 19
+  - name: areaid.de
+    gds_layer: 81
+    gds_datatype: 23
+  - name: areaid.rd
+    gds_layer: 81
+    gds_datatype: 24
+  - name: areaid.dn
+    gds_layer: 81
+    gds_datatype: 50
+  - name: areaid.cr
+    gds_layer: 81
+    gds_datatype: 51
+  - name: areaid.cd
+    gds_layer: 81
+    gds_datatype: 52
+  - name: areaid.st
+    gds_layer: 81
+    gds_datatype: 53
+  - name: areaid.op
+    gds_layer: 81
+    gds_datatype: 54
+  - name: areaid.en
+    gds_layer: 81
+    gds_datatype: 57
+  - name: areaid.en20
+    gds_layer: 81
+    gds_datatype: 58
+  - name: areaid.le
+    gds_layer: 81
+    gds_datatype: 60
+  - name: areaid.hl
+    gds_layer: 81
+    gds_datatype: 63
+  - name: areaid.sd
+    gds_layer: 81
+    gds_datatype: 70
+  - name: areaid.po
+    gds_layer: 81
+    gds_datatype: 81
+  - name: areaid.it
+    gds_layer: 81
+    gds_datatype: 84
+  - name: areaid.et
+    gds_layer: 81
+    gds_datatype: 101
+  - name: areaid.lvt
+    gds_layer: 81
+    gds_datatype: 108
+  - name: areaid.re
+    gds_layer: 81
+    gds_datatype: 125
+  - name: areaid.ag
+    gds_layer: 81
+    gds_datatype: 79
+
+  # Pins and labels.
+  - name: nwell.pin
+    gds_layer: 64
+    gds_datatype: 16
+  - name: nwell.label
+    gds_layer: 64
+    gds_datatype: 5
+  - name: li1.pin
+    gds_layer: 67
+    gds_datatype: 16
+  - name: li1.label
+    gds_layer: 67
+    gds_datatype: 5
+  - name: met1.pin
+    gds_layer: 68
+    gds_datatype: 16
+  - name: met1.label
+    gds_layer: 68
+    gds_datatype: 5
+  - name: met2.pin
+    gds_layer: 69
+    gds_datatype: 16
+  - name: met2.label
+    gds_layer: 69
+    gds_datatype: 5
+  - name: met3.pin
+    gds_layer: 70
+    gds_datatype: 16
+  - name: met3.label
+    gds_layer: 70
+    gds_datatype: 5
+  - name: met4.pin
+    gds_layer: 71
+    gds_datatype: 16
+  - name: met4.label
+    gds_layer: 71
+    gds_datatype: 5
+  - name: met5.pin
+    gds_layer: 72
+    gds_datatype: 16
+  - name: met5.label
+    gds_layer: 72
+    gds_datatype: 5
+
+  # The chip boundary the density deck divides by.
+  - name: prBoundary
+    gds_layer: 235
+    gds_datatype: 4

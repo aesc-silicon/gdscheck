@@ -1,0 +1,26 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Metal touching no via.
+rules:
+  - id: m1.x
+    check: forbidden
+    layers: [met1Floating]
+    value: 0.0
+  - id: m2.x
+    check: forbidden
+    layers: [met2Floating]
+    value: 0.0
+  - id: m3.x
+    check: forbidden
+    layers: [met3Floating]
+    value: 0.0
+  - id: m4.x
+    check: forbidden
+    layers: [met4Floating]
+    value: 0.0
+  - id: m5.x
+    check: forbidden
+    layers: [met5Floating]
+    value: 0.0

@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Local interconnect.
+rules:
+  - id: li.1
+    check: min_width
+    layers: [li1NotInCore]
+    value: 0.17
+  - id: li.3
+    check: min_space
+    layers: [li1NotInCore]
+    value: 0.17
+  - id: li.3
+    check: min_notch
+    layers: [li1NotInCore]
+    value: 0.17
+  - id: li.5
+    check: min_enclosure
+    layers: [li1, licon1Peri]
+    value: 0.08
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: li.6
+    check: min_area
+    layers: [li1OffCore]
+    value: 0.0561
+  - id: li.7
+    check: min_space
+    layers: [li1Core]
+    value: 0.14
+  - id: li.7
+    check: min_notch
+    layers: [li1Core]
+    value: 0.14
+  - id: li.8
+    check: min_width
+    layers: [li1Core]
+    value: 0.14
+  - id: MR_li.WID.4
+    check: min_width
+    layers: [li1.res]
+    value: 0.29

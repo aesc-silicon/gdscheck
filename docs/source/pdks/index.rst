@@ -13,3 +13,4 @@ Supported PDKs
    asap7
    gt3
    gt2n
+   sky130A

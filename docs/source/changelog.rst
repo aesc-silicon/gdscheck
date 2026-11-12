@@ -9,6 +9,16 @@ Changelog
 user-visible changes: new checks, new PDKs, breaking deck/CLI changes and notable
 correctness fixes. The commit history is the full record of what changed and why.
 
+Unreleased
+----------
+
+PDKs
+~~~~
+
+* New: SkyWater SKY130, variant A (``sky130A``), after the KLayout decks the PDK ships:
+  the back end of line, li1 to met5, the vias, the MIM capacitors, the pad and the metal
+  density. Suites ``main``, ``beol``, ``density`` and the opt-in ``floating``.
+
 v0.2.2 (2026-11-21)
 -------------------
 
