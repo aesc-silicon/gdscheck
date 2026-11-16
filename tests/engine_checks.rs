@@ -855,7 +855,8 @@ fn enclosure_bounds_and_sides_meet_the_bound_exactly(
 /// - `edge_*`: a square with a corner cut 0.5 and 0.495 wide; `edge45_*`: a chamfer
 ///   0.5006 and 0.4992 long.
 /// - `corner_square` turns four right angles, `corner_octagon` none; `sharp_triangle`
-///   has two corners sharper than a right angle; `hole_ring` has a hole and
+///   has two corners sharper than a right angle, `sharp_notch` one notch tip that is,
+///   concave and so not to `C.sharp_convex`; `hole_ring` has a hole and
 ///   `hole_filled` not; `vert_over` has nine vertices; `via45` two 45° walls.
 ///
 /// The hardening patterns, what a rule manual's extent, edge, corner, angle, hole and
@@ -992,6 +993,9 @@ fn enclosure_bounds_and_sides_meet_the_bound_exactly(
 #[case("sharp_triangle", "C.sharp", 2)]
 #[case("sharp_triangle", "A.ortho", 1)]
 #[case("sharp_rect", "C.sharp", 0)]
+#[case("sharp_triangle", "C.sharp_convex", 2)]
+#[case("sharp_notch", "C.sharp", 1)]
+#[case("sharp_notch", "C.sharp_convex", 0)]
 #[case("sharp_rect", "A.ortho", 0)]
 #[case("hole_ring", "H.none", 1)]
 #[case("hole_filled", "H.none", 0)]

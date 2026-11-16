@@ -48,6 +48,12 @@ Parameters
    Optional, degrees. Forbid every turn from ``min`` to ``max`` inclusive; either one
    left out is 0 or 180.
 
+``bend`` (``convex`` or ``concave``)
+   Optional. Read only corners that turn into the shape (``convex``) or out of it
+   (``concave``); absent, both. A corner sharper than 45° and the tip of a notch
+   sharper than 45° turn by the same amount, and SKY130's ``x.3a`` flags only the
+   first.
+
 ``outside`` (a layer param)
    Optional. Corners inside this layer are exempt.
 
@@ -62,6 +68,9 @@ KLayout equivalent
 ------------------
 
 ``corners(angle)`` (unioned with ``corners(-angle)``), or ``corners(min..max)``.
+``with_angle(a..b)`` on a polygon layer reads convex corners whose inside angle is in
+``[a, b)``: ``bend: convex``, ``max: 180 - a`` and ``min`` a little over ``180 - b``, the
+bound ``b`` itself being outside the range.
 
 
 Example

@@ -52,6 +52,14 @@ rules:
     params:
       min: 90.005
       max: 180.0
+  - id: C.sharp_convex
+    check: no_corner
+    layers: [Inner]
+    value: 0.0
+    params:
+      min: 90.005
+      max: 180.0
+      bend: convex
   - id: A.ortho
     check: no_angle
     layers: [Inner]
