@@ -25,6 +25,9 @@ suites:
   - name: floating
     path: suites/floating.yml
     description: Metal touching no via (opt-in upstream)
+  - name: offgrid
+    path: suites/offgrid.yml
+    description: Manufacturing grid and corner angles (opt-in upstream)
 
 decks:
   - name: dnwell
@@ -141,6 +144,9 @@ decks:
   - name: floating
     path: decks/floating.yml
     description: Metal touching no via
+  - name: offgrid
+    path: decks/offgrid.yml
+    description: Manufacturing grid and corner angles
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -288,6 +294,13 @@ virtual_layers:
   met3Density: met3 or met3.fill
   met4Density: met4 or met4.fill
   met5Density: met5 or met5.fill
+
+  # ---- Grid and angles: diff and tap of the 20 V devices may bend at 45° -------
+  enUhvi: areaid.en and uhvi
+  diffOffEnUhvi: diff not enUhvi
+  diffEnUhvi: diff and enUhvi
+  tapOffEnUhvi: tap not enUhvi
+  tapEnUhvi: tap and enUhvi
 
 layers:
   - name: dnwell
