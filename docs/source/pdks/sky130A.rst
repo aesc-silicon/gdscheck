@@ -14,7 +14,8 @@ metals, with the MIM capacitor options on met3 (``capm``) and met4 (``cap2m``). 
 rules follow the KLayout decks the PDK ships, ``libs.tech/klayout/drc/sky130A_mr.drc``
 and ``met_min_ca_density.lydrc``, and keep their rule ids.
 
-The decks cover the KLayout deck's front and back end of line and the metal density.
+The decks cover every section of the KLayout deck (front and back end of line, the grid
+and angle checks) and the metal density.
 The device rules only magic's deck (``magic/sky130A-drc.tech``) has, and the antenna
 rules, are not yet checked.
 
@@ -30,6 +31,7 @@ beol     ``li1``, ``mcon``, ``met1`` … ``met5``, ``via`` … ``via4``, ``capm`
          ``cap2m``, ``pad``
 density  ``density``: each metal's density over ``prBoundary`` (235/4)
 floating ``floating``: metal touching no via, opt-in as upstream
+offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
 ======== ==========================================================================
 
 
@@ -69,6 +71,12 @@ Reading the KLayout deck
   rules (``ct.1_a``, ``via.1a_a`` …).
 * ``capm.2b`` is the space from a capm to a met3 plate it does not sit on
   (``gap_outside: met3``).
+* The grid and angle rules keep KLayout's names, one per layer (``nwell_OFFGRID``,
+  ``nwell_angle``, ``ct_angle`` for mcon …). Its ``with_angle`` on a polygon layer reads
+  the shape's corners, not its edges: ``x.3a`` (``0..45``) is a convex corner sharper
+  than 45°, ``x.2`` (``0..90``) one sharper than a right angle, so a 45° chamfer on
+  poly or a via passes. Both are ``no_corner`` with ``bend: convex``: the tip of a
+  sharp notch is not flagged.
 * Density is ``max_density``: KLayout asks for at least 40 % clear area (24 % on met5),
   which is at most 60 % (76 %) metal, drawing and fill together.
 
@@ -91,6 +99,9 @@ Differences from KLayout
   against it.
 * A corner-to-corner nsdm or psdm gap outside the core marker, within 0.38 µm of it but
   not touching it, is reported as ``nsdm.4``/``psdm.4`` as well as ``.1``.
+* Where a sharp tip of one shape touches another shape at a single point, KLayout reads
+  the two as one polygon and measures the corner there across both; here the tip is
+  still a sharp corner (``*_angle``).
 * A notch inside a plate wider than 3 µm, between two of its own parts, is checked at
   the narrow space, not the wide one.
 * Marker counts differ: a bar too narrow is marked on both walls, where KLayout marks

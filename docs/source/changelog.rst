@@ -18,7 +18,8 @@ PDKs
 * New: SkyWater SKY130, variant A (``sky130A``), after the KLayout decks the PDK ships:
   the front end (wells, implants, diffusion, poly, licon) and the back end (li1 to met5,
   the vias, the MIM capacitors, the pad) of line, and the metal density. Suites
-  ``main``, ``feol``, ``beol``, ``density`` and the opt-in ``floating``.
+  ``main``, ``feol``, ``beol``, ``density`` and the opt-in ``floating`` and
+  ``offgrid`` (the manufacturing grid and corner angles).
 
 Checks
 ~~~~~~

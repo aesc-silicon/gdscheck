@@ -1,0 +1,470 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The manufacturing grid and corner angles (x.1b, x.2, x.2c, x.3a).
+rules:
+  - id: dnwell_OFFGRID
+    check: offgrid
+    layers: [dnwell]
+    value: 0.005
+  - id: dnwell_angle
+    check: no_corner
+    layers: [dnwell]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: nwell_OFFGRID
+    check: offgrid
+    layers: [nwell]
+    value: 0.005
+  - id: nwell_angle
+    check: no_corner
+    layers: [nwell]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: pwbm_OFFGRID
+    check: offgrid
+    layers: [pwbm]
+    value: 0.005
+  - id: pwbm_angle
+    check: no_corner
+    layers: [pwbm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: pwde_OFFGRID
+    check: offgrid
+    layers: [pwde]
+    value: 0.005
+  - id: pwde_angle
+    check: no_corner
+    layers: [pwde]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: hvtp_OFFGRID
+    check: offgrid
+    layers: [hvtp]
+    value: 0.005
+  - id: hvtp_angle
+    check: no_corner
+    layers: [hvtp]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: hvtr_OFFGRID
+    check: offgrid
+    layers: [hvtr]
+    value: 0.005
+  - id: hvtr_angle
+    check: no_corner
+    layers: [hvtr]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: lvtn_OFFGRID
+    check: offgrid
+    layers: [lvtn]
+    value: 0.005
+  - id: lvtn_angle
+    check: no_corner
+    layers: [lvtn]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: ncm_OFFGRID
+    check: offgrid
+    layers: [ncm]
+    value: 0.005
+  - id: ncm_angle
+    check: no_corner
+    layers: [ncm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: diff_OFFGRID
+    check: offgrid
+    layers: [diff]
+    value: 0.005
+  - id: diff_angle
+    check: no_corner
+    layers: [diffOffEnUhvi]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: diff_angle
+    check: no_corner
+    layers: [diffEnUhvi]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: tap_OFFGRID
+    check: offgrid
+    layers: [tap]
+    value: 0.005
+  - id: tap_angle
+    check: no_corner
+    layers: [tapOffEnUhvi]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: tap_angle
+    check: no_corner
+    layers: [tapEnUhvi]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: tunm_OFFGRID
+    check: offgrid
+    layers: [tunm]
+    value: 0.005
+  - id: tunm_angle
+    check: no_corner
+    layers: [tunm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: poly_OFFGRID
+    check: offgrid
+    layers: [poly]
+    value: 0.005
+  - id: poly_angle
+    check: no_corner
+    layers: [poly]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: rpm_OFFGRID
+    check: offgrid
+    layers: [rpm]
+    value: 0.005
+  - id: rpm_angle
+    check: no_corner
+    layers: [rpm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: npc_OFFGRID
+    check: offgrid
+    layers: [npc]
+    value: 0.005
+  - id: npc_angle
+    check: no_corner
+    layers: [npc]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: nsdm_OFFGRID
+    check: offgrid
+    layers: [nsdm]
+    value: 0.005
+  - id: nsdm_angle
+    check: no_corner
+    layers: [nsdm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: psdm_OFFGRID
+    check: offgrid
+    layers: [psdm]
+    value: 0.005
+  - id: psdm_angle
+    check: no_corner
+    layers: [psdm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: licon_OFFGRID
+    check: offgrid
+    layers: [licon1]
+    value: 0.005
+  - id: licon_angle
+    check: no_corner
+    layers: [licon1]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: li_OFFGRID
+    check: offgrid
+    layers: [li1]
+    value: 0.005
+  - id: li_angle
+    check: no_corner
+    layers: [li1]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: ct_OFFGRID
+    check: offgrid
+    layers: [mcon]
+    value: 0.005
+  - id: ct_angle
+    check: no_corner
+    layers: [mcon]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: vpp_OFFGRID
+    check: offgrid
+    layers: [vpp]
+    value: 0.005
+  - id: vpp_angle
+    check: no_corner
+    layers: [vpp]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: m1_OFFGRID
+    check: offgrid
+    layers: [met1]
+    value: 0.005
+  - id: m1_angle
+    check: no_corner
+    layers: [met1]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: via_OFFGRID
+    check: offgrid
+    layers: [via]
+    value: 0.005
+  - id: via_angle
+    check: no_corner
+    layers: [via]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: m2_OFFGRID
+    check: offgrid
+    layers: [met2]
+    value: 0.005
+  - id: m2_angle
+    check: no_corner
+    layers: [met2]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: via2_OFFGRID
+    check: offgrid
+    layers: [via2]
+    value: 0.005
+  - id: via2_angle
+    check: no_corner
+    layers: [via2]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: m3_OFFGRID
+    check: offgrid
+    layers: [met3]
+    value: 0.005
+  - id: m3_angle
+    check: no_corner
+    layers: [met3]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: via3_OFFGRID
+    check: offgrid
+    layers: [via3]
+    value: 0.005
+  - id: via3_angle
+    check: no_corner
+    layers: [via3]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: nsm_OFFGRID
+    check: offgrid
+    layers: [nsm]
+    value: 0.005
+  - id: nsm_angle
+    check: no_corner
+    layers: [nsm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: m4_OFFGRID
+    check: offgrid
+    layers: [met4]
+    value: 0.005
+  - id: m4_angle
+    check: no_corner
+    layers: [met4]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: via4_OFFGRID
+    check: offgrid
+    layers: [via4]
+    value: 0.005
+  - id: via4_angle
+    check: no_corner
+    layers: [via4]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: m5_OFFGRID
+    check: offgrid
+    layers: [met5]
+    value: 0.005
+  - id: m5_angle
+    check: no_corner
+    layers: [met5]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: pad_OFFGRID
+    check: offgrid
+    layers: [pad]
+    value: 0.005
+  - id: pad_angle
+    check: no_corner
+    layers: [pad]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: mf_OFFGRID
+    check: offgrid
+    layers: [mf]
+    value: 0.005
+  - id: mf_angle
+    check: no_corner
+    layers: [mf]
+    value: 0.0
+    params:
+      min: 90.0001
+      max: 180.0
+      bend: convex
+  - id: hvi_OFFGRID
+    check: offgrid
+    layers: [hvi]
+    value: 0.005
+  - id: hvi_angle
+    check: no_corner
+    layers: [hvi]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: hvntm_OFFGRID
+    check: offgrid
+    layers: [hvntm]
+    value: 0.005
+  - id: hvntm_angle
+    check: no_corner
+    layers: [hvntm]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: vhvi_OFFGRID
+    check: offgrid
+    layers: [vhvi]
+    value: 0.005
+  - id: vhvi_angle
+    check: no_corner
+    layers: [vhvi]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: uhvi_OFFGRID
+    check: offgrid
+    layers: [uhvi]
+    value: 0.005
+  - id: uhvi_angle
+    check: no_corner
+    layers: [uhvi]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: pwell_rs_OFFGRID
+    check: offgrid
+    layers: [pwell.res]
+    value: 0.005
+  - id: pwell_rs_angle
+    check: no_corner
+    layers: [pwell.res]
+    value: 0.0
+    params:
+      min: 135.0001
+      max: 180.0
+      bend: convex
+  - id: areaid_re_OFFGRID
+    check: offgrid
+    layers: [areaid.re]
+    value: 0.005

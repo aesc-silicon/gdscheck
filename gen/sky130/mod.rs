@@ -12,6 +12,7 @@
 
 mod beol;
 mod feol;
+mod offgrid;
 
 use crate::helpers::{layer, library, rect, write_gz};
 use gds21::GdsElement;
@@ -130,4 +131,5 @@ pub fn generate(pdk: &PdkConfig) {
     let c = Corpus { pdk, rules };
     beol::generate(&c);
     feol::generate(&c);
+    offgrid::generate(&c);
 }

@@ -32,6 +32,7 @@ fn main_is_feol_beol_and_density() {
     }
     assert_eq!(ids(&pdk, "main"), all);
     assert!(ids(&pdk, "floating").is_disjoint(&ids(&pdk, "main")));
+    assert!(ids(&pdk, "offgrid").is_disjoint(&ids(&pdk, "main")));
 }
 
 /// Every rule in every deck has a generated fixture, and every fixture names a rule
@@ -405,6 +406,90 @@ fn nsdm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("nsm.2", "narrow", 2)]
 fn nsm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("nsm", rule, case, count, &[]);
+}
+
+/// The manufacturing grid and corner angles: a vertex a nanometre off the grid, and a
+/// corner a grid step sharper than the layer may turn.
+#[rstest]
+#[case("areaid_re_OFFGRID", "vertex", 2)]
+#[case("ct_OFFGRID", "vertex", 2)]
+#[case("ct_angle", "corner", 1)]
+#[case("diff_OFFGRID", "vertex", 2)]
+#[case("diff_angle", "corner", 1)]
+#[case("diff_angle", "hv", 1)]
+#[case("dnwell_OFFGRID", "vertex", 2)]
+#[case("dnwell_angle", "corner", 1)]
+#[case("hvi_OFFGRID", "vertex", 2)]
+#[case("hvi_angle", "corner", 1)]
+#[case("hvntm_OFFGRID", "vertex", 2)]
+#[case("hvntm_angle", "corner", 1)]
+#[case("hvtp_OFFGRID", "vertex", 2)]
+#[case("hvtp_angle", "corner", 1)]
+#[case("hvtr_OFFGRID", "vertex", 2)]
+#[case("hvtr_angle", "corner", 1)]
+#[case("li_OFFGRID", "vertex", 2)]
+#[case("li_angle", "corner", 1)]
+#[case("licon_OFFGRID", "vertex", 2)]
+#[case("licon_angle", "corner", 1)]
+#[case("lvtn_OFFGRID", "vertex", 2)]
+#[case("lvtn_angle", "corner", 1)]
+#[case("m1_OFFGRID", "vertex", 2)]
+#[case("m1_angle", "corner", 1)]
+#[case("m2_OFFGRID", "vertex", 2)]
+#[case("m2_angle", "corner", 1)]
+#[case("m3_OFFGRID", "vertex", 2)]
+#[case("m3_angle", "corner", 1)]
+#[case("m4_OFFGRID", "vertex", 2)]
+#[case("m4_angle", "corner", 1)]
+#[case("m5_OFFGRID", "vertex", 2)]
+#[case("m5_angle", "corner", 1)]
+#[case("mf_OFFGRID", "vertex", 2)]
+#[case("mf_angle", "corner", 1)]
+#[case("ncm_OFFGRID", "vertex", 2)]
+#[case("ncm_angle", "corner", 1)]
+#[case("npc_OFFGRID", "vertex", 2)]
+#[case("npc_angle", "corner", 1)]
+#[case("nsdm_OFFGRID", "vertex", 2)]
+#[case("nsdm_angle", "corner", 1)]
+#[case("nsm_OFFGRID", "vertex", 2)]
+#[case("nsm_angle", "corner", 1)]
+#[case("nwell_OFFGRID", "vertex", 2)]
+#[case("nwell_angle", "corner", 1)]
+#[case("pad_OFFGRID", "vertex", 2)]
+#[case("pad_angle", "corner", 1)]
+#[case("poly_OFFGRID", "vertex", 2)]
+#[case("poly_angle", "corner", 1)]
+#[case("psdm_OFFGRID", "vertex", 2)]
+#[case("psdm_angle", "corner", 1)]
+#[case("pwbm_OFFGRID", "vertex", 2)]
+#[case("pwbm_angle", "corner", 1)]
+#[case("pwde_OFFGRID", "vertex", 2)]
+#[case("pwde_angle", "corner", 1)]
+#[case("pwell_rs_OFFGRID", "vertex", 2)]
+#[case("pwell_rs_angle", "corner", 1)]
+#[case("rpm_OFFGRID", "vertex", 2)]
+#[case("rpm_angle", "corner", 1)]
+#[case("tap_OFFGRID", "vertex", 2)]
+#[case("tap_angle", "corner", 1)]
+#[case("tap_angle", "hv", 1)]
+#[case("tunm_OFFGRID", "vertex", 2)]
+#[case("tunm_angle", "corner", 1)]
+#[case("uhvi_OFFGRID", "vertex", 2)]
+#[case("uhvi_angle", "corner", 1)]
+#[case("vhvi_OFFGRID", "vertex", 2)]
+#[case("vhvi_angle", "corner", 1)]
+#[case("via2_OFFGRID", "vertex", 2)]
+#[case("via2_angle", "corner", 1)]
+#[case("via3_OFFGRID", "vertex", 2)]
+#[case("via3_angle", "corner", 1)]
+#[case("via4_OFFGRID", "vertex", 2)]
+#[case("via4_angle", "corner", 1)]
+#[case("via_OFFGRID", "vertex", 2)]
+#[case("via_angle", "corner", 1)]
+#[case("vpp_OFFGRID", "vertex", 2)]
+#[case("vpp_angle", "corner", 1)]
+fn offgrid(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("offgrid", rule, case, count, &[]);
 }
 
 /// N-well, the dnwell enclosure of its holes, and the high-voltage marker over it.
