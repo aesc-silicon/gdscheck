@@ -20,7 +20,9 @@
 //! rule forbids a range of turns instead - "no corner sharper than a right angle" is
 //! `min: 90.005` and `max: 180` - and `value` is not read.  `layers[1]`, if given,
 //! confines the rule to corners lying inside that layer. `layer_params.outside`,
-//! if given, exempts corners inside that one.
+//! if given, exempts corners inside that one.  `bend: convex` or `bend: concave` reads
+//! one kind of bend only: SKY130's `x.2` and `x.3a` (`with_angle` on a polygon layer)
+//! flag a sharp corner of the shape and never the tip of a sharp notch cut into it.
 //!
 //! A right angle is exact: the dot product of two integer edges is zero or it is not.
 //! Any other turn is a float angle against a float bound, and a tolerance is what keeps
@@ -81,6 +83,22 @@ pub fn run(
     let range = match (rule.num("min"), rule.num("max")) {
         (None, None) => None,
         (lo, hi) => Some((lo.unwrap_or(0.0), hi.unwrap_or(180.0))),
+    };
+
+    // Which bends count: a merged ring has its material on the left (outer rings
+    // counter-clockwise, holes clockwise), so a convex corner is a left turn.
+    let bend = match crate::checks::params::mode(rule, "no_corner", "bend") {
+        Ok(None) => None,
+        Ok(Some("convex")) => Some(true),
+        Ok(Some("concave")) => Some(false),
+        Ok(Some(other)) => {
+            eprintln!(
+                "[{}] no_corner: bend can only be `convex` or `concave`, not `{other}`",
+                rule.id
+            );
+            return vec![];
+        }
+        Err(_) => return vec![],
     };
 
     let (gl, gd) = key(layer);
@@ -147,10 +165,11 @@ pub fn run(
                         continue; // duplicated vertex: no turn to measure
                     }
                     // Signed turn between the incoming and outgoing edge.
-                    let turn = (ix * oy - iy * ox)
-                        .atan2(ix * ox + iy * oy)
-                        .to_degrees()
-                        .abs();
+                    let cross = ix * oy - iy * ox;
+                    if bend.is_some_and(|convex| (cross > 0.0) != convex) {
+                        continue;
+                    }
+                    let turn = cross.atan2(ix * ox + iy * oy).to_degrees().abs();
                     let forbidden = match range {
                         Some((lo, hi)) => turn >= lo && turn <= hi,
                         None => (turn - target).abs() <= tol,

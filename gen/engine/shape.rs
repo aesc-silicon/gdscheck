@@ -141,6 +141,25 @@ pub fn generate(pdk: &PdkConfig) {
     );
     write("sharp_rect", vec![rect(inner, 30.0, 30.0, 33.0, 31.0)]);
 
+    // A square with a V-notch cut into its top, tip at 28°: the tip is a concave bend
+    // of 152°, the notch's mouth two convex ones of 76°.  C.sharp: 1, the tip;
+    // C.sharp_convex: 0.  On the triangle above, C.sharp_convex: 2.
+    write(
+        "sharp_notch",
+        vec![poly(
+            inner,
+            &[
+                (30.0, 30.0),
+                (34.0, 30.0),
+                (34.0, 34.0),
+                (32.5, 34.0),
+                (32.0, 32.0),
+                (31.5, 34.0),
+                (30.0, 34.0),
+            ],
+        )],
+    );
+
     // A ring of Outer drawn as four bars has a hole; the ring with a square filling the
     // hole has none, the merge closing it.  H.none: 1 and 0.
     let ring = || {

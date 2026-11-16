@@ -20,6 +20,12 @@ PDKs
   the vias, the MIM capacitors, the pad) of line, and the metal density. Suites
   ``main``, ``feol``, ``beol``, ``density`` and the opt-in ``floating``.
 
+Checks
+~~~~~~
+
+* ``no_corner`` takes ``bend: convex`` or ``bend: concave`` to read one kind of corner
+  only.
+
 v0.2.2 (2026-11-21)
 -------------------
 
