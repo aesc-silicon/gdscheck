@@ -1,0 +1,114 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Diffusion and tap by device type, from magic's deck.
+rules:
+  - id: difftap.3
+    check: min_space
+    layers: [diffLvVar, diffMv]
+    value: 0.27
+    params:
+      abutting: report
+  - id: difftap.3
+    check: min_space
+    layers: [nFets, pActiveNonFet]
+    value: 0.27
+    params:
+      abutting: report
+  - id: difftap.3
+    check: min_space
+    layers: [pFets, nActiveNonFet]
+    value: 0.27
+    params:
+      abutting: report
+  - id: difftap.8
+    check: min_enclosure
+    layers: [nwell, lvPInNwell]
+    value: 0.18
+  - id: difftap.9
+    check: min_space
+    layers: [lvNOffNwell, nwell]
+    value: 0.34
+    params:
+      abutting: report
+  - id: difftap.10
+    check: min_enclosure
+    layers: [nwell, nsd]
+    value: 0.18
+  - id: difftap.11
+    check: min_space
+    layers: [pTaps, nwell]
+    value: 0.13
+    params:
+      abutting: report
+  - id: difftap.11
+    check: forbidden
+    layers: [pTapsInNwell]
+    value: 0.0
+  - id: difftap.14
+    check: min_width
+    layers: [mvDiffNonTapNoVar]
+    value: 0.29
+  - id: difftap.15a
+    check: min_space
+    layers: [mvDiffNonTap]
+    value: 0.3
+  - id: difftap.15b
+    check: min_space
+    layers: [mvNDiffVar, mvpsd]
+    value: 0.37
+  - id: difftap.17
+    check: min_enclosure
+    layers: [nwell, mvPInNwell]
+    value: 0.33
+  - id: difftap.18
+    check: min_space
+    layers: [lvNearMvNwell, mvNwell]
+    value: 0.43
+    params:
+      abutting: report
+  - id: difftap.18
+    check: forbidden
+    layers: [lvInMvNwellAny]
+    value: 0.0
+  - id: difftap.19
+    check: min_enclosure
+    layers: [nwell, mvnsd]
+    value: 0.33
+  - id: difftap.20
+    check: min_space
+    layers: [mvInNwell, pTaps]
+    value: 0.76
+    params:
+      abutting: report
+  - id: difftap.21
+    check: forbidden
+    layers: [lvInMvNwell]
+    value: 0.0
+  - id: difftap.22
+    check: min_space
+    layers: [lvP, mvP]
+    value: 0.36
+    params:
+      abutting: report
+  - id: difftap.22
+    check: min_space
+    layers: [lvN, mvN]
+    value: 0.36
+    params:
+      abutting: report
+  - id: difftap.24
+    check: min_space
+    layers: [mvNOffNwell, nwell]
+    value: 0.43
+    params:
+      abutting: report
+  - id: nsdm.10b
+    check: min_area
+    layers: [nTaps]
+    value: 0.07011
+  - id: psdm.10b
+    check: min_area
+    layers: [pTaps]
+    value: 0.07011

@@ -12,17 +12,20 @@ Overview
 ``sky130A`` is SkyWater's open 130 nm process, variant A: local interconnect and five
 metals, with the MIM capacitor options on met3 (``capm``) and met4 (``cap2m``). The
 rules follow the KLayout decks the PDK ships, ``libs.tech/klayout/drc/sky130A_mr.drc``
-and ``met_min_ca_density.lydrc``, and keep their rule ids.
+and ``met_min_ca_density.lydrc``, and keep their rule ids. The device rules only
+magic's deck (``libs.tech/magic/sky130A-drc.tech``) has follow it, under the rule
+manual's ids in KLayout's spelling (``difftap.9`` for ``diff/tap.9``, ``nsdm.10b`` for
+``nsd.10b``).
 
 The decks cover every section of the KLayout deck (front and back end of line, the grid
-and angle checks) and the metal density.
-The device rules only magic's deck (``magic/sky130A-drc.tech``) has, and the antenna
-rules, are not yet checked.
+and angle checks) and the metal density. Of magic's device rules, those on diffusion
+and tap are checked; the gate, contact, implant and latch-up ones, the butting-junction
+rules and the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
 ======== ==========================================================================
-main     ``feol``, ``beol`` and ``density``
+main     ``feol``, ``beol``, ``density`` and ``device``
 feol     ``dnwell``, ``nwell``, the implants and markers (``hvtp``, ``hvtr``,
          ``lvtn``, ``ncm``, ``pwde``, ``tunm``, ``ldntm``, ``rpm``, ``urpm``,
          ``npc``, ``nsdm``, ``psdm``, ``nsm``, ``rdl``, ``hvi``, ``hvntm``),
@@ -32,6 +35,7 @@ beol     ``li1``, ``mcon``, ``met1`` … ``met5``, ``via`` … ``via4``, ``capm`
 density  ``density``: each metal's density over ``prBoundary`` (235/4)
 floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
+device   ``devdiff``: diffusion and tap by device type
 ======== ==========================================================================
 
 
@@ -80,6 +84,53 @@ Reading the KLayout deck
 * Density is ``max_density``: KLayout asks for at least 40 % clear area (24 % on met5),
   which is at most 60 % (76 %) metal, drawing and fill together.
 
+
+Device types
+------------
+
+Magic reads a layout as device types (``libs.tech/magic/sky130A-cifin.tech``) and
+checks its rules on them. The PDK's derived layers under "Devices" are those types, by
+magic's names: ``nfet``, ``scpfethvt``, ``mvnfetesd``, ``var``, ``ndiff``, ``nsd`` …,
+each a sentence on the drawn layers. Where magic would read one area as two types, the
+one it paints last keeps it, so each sentence names what it gives way to.
+
+* N+ diffusion in the n-well and p+ diffusion outside it are taps (``nsd``, ``psd``),
+  drawn on ``diff`` or on ``tap``; diffusion with neither implant is p-diffusion.
+* A layer magic's deck names with a star (``*ndiff``) includes the contacts on it; the
+  layers here are drawn diffusion and include them as well.
+* The ``hvi`` marker makes a type MV; ``areaid.en`` marks the extended-drain devices,
+  whose poly over the drift region is gate too, and ``areaid.ed`` the ESD ones.
+
+``hardening/oracle-magic-sky130.sh`` runs magic in the container: ``drc`` lists the
+rules its full deck reports, ``devices`` compares these layers with the types magic reads
+a layout as.
+
+Reading magic's deck
+--------------------
+
+* Magic's ``spacing … touching_illegal`` is ``abutting: report``; ``surround …
+  absence_illegal`` is a ``min_enclosure``, which reports a shape not enclosed at all.
+* ``difftap.11`` (a p-tap 0.13 from the n-well) and ``difftap.18`` (LV diffusion and
+  the MV p-tap 0.43 from an MV n-well, one holding MV diffusion) hold inside the well
+  too: magic reports a p-tap in an n-well, and LV diffusion in an MV one, so each is a
+  space and a ``forbidden``.
+* ``difftap.17`` leaves out extended-drain devices: a p-type one's drift region is a
+  hole in its well.
+* Magic's deck lists the transistors each rule applies to; the lists are kept as they
+  are (``difftap.8`` names ``pfet``, ``scpfet`` and ``ppu`` but not ``pfethvt``).
+
+Differences from magic
+----------------------
+
+* Magic does not report ``difftap.11`` for a p-tap outside the well, however close:
+  here it is a space of 0.13 µm.
+* The PDK's magic views of the 20 V RF devices and of ``sky130_ef_io__corner_pad``
+  replace their diffusion with an obstruction type that magic does not check: these
+  are fixed-layout devices with no public rules of their own. Here those cells are
+  waived for the device rules by name; their 20 V drains sit in narrow drift wells
+  that ``difftap.17`` and ``.19`` would otherwise report. Magic reads the 45° npn as
+  other types as well.
+* Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout
 ------------------------

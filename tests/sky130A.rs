@@ -14,19 +14,19 @@ fn ids(pdk: &gdscheck::pdk::PdkConfig, suite: &str) -> BTreeSet<String> {
     pdk.load_suite(suite)
         .expect("suite loads")
         .iter()
-        .map(|r| format!("{} {} {}", r.id, r.check, r.value))
+        .map(|r| format!("{} {} {} {:?}", r.id, r.check, r.value, r.layers))
         .collect()
 }
 
 #[test]
-fn main_is_feol_beol_and_density() {
+fn main_is_feol_beol_density_and_device() {
     let pdk = gdscheck::pdk::PdkConfig::for_process(PDK).expect("PDK loads");
-    let parts = ["feol", "beol", "density"].map(|s| ids(&pdk, s));
+    let parts = ["feol", "beol", "density", "device"].map(|s| ids(&pdk, s));
     let mut all = BTreeSet::new();
     for part in &parts {
         assert!(
             all.is_disjoint(part),
-            "a rule in two of feol, beol and density"
+            "a rule in two of feol, beol, density and device"
         );
         all.extend(part.iter().cloned());
     }
@@ -155,6 +155,42 @@ fn difftap(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
         _ => &[],
     };
     pattern("difftap", rule, case, count, ignore);
+}
+
+/// Diffusion and tap by device type. A tap in a well is difftap.11 or .18 besides, and
+/// LV p-diffusion in an MV well difftap.18 and .21.
+#[rstest]
+#[case("difftap.3", "lvmv", 1)]
+#[case("difftap.3", "nfet", 1)]
+#[case("difftap.3", "pfet", 1)]
+#[case("difftap.8", "well", 1)]
+#[case("difftap.9", "well", 1)]
+#[case("difftap.10", "well", 1)]
+#[case("difftap.11", "inside", 1)]
+#[case("difftap.11", "well", 1)]
+#[case("difftap.14", "narrow", 2)]
+#[case("difftap.15a", "close", 1)]
+#[case("difftap.15b", "close", 1)]
+#[case("difftap.17", "well", 1)]
+#[case("difftap.18", "inside", 1)]
+#[case("difftap.18", "lvndiff", 1)]
+#[case("difftap.19", "well", 1)]
+#[case("difftap.20", "inside", 1)]
+#[case("difftap.21", "lvpdiff", 1)]
+#[case("difftap.22", "n", 1)]
+#[case("difftap.22", "p", 1)]
+#[case("difftap.24", "well", 1)]
+#[case("nsdm.10b", "small", 1)]
+#[case("psdm.10b", "small", 1)]
+fn devdiff(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = match (rule, case) {
+        ("difftap.18", "inside") => &["difftap.21"],
+        ("difftap.20", _) => &["difftap.11", "difftap.18"],
+        ("difftap.21", _) | ("difftap.22", "p") => &["difftap.18", "difftap.21"],
+        _ => &[],
+    };
+    let ignore: Vec<&str> = ignore.iter().copied().filter(|r| *r != rule).collect();
+    pattern("devdiff", rule, case, count, &ignore);
 }
 
 /// Deep n-well; its space is not checked under a 20 V marker.

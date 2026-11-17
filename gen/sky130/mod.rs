@@ -11,6 +11,7 @@
 //! generator checks the decks against them.
 
 mod beol;
+mod device;
 mod feol;
 mod offgrid;
 
@@ -132,4 +133,5 @@ pub fn generate(pdk: &PdkConfig) {
     beol::generate(&c);
     feol::generate(&c);
     offgrid::generate(&c);
+    device::generate(&c);
 }
