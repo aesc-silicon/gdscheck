@@ -41,3 +41,4 @@ include:
   - deck: cap2m
   - deck: pad
   - deck: density
+  - deck: devdiff

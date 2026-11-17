@@ -17,6 +17,9 @@ seen the engine, and what came of it.
   decks in the elements container, one line per rule either side reported.
 - `oracle-gf180.sh` - the same for GF180MCU, through the upstream `gf180mcu.drc`
   runset from the ciel checkout, in the same container.
+- `oracle-magic-sky130.sh` - SKY130 through magic, in the same container: the rules
+  its full DRC reports (`drc`), and its device types against the sky130A device layers
+  (`devices`, with `oracle-magic-sky130.py`).
 - `reports/<process>/<deck>.md` - one report per round: the findings, the oracle's
   answers, the verdicts, and a *Resolution* section saying what was fixed in the engine
   or the deck, what was kept and why, and what the gdscheck owner decided.

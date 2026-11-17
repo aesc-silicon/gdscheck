@@ -5,7 +5,8 @@
 # SkyWater SKY130, variant A: five metals over local interconnect, MIM option on met3
 # and met4.  The rules follow the open KLayout deck the PDK ships
 # (libs.tech/klayout/drc/sky130A_mr.drc) and its density deck (met_min_ca_density.lydrc),
-# rule ids as there.
+# rule ids as there, and magic's device rules (libs.tech/magic/sky130A-drc.tech), on the
+# device types magic reads the layout as.
 name: SkyWater SKY130 (variant A)
 version: "0.1"
 
@@ -25,6 +26,9 @@ suites:
   - name: floating
     path: suites/floating.yml
     description: Metal touching no via (opt-in upstream)
+  - name: device
+    path: suites/device.yml
+    description: Magic's device rules
   - name: offgrid
     path: suites/offgrid.yml
     description: Manufacturing grid and corner angles (opt-in upstream)
@@ -147,6 +151,9 @@ decks:
   - name: offgrid
     path: decks/offgrid.yml
     description: Manufacturing grid and corner angles
+  - name: devdiff
+    path: decks/devdiff.yml
+    description: Diffusion and tap by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -159,6 +166,16 @@ waivers:
             "s8cell_ee_plus_sselp_b", "s8fs_cmux4_fm"]
     rules: [791_m1.4]
     reason: legacy cells with their own met1 enclosure of mcon (m1.4a)
+  - cells: ["*sky130_fd_pr__rf_nfet_20v0_aup", "*sky130_fd_pr__rf_nfet_20v0_noptap_iso",
+            "*sky130_fd_pr__rf_nfet_20v0_nvt_aup", "*sky130_fd_pr__rf_nfet_20v0_nvt_withptap",
+            "*sky130_fd_pr__rf_nfet_20v0_nvt_withptap_iso",
+            "*sky130_fd_pr__rf_nfet_20v0_withptap", "*sky130_fd_pr__rf_nfet_20v0_withptap_iso",
+            "*sky130_fd_pr__rf_nfet_20v0_zvt_withptap", "*sky130_fd_pr__rf_pfet_20v0_withptap",
+            "*sky130_ef_io__corner_pad"]
+    rules: [difftap.8, difftap.9, difftap.10, difftap.11, difftap.14, difftap.15a,
+            difftap.15b, difftap.17, difftap.18, difftap.19, difftap.20, difftap.21,
+            difftap.22, difftap.24, nsdm.10b, psdm.10b]
+    reason: fixed-layout devices, whose magic views hide their diffusion from the device rules
 
 virtual_layers:
   # ---- Wells and implants -------------------------------------------------
@@ -301,6 +318,120 @@ virtual_layers:
   diffEnUhvi: diff and enUhvi
   tapOffEnUhvi: tap not enUhvi
   tapEnUhvi: tap and enUhvi
+
+  # ---- Devices, as magic's GDS reader recognises them (sky130A-cifin.tech) -----
+  # Names are magic's types.  Where two types would claim the same area, the one
+  # magic paints last keeps it.  LV is off hvi, MV on it.
+  gate: diff and poly
+  nGateLv: gate and nsdm not psdm not hvi
+  nsonos: nGateLv and lvtn and tunm
+  nfetlvt: nGateLv and lvtn not tunm not areaid.sc
+  scnfetlvt: nGateLv and lvtn and areaid.sc not tunm not nwell
+  nfetCore: nGateLv and areaid.ce not nwell not lvtn
+  scnfet: nGateLv and areaid.sc not nwell not lvtn not tunm not areaid.ce
+  nfet: nGateLv not lvtn not tunm not areaid.sc not areaid.ce
+  pGateLv: gate not nsdm not hvi
+  pfethvt: pGateLv and hvtp not areaid.sc not areaid.ce
+  pfetmvt: pGateLv and hvtr not pfethvt
+  pfetlvt: pGateLv and lvtn not hvtr not pfethvt
+  ppu: pGateLv and hvtp and areaid.ce not lvtn not hvtr
+  scpfethvt: pGateLv and hvtp and areaid.sc not lvtn not hvtr not areaid.ce
+  scpfet: pGateLv and areaid.sc not hvtp not lvtn not hvtr not areaid.ce
+  pfet: pGateLv not hvtp not lvtn not hvtr not areaid.sc not areaid.ce
+  # Extended drain (areaid.en): the poly over the drift region is gate too.
+  edGate: areaid.en and poly not diff not tap
+  ed: areaid.en not poly not diff not tap
+  nGateMv: gate and nsdm and hvi not psdm
+  mvnnfet: nGateMv and lvtn
+  mvnfetesd: nGateMv and areaid.ed not lvtn
+  mvnfet: nGateMv not lvtn not areaid.ed or (edGate and nwell)
+  pGateMv: gate and hvi not nsdm
+  mvpfetesd: pGateMv and areaid.ed
+  mvpfet: pGateMv not areaid.ed or (edGate not nwell)
+
+  # Varactors: poly over n-tap in the n-well; the core's over either tap.
+  varGate: tap and poly and nsdm and nwell
+  var: varGate not hvi not hvtp not areaid.ce
+  varhvt: varGate and hvtp not hvi
+  mvvar: varGate and hvi
+  corenvar: tap and poly and nsdm and areaid.ce not hvi not varhvt
+  corepvar: tap and poly and psdm and areaid.ce
+
+  # Diffusion off the gates.  N+ in the n-well and p+ outside it are taps,
+  # drawn on diff or tap; diff with neither implant is p-diffusion.
+  ndiff: diff not poly and nsdm not psdm not nwell not areaid.de not diff.res not hvi
+  ndiode: diff not poly and nsdm and areaid.de not psdm not nwell not hvi
+  pdiff: diff not poly not nsdm not areaid.de not diff.res not hvi not (psdm not nwell)
+  pdiode: diff not poly and psdm and areaid.de not nsdm not hvi
+  nsd: (diff and nwell or tap) not poly and nsdm not psdm not hvi
+  psd: (diff not nwell not nsdm or tap) not poly and psdm not hvi
+  ndiffres: diff.res and nsdm not hvi
+  pdiffres: diff.res and psdm and nwell not hvi
+  mvndiff: diff not poly and nsdm and hvi not psdm not nwell not areaid.de not diff.res
+  mvndiode: diff not poly and nsdm and areaid.de and hvi not psdm
+  mvpdiff: diff not poly and nwell and hvi not nsdm not areaid.de not diff.res
+  mvpdiode: diff not poly and psdm and areaid.de and hvi not nsdm
+  mvnsd: (diff and nwell or tap) not poly and nsdm and hvi not psdm
+  mvpsd: (diff not nwell not nsdm or tap) not poly and psdm and hvi not nsdm
+  mvndiffres: diff.res and nsdm and hvi
+  mvpdiffres: diff.res and psdm and nwell and hvi
+
+  # Poly off the devices, the poly resistors and the precision resistors' heads.
+  polyPlain: poly not poly.res not poly.short not diff not tap not rpm not urpm not edGate
+  rmp: poly and poly.short
+  mrp1: poly and poly.res not rpm not urpm
+  xpc: (rpm or urpm) and poly not poly.res grow 0.08 and poly
+  xhrpoly: poly and poly.res and rpm and psdm and npc not urpm not xpc
+  uhrpoly: poly and poly.res and urpm and npc not rpm not xpc
+
+  # licon by what it lands on.
+  ndic: licon1 and diff and nsdm and areaid.de not nwell not hvi
+  ndc: licon1 and diff and nsdm not nwell not hvi not areaid.de
+  pdic: licon1 and diff and psdm and areaid.de not nsdm not hvi
+  pdc: licon1 and diff and psdm and nwell not hvi not pdic
+  nsc: licon1 and diffTap and nsdm and nwell not hvi
+  psc: licon1 and diffTap and psdm not nwell not hvi not pdic
+  pc: licon1 and poly not diff not rpm not urpm
+  mvndic: licon1 and diff and nsdm and areaid.de and hvi not poly not psdm
+  mvndc: licon1 and diff and nsdm and hvi not nwell not mvndic
+  mvpdic: licon1 and diff and psdm and areaid.de and hvi not poly not nsdm
+  mvpdc: licon1 and diff and nwell and hvi not nsdm not mvpdic
+  mvnsc: licon1 and diffTap and nsdm and nwell and hvi
+  mvpsc: licon1 and diffTap and hvi not nsdm not nwell not mvpdic
+
+  # Magic's groups of them, for the device rules.
+  nFets: nGateLv or mvnfet or mvnfetesd or mvnnfet
+  pFets: pGateLv or mvpfet or mvpfetesd
+  nActiveNonFet: ndiff or nsd or ndiode or mvndiff or mvnsd or mvndiode
+  pActiveNonFet: pdiff or psd or pdiode or mvpdiff or mvpsd or mvpdiode
+  nTaps: nsd or mvnsd
+  pTaps: psd or mvpsd
+  pTapsInNwell: pTaps and nwell
+  nDiffLv: ndiff or nsd or ndiode or ndiffres or nGateLv
+  diffLv: nDiffLv or pdiff or psd or pdiode or pdiffres or pGateLv
+  nDiffMv: mvndiff or mvnsd or mvndiode or mvndiffres or nGateMv
+  diffMv: nDiffMv or mvpdiff or mvpsd or mvpdiode or mvpdiffres or pGateMv or mvvar
+  diffLvVar: diffLv or var or varhvt
+  mvNDiffNonTap: mvndiff or mvndiode or mvndiffres or mvnfet or mvnfetesd or mvnnfet
+  mvDiffNonTapNoVar: mvNDiffNonTap or mvpdiff or mvpdiode or mvpdiffres or mvpfet or mvpfetesd
+  mvDiffNonTap: mvDiffNonTapNoVar or mvvar
+  mvNDiffVar: mvNDiffNonTap or mvvar
+  lvPInNwell: pdiff or pdiode or pfet or scpfet or ppu
+  lvNOffNwell: ndiff or ndiode or nfet
+  # An extended-drain pFET's drift region is a hole in its well.
+  mvPInNwell: mvpdiff or mvpdiode or mvpfet or mvpfetesd not areaid.en
+  mvInNwell: mvnsd or mvpdiff or mvpdiode or mvpfet or mvpfetesd or mvvar
+  mvNOffNwell: mvndiff or mvndiode or mvnfet or mvnnfet
+  lvP: pGateLv or pdiff
+  mvP: mvpdiff or mvpfet or mvpfetesd
+  lvN: nGateLv or var or varhvt or ndiff
+  mvN: mvndiff or mvnfet or mvnfetesd or mvvar
+  # An n-well holding MV diffusion is an MV n-well; LV diffusion and the MV p-tap stay
+  # 0.43 from it, and out of it.
+  mvNwell: nwell overlapping diffMv
+  lvInMvNwell: pdiff or pdiode or pdiffres or nsd or pGateLv and mvNwell
+  lvNearMvNwell: diffLv or mvpsd
+  lvInMvNwellAny: lvNearMvNwell and mvNwell
 
 layers:
   - name: dnwell
@@ -461,6 +592,9 @@ layers:
   - name: poly.res
     gds_layer: 66
     gds_datatype: 13
+  - name: poly.short
+    gds_layer: 66
+    gds_datatype: 15
   - name: li1.res
     gds_layer: 67
     gds_datatype: 13
