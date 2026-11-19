@@ -6,10 +6,11 @@
 //! the drawn layers that make the type (diffusion or tap, its implant, the well, the
 //! high-voltage marker), the implants flush with the diffusion they type.
 
-use super::{Corpus, STEP, Shape, bx};
+use super::{Corpus, STEP, Shape, Shape::Poly, bx};
 
 pub(super) fn generate(c: &Corpus<'_>) {
     devdiff(c);
+    devgate(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -195,4 +196,215 @@ fn devdiff(c: &Corpus<'_>) {
         };
         c.pair(d, id, "small", tap(len), tap(len - STEP));
     }
+}
+
+/// A transistor's layers: the marks over its diffusion, and whether it sits in an n-well.
+type Kind = (&'static [&'static str], bool);
+
+const K_N: Kind = (&["nsdm"], false);
+const K_P: Kind = (&["psdm"], true);
+const K_PLVT: Kind = (&["psdm", "lvtn"], true);
+const K_PHVT: Kind = (&["psdm", "hvtp"], true);
+const K_SCN: Kind = (&["nsdm", "areaid.sc"], false);
+const K_CORE: Kind = (&["nsdm", "areaid.ce"], false);
+const K_PPU: Kind = (&["psdm", "hvtp", "areaid.ce"], true);
+const K_SONOS: Kind = (&["nsdm", "lvtn", "tunm"], false);
+const K_MVN: Kind = (&["nsdm", "hvi"], false);
+const K_MVP: Kind = (&["psdm", "hvi"], true);
+
+/// A gate `l` long on a `w` wide diffusion, with `sl` and `sr` of diffusion left and
+/// right of it and the poly `cap` past it top and bottom.
+#[derive(Clone, Copy)]
+struct Fet {
+    kind: Kind,
+    l: f64,
+    w: f64,
+    sl: f64,
+    sr: f64,
+    cap: f64,
+}
+
+impl Fet {
+    fn lv(kind: Kind) -> Self {
+        Fet {
+            kind,
+            l: 0.15,
+            w: 0.42,
+            sl: 0.5,
+            sr: 0.5,
+            cap: 0.13,
+        }
+    }
+
+    fn mv(kind: Kind) -> Self {
+        Fet {
+            l: 0.5,
+            ..Fet::lv(kind)
+        }
+    }
+
+    fn draw(self) -> Vec<Shape> {
+        let len = self.sl + self.l + self.sr;
+        let mut v = typed("diff", self.kind.0, 0.0, 0.0, len, self.w);
+        v.push(bx(
+            "poly",
+            self.sl,
+            -self.cap,
+            self.l,
+            self.w + 2.0 * self.cap,
+        ));
+        if self.kind.1 {
+            v.push(bx("nwell", -1.0, -1.0, len + 2.0, self.w + 2.0));
+        }
+        v
+    }
+
+    /// With a contact `gap` left of the gate.
+    fn contact(self, gap: f64) -> Vec<Shape> {
+        let mut v = self.draw();
+        v.extend(licon(self.sl - gap - 0.17, (self.w - 0.17) / 2.0));
+        v
+    }
+}
+
+/// A contact at (x, y) under li, which magic needs to read it as one.
+fn licon(x: f64, y: f64) -> Vec<Shape> {
+    vec![bx("licon1", x, y, 0.17, 0.17), bx("li1", x, y, 0.17, 0.17)]
+}
+
+/// A poly pad with its contact, and a diffusion `gap` right of the contact.
+fn pc_beside(t: (&'static str, &[&'static str]), well: bool, gap: f64) -> Vec<Shape> {
+    let mut v = licon(0.08, 0.08);
+    v.push(bx("poly", 0.0, 0.0, 0.33, 0.33));
+    v.extend(at(t, 0.25 + gap, 0.0, 1.0, 1.0));
+    if well {
+        v.push(bx("nwell", 0.25 + gap - 1.0, -1.0, 3.0, 3.0));
+    }
+    v
+}
+
+/// A varactor: poly across an n-tap in the n-well, its contact `gap` left of the gate.
+fn varactor(marks: &[&'static str], gap: f64) -> Vec<Shape> {
+    let mut v = typed("tap", marks, 0.0, 0.0, 2.0, 0.6);
+    v.push(bx("poly", 1.0, -0.13, 0.5, 0.86));
+    v.push(bx("nwell", -1.0, -1.0, 4.0, 2.6));
+    v.extend(licon(1.0 - gap - 0.17, 0.215));
+    v
+}
+
+fn devgate(c: &Corpus<'_>) {
+    let d = "devgate";
+    let l = c.v("poly.1b", "min_width", 0.35);
+    let lvt = |l| {
+        Fet {
+            l,
+            ..Fet::lv(K_PLVT)
+        }
+        .draw()
+    };
+    c.pair(d, "poly.1b", "short", lvt(l), lvt(l - STEP));
+
+    for (case, f, layers) in [
+        ("n", Fet::lv(K_N), ["nDiffPastGate", "nFetsPoly7"]),
+        ("p", Fet::lv(K_P), ["pDiffPastGate", "pFetsPoly7"]),
+        ("mvn", Fet::mv(K_MVN), ["mvnDiffPastGate", "mvnFetsPoly7"]),
+        ("mvp", Fet::mv(K_MVP), ["mvpDiffPastGate", "pGateMv"]),
+    ] {
+        let s = c.vl("poly.7", "min_enclosure", &layers, 0.25);
+        let g = |s| Fet { sr: s, ..f }.draw();
+        c.pair(d, "poly.7", case, g(s), g(s - STEP));
+    }
+    for (case, f, layer, v) in [
+        ("std", Fet::lv(K_N), "fetsStd", 0.13),
+        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.13),
+        ("core", Fet::lv(K_CORE), "fetsCore", 0.11),
+    ] {
+        let e = c.vl("poly.8", "min_enclosure", &["polyPastGate", layer], v);
+        let g = |cap| Fet { cap, ..f }.draw();
+        c.pair(d, "poly.8", case, g(e), g(e - STEP));
+    }
+
+    // A gate that steps across the diffusion, against a straight one.
+    c.v("poly.11", "no_corner", 0.0);
+    let wide = Fet {
+        w: 1.0,
+        ..Fet::lv(K_N)
+    };
+    let mut stepped = typed("diff", K_N.0, 0.0, 0.0, 1.25, 1.0);
+    stepped.push(Poly(
+        "poly",
+        vec![
+            (0.5, -0.13),
+            (0.65, -0.13),
+            (0.65, 0.5),
+            (0.75, 0.5),
+            (0.75, 1.13),
+            (0.6, 1.13),
+            (0.6, 0.5),
+            (0.5, 0.5),
+        ],
+    ));
+    c.pair(d, "poly.11", "step", wide.draw(), stepped);
+
+    for (case, f, layer) in [
+        ("mvn", Fet::mv(K_MVN), "mvnGateL"),
+        ("mvp", Fet::mv(K_MVP), "pGateMv"),
+    ] {
+        let l = c.vl("poly.13", "min_gate_length", &[layer, "poly"], 0.5);
+        let g = |l| Fet { l, ..f }.draw();
+        c.pair(d, "poly.13", case, g(l), g(l - STEP));
+    }
+    let l = c.vl("poly.13", "min_gate_length", &["mvvar", "poly"], 0.5);
+    let mvvar = |l: f64| {
+        let mut v = typed("tap", &["nsdm", "hvi"], 0.0, 0.0, 2.0, 0.6);
+        v.push(bx("poly", 0.75, -0.13, l, 0.86));
+        v.push(bx("nwell", -1.0, -1.0, 4.0, 2.6));
+        v
+    };
+    c.pair(d, "poly.13", "mvvar", mvvar(l), mvvar(l - STEP));
+
+    for (case, f, layer, v) in [
+        ("std", Fet::lv(K_N), "fetsStd", 0.42),
+        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.36),
+        ("core", Fet::lv(K_CORE), "nfetCore", 0.21),
+        ("sonos", Fet::lv(K_SONOS), "nsonos", 0.21),
+        ("ppu", Fet::lv(K_PPU), "ppu", 0.14),
+    ] {
+        let w = c.vl("difftap.2", "min_gate_length", &[layer, "diffTap"], v);
+        let g = |w| Fet { w, ..f }.draw();
+        c.pair(d, "difftap.2", case, g(w), g(w - STEP));
+    }
+
+    let g = c.v("licon.9", "min_space", 0.235);
+    let p = |g| pc_beside(PDIFF, true, g);
+    c.pair(d, "licon.9", "pdiff", p(g), p(g - STEP));
+    let g = c.v("licon.14", "min_space", 0.19);
+    let n = |g| pc_beside(NDIFF, false, g);
+    c.pair(d, "licon.14", "ndiff", n(g), n(g - STEP));
+
+    let g = c.v("licon.10", "min_space", 0.25);
+    c.pair(
+        d,
+        "licon.10",
+        "var",
+        varactor(&["nsdm"], g),
+        varactor(&["nsdm"], g - STEP),
+    );
+    let mv = |g| varactor(&["nsdm", "hvi"], g);
+    c.pair(d, "licon.10", "mvvar", mv(g), mv(g - STEP));
+
+    for (case, f, layer, v) in [
+        ("lv", Fet::lv(K_N), "fetsLvContact", 0.055),
+        ("hvt", Fet::lv(K_PHVT), "fetsLvContact", 0.055),
+        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.05),
+        ("core", Fet::lv(K_CORE), "nfetCore", 0.04),
+        ("ppu", Fet::lv(K_PPU), "ppu", 0.04),
+        ("sonos", Fet::lv(K_SONOS), "nsonos", 0.075),
+    ] {
+        let g = c.vl("licon.11", "min_space", &["diffContactLv", layer], v);
+        c.pair(d, "licon.11", case, f.contact(g), f.contact(g - STEP));
+    }
+    let g = c.vl("licon.11", "min_space", &["diffContactMv", "mvnfet"], 0.055);
+    let f = Fet::mv(K_MVN);
+    c.pair(d, "licon.11", "mv", f.contact(g), f.contact(g - STEP));
 }

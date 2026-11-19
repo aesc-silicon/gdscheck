@@ -42,3 +42,4 @@ include:
   - deck: pad
   - deck: density
   - deck: devdiff
+  - deck: devgate

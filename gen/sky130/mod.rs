@@ -74,6 +74,31 @@ impl Corpus<'_> {
         self.agree(id, check, "value", v, |r| Some(r.value))
     }
 
+    /// As [`Self::v`], for the entries of `id` on `layers` only: a rule with a value per
+    /// device type.
+    fn vl(&self, id: &str, check: &str, layers: &[&str], v: f64) -> f64 {
+        let found: Vec<_> = self
+            .rules
+            .iter()
+            .filter(|r| r.id == id && r.check == check)
+            .filter(|r| {
+                r.layers
+                    .iter()
+                    .map(|l| l.name.as_str())
+                    .eq(layers.iter().copied())
+            })
+            .collect();
+        assert!(!found.is_empty(), "{id} has no {check} entry on {layers:?}");
+        for r in found {
+            assert!(
+                (r.value - v).abs() < 1e-9,
+                "{id} {check} on {layers:?}: deck value is {}, the runset says {v}",
+                r.value
+            );
+        }
+        v
+    }
+
     fn agree(
         &self,
         id: &str,

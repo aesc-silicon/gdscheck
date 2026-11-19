@@ -193,6 +193,40 @@ fn devdiff(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devdiff", rule, case, count, &ignore);
 }
 
+/// Gates by device type: magic's lists, a value per type where it has one.
+#[rstest]
+#[case("difftap.2", "core", 2)]
+#[case("difftap.2", "ppu", 2)]
+#[case("difftap.2", "sc", 2)]
+#[case("difftap.2", "sonos", 2)]
+#[case("difftap.2", "std", 2)]
+#[case("licon.10", "mvvar", 1)]
+#[case("licon.10", "var", 1)]
+#[case("licon.11", "core", 1)]
+#[case("licon.11", "hvt", 1)]
+#[case("licon.11", "lv", 1)]
+#[case("licon.11", "mv", 1)]
+#[case("licon.11", "ppu", 1)]
+#[case("licon.11", "sc", 1)]
+#[case("licon.11", "sonos", 1)]
+#[case("licon.14", "ndiff", 1)]
+#[case("licon.9", "pdiff", 1)]
+#[case("poly.11", "step", 2)]
+#[case("poly.13", "mvn", 2)]
+#[case("poly.13", "mvp", 2)]
+#[case("poly.13", "mvvar", 2)]
+#[case("poly.1b", "short", 2)]
+#[case("poly.7", "mvn", 1)]
+#[case("poly.7", "mvp", 1)]
+#[case("poly.7", "n", 1)]
+#[case("poly.7", "p", 1)]
+#[case("poly.8", "core", 2)]
+#[case("poly.8", "sc", 2)]
+#[case("poly.8", "std", 2)]
+fn devgate(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devgate", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]

@@ -154,6 +154,9 @@ decks:
   - name: devdiff
     path: decks/devdiff.yml
     description: Diffusion and tap by device type
+  - name: devgate
+    path: decks/devgate.yml
+    description: Gates by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -174,7 +177,8 @@ waivers:
             "*sky130_ef_io__corner_pad"]
     rules: [difftap.8, difftap.9, difftap.10, difftap.11, difftap.14, difftap.15a,
             difftap.15b, difftap.17, difftap.18, difftap.19, difftap.20, difftap.21,
-            difftap.22, difftap.24, nsdm.10b, psdm.10b]
+            difftap.22, difftap.24, nsdm.10b, psdm.10b, poly.1b, poly.7, poly.8, poly.11,
+            poly.13, licon.9, licon.10, licon.11, licon.14]
     reason: fixed-layout devices, whose magic views hide their diffusion from the device rules
 
 virtual_layers:
@@ -432,6 +436,26 @@ virtual_layers:
   lvInMvNwell: pdiff or pdiode or pdiffres or nsd or pGateLv and mvNwell
   lvNearMvNwell: diffLv or mvpsd
   lvInMvNwellAny: lvNearMvNwell and mvNwell
+  # Gates by the rules magic reads them with.
+  fetsStd: nfet or nfetlvt or mvnfet or mvnfetesd or mvnnfet or pfet or pfethvt or pfetlvt
+    or pfetmvt or mvpfet or mvpfetesd
+  fetsSpecial: scnfet or scnfetlvt or scpfet or scpfethvt
+  fetsCore: nfetCore or nsonos or ppu or corenvar or corepvar
+  allFets: nFets or pFets or var or varhvt or mvvar or corenvar or corepvar
+  fetsLvContact: nfet or nfetlvt or pfet or pfethvt or pfetlvt or pfetmvt
+  diffContactLv: ndc or pdc
+  diffContactMv: mvndc or mvpdc
+  # The diffusion past a gate, the gate it must pass (poly.7), and poly past a gate.
+  nDiffPastGate: ndiff or ndiffres or nGateLv
+  nFetsPoly7: nfet or scnfet or scnfetlvt or nfetCore or nsonos
+  pDiffPastGate: pdiff or pdiffres or pGateLv
+  pFetsPoly7: pfet or scpfet or ppu
+  mvnDiffPastGate: mvndiff or mvndiffres or nGateMv
+  mvnFetsPoly7: nGateMv not areaid.ed
+  mvpDiffPastGate: mvpdiff or mvpdiffres or pGateMv
+  polyPastGate: polyPlain or allFets or edGate
+  mvnGateL: nGateMv not lvtn
+  pDiffAll: pActiveNonFet or pdiffres or mvpdiffres or pFets
 
 layers:
   - name: dnwell
