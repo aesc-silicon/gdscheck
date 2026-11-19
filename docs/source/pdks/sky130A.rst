@@ -19,8 +19,8 @@ manual's ids in KLayout's spelling (``difftap.9`` for ``diff/tap.9``, ``nsdm.10b
 
 The decks cover every section of the KLayout deck (front and back end of line, the grid
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
-and tap are checked; the gate, contact, implant and latch-up ones, the butting-junction
-rules and the antenna rules are not yet.
+and tap and those on the gates and the contacts beside them are checked; the implant
+and latch-up ones, the butting-junction rules and the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -35,7 +35,8 @@ beol     ``li1``, ``mcon``, ``met1`` … ``met5``, ``via`` … ``via4``, ``capm`
 density  ``density``: each metal's density over ``prBoundary`` (235/4)
 floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
-device   ``devdiff``: diffusion and tap by device type
+device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and the
+         contacts beside them, by device type
 ======== ==========================================================================
 
 
@@ -117,7 +118,12 @@ Reading magic's deck
 * ``difftap.17`` leaves out extended-drain devices: a p-type one's drift region is a
   hole in its well.
 * Magic's deck lists the transistors each rule applies to; the lists are kept as they
-  are (``difftap.8`` names ``pfet``, ``scpfet`` and ``ppu`` but not ``pfethvt``).
+  are (``difftap.8`` names ``pfet``, ``scpfet`` and ``ppu`` but not ``pfethvt``;
+  ``poly.7`` leaves out the LVT, HVT and MVT FETs).
+* A gate's length and its transistor width are ``min_gate_length`` on the walls it
+  shares with the poly and with the diffusion; ``poly.7`` and ``poly.8`` are
+  enclosures of the gate that skip the walls flush with the enclosing layer.
+* Magic reads a contact as licon under li.
 
 Differences from magic
 ----------------------
@@ -130,6 +136,11 @@ Differences from magic
   waived for the device rules by name; their 20 V drains sit in narrow drift wells
   that ``difftap.17`` and ``.19`` would otherwise report. Magic reads the 45° npn as
   other types as well.
+* Where a diffusion ends under a gate, magic reports ``difftap.2`` (its width rule
+  looks from that end into the gate); here the gate has no two walls on the diffusion
+  to measure across, and it is ``poly.8`` that reports it, as magic does too.
+* Magic's ``poly.8`` also reports a corner where a core gate runs from a tap onto a
+  diffusion, with the poly well past both: the OpenRAM cells draw that.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout

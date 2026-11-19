@@ -5,3 +5,4 @@
 # Magic's device rules, which the KLayout deck lacks.
 include:
   - deck: devdiff
+  - deck: devgate
