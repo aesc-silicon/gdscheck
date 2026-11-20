@@ -642,10 +642,17 @@ fn waiver_marks_violations_inside_a_named_cell_for_its_rules_only() {
         proj.iter().all(|v| inside(v) == v.waived.is_some()),
         "waived exactly inside the instance: {proj:?}"
     );
+    // A second waiver naming the same cell covers ENC.eucl, which the first does not.
     let eucl: Vec<_> = v.iter().filter(|v| v.rule_id == "ENC.eucl").collect();
     assert!(
-        !eucl.is_empty() && eucl.iter().all(|v| v.waived.is_none()),
-        "the waiver names ENC.proj only, so ENC.eucl inside the cell stands: {eucl:?}"
+        eucl.iter().any(|v| !inside(v)) && eucl.iter().all(|v| inside(v) == v.waived.is_some()),
+        "ENC.eucl is waived inside the cell by the second waiver only: {eucl:?}"
+    );
+    assert!(
+        eucl.iter()
+            .filter(|v| inside(v))
+            .all(|v| v.waived.as_deref() == Some("PADLIB_A: second waiver")),
+        "the second waiver's reason: {eucl:?}"
     );
     let waived = proj.iter().find(|v| v.waived.is_some()).unwrap();
     assert_eq!(waived.waived.as_deref(), Some("PADLIB_A: library cell"));

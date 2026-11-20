@@ -199,7 +199,7 @@ struct Waiving<'a> {
 }
 
 impl Waiving<'_> {
-    /// Record a placed instance of `cell` if a waiver names it.
+    /// Record a placed instance of `cell` once for each waiver that names it.
     fn note(
         &mut self,
         cell: &str,
@@ -222,7 +222,6 @@ impl Waiving<'_> {
                     y1: y1 as i32,
                 });
             }
-            break;
         }
     }
 }
