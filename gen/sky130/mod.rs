@@ -47,6 +47,16 @@ fn ring(l: &'static str, x: f64, y: f64, size: f64, w: f64) -> Vec<Shape> {
     ]
 }
 
+/// A frame over [x0, x1] × [y0, y1] with walls `w` thick, as four rectangles.
+fn frame(l: &'static str, x0: f64, y0: f64, x1: f64, y1: f64, w: f64) -> Vec<Shape> {
+    vec![
+        Rect(l, [x0, y0, x1, y0 + w]),
+        Rect(l, [x0, y1 - w, x1, y1]),
+        Rect(l, [x0, y0, x0 + w, y1]),
+        Rect(l, [x1 - w, y0, x1, y1]),
+    ]
+}
+
 /// An L: a `w`-wide arm along x and one along y, each `arm` long.
 fn ell(l: &'static str, x: f64, y: f64, w: f64, arm: f64) -> Shape {
     Poly(

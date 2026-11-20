@@ -1,0 +1,72 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Wells and threshold implants by device type, from magic's deck.
+rules:
+  - id: nwell.4
+    check: forbidden
+    layers: [nwellNoTap]
+    value: 0.0
+  - id: nwell.5a
+    check: forbidden
+    layers: [nwellMissing]
+    value: 0.0
+  - id: nwell.7
+    check: min_space
+    layers: [nwell, dnwell]
+    value: 4.5
+  - id: nwell.8
+    check: min_space
+    layers: [mvNwell]
+    value: 2.0
+  - id: nwell.8
+    check: min_notch
+    layers: [mvNwell]
+    value: 2.0
+  - id: nwell.8
+    check: min_space
+    layers: [mvNwell, lvNwell]
+    value: 2.0
+    params:
+      abutting: report
+  - id: dnwell.5
+    check: forbidden
+    layers: [pDiffAtDnwell]
+    value: 0.0
+  - id: tunm.6a
+    check: forbidden
+    layers: [nsonosOffDnwell]
+    value: 0.0
+  - id: tunm.8
+    check: forbidden
+    layers: [nsonosOffBoundary]
+    value: 0.0
+  - id: hvi.5
+    check: forbidden
+    layers: [hviNearLvNwell]
+    value: 0.0
+  - id: hvtp.4
+    check: min_space
+    layers: [hvtpDevs, pfetsNoHvt]
+    value: 0.36
+    params:
+      abutting: report
+  - id: hvtp.4
+    check: min_space
+    layers: [hvtpDevs, var]
+    value: 0.36
+    params:
+      abutting: report
+  - id: lvtn.3a
+    check: min_space
+    layers: [lvtnDevs, fetsNoLvt]
+    value: 0.36
+    params:
+      abutting: report
+  - id: lvtn.9
+    check: min_space
+    layers: [lvtnDevs, hvtDevs]
+    value: 0.74
+    params:
+      abutting: report

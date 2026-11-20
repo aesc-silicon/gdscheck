@@ -157,6 +157,9 @@ decks:
   - name: devgate
     path: decks/devgate.yml
     description: Gates by device type
+  - name: devwell
+    path: decks/devwell.yml
+    description: Wells and threshold implants by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -180,6 +183,10 @@ waivers:
             difftap.22, difftap.24, nsdm.10b, psdm.10b, poly.1b, poly.7, poly.8, poly.11,
             poly.13, licon.9, licon.10, licon.11, licon.14]
     reason: fixed-layout devices, whose magic views hide their diffusion from the device rules
+  - cells: ["*sky130_fd_pr__rf_nfet_20v0_withptap", "*sky130_fd_pr__rf_nfet_20v0_zvt_withptap",
+            "*sky130_fd_pr__rf_pfet_20v0_withptap"]
+    rules: [nwell.5a]
+    reason: fixed-layout devices, whose deep n-well has no n-well ring
 
 virtual_layers:
   # ---- Wells and implants -------------------------------------------------
@@ -456,6 +463,26 @@ virtual_layers:
   polyPastGate: polyPlain or allFets or edGate
   mvnGateL: nGateMv not lvtn
   pDiffAll: pActiveNonFet or pdiffres or mvpdiffres or pFets
+  # Wells and threshold implants.
+  ndiodelvt: ndiode and lvtn
+  pdiodelvt: pdiode and lvtn not hvtp
+  pdiodehvt: pdiode and hvtp not lvtn
+  dnwellCore: dnwell shrink 1.03
+  nwellMissing: dnwell grow 0.4 not dnwellCore not nwell
+  pDiffAtDnwell: dnwell grow 0.02 not dnwell and pDiffAll
+  nsonosOffDnwell: nsonos not dnwell
+  nsonosOffBoundary: nsonos not prBoundary
+  nwellNoTap: nwell not_interacting (nsc or mvnsc)
+  lvNwell: nwell not mvNwell
+  hviAtLvNwell: lvNwell grow 0.005 and hvi grow 0.695
+  hviNearLvNwell: hvi not hviAtLvNwell grow 0.7 and lvNwell
+  hvtpDevs: pfethvt or pdiodehvt or varhvt
+  pfetsNoHvt: pfet or ppu or scpfet or mvpfet or mvpfetesd or pfetlvt or pfetmvt
+  lvtnDevs: pfetlvt or nfetlvt or pdiodelvt or ndiodelvt
+  fetsNoLvt: nfet or nfetCore or scnfet or mvnfet or mvnfetesd or mvnnfet or nsonos or pfet
+    or ppu or scpfet or scpfethvt or mvpfet or mvpfetesd or pfethvt or pfetmvt or var
+    or mvvar or varhvt or corenvar
+  hvtDevs: scpfethvt or pfethvt or pdiodehvt or varhvt
 
 layers:
   - name: dnwell

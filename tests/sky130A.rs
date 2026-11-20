@@ -227,6 +227,25 @@ fn devgate(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devgate", rule, case, count, &[]);
 }
 
+/// Wells and threshold implants by device type.
+#[rstest]
+#[case("dnwell.5", "pdiff", 1)]
+#[case("hvi.5", "lvnwell", 1)]
+#[case("hvtp.4", "pfet", 1)]
+#[case("lvtn.3a", "nfet", 1)]
+#[case("lvtn.9", "hvtp", 1)]
+#[case("nwell.4", "tap", 1)]
+#[case("nwell.5a", "ring", 1)]
+#[case("nwell.7", "dnwell", 1)]
+#[case("nwell.8", "lv", 1)]
+#[case("nwell.8", "mv", 1)]
+#[case("nwell.8", "notch", 1)]
+#[case("tunm.6a", "dnwell", 1)]
+#[case("tunm.8", "boundary", 1)]
+fn devwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devwell", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]
