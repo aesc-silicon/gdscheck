@@ -51,6 +51,9 @@ waivers:
   - cells: ["PADLIB_*"]
     rules: [ENC.proj]
     reason: library cell
+  - cells: ["PADLIB_A"]
+    rules: [ENC.eucl]
+    reason: second waiver
 
 layers:
   - name: Outer
