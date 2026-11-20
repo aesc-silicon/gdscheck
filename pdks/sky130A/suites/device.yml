@@ -6,3 +6,4 @@
 include:
   - deck: devdiff
   - deck: devgate
+  - deck: devwell

@@ -19,8 +19,9 @@ manual's ids in KLayout's spelling (``difftap.9`` for ``diff/tap.9``, ``nsdm.10b
 
 The decks cover every section of the KLayout deck (front and back end of line, the grid
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
-and tap and those on the gates and the contacts beside them are checked; the implant
-and latch-up ones, the butting-junction rules and the antenna rules are not yet.
+and tap, those on the gates and the contacts beside them, and those on the wells and
+threshold implants are checked; the remaining contact and latch-up ones, the
+butting-junction rules and the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -36,7 +37,8 @@ density  ``density``: each metal's density over ``prBoundary`` (235/4)
 floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
 device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and the
-         contacts beside them, by device type
+         contacts beside them, by device type; ``devwell``: wells and threshold
+         implants by device type
 ======== ==========================================================================
 
 
@@ -124,6 +126,15 @@ Reading magic's deck
   shares with the poly and with the diffusion; ``poly.7`` and ``poly.8`` are
   enclosures of the gate that skip the walls flush with the enclosing layer.
 * Magic reads a contact as licon under li.
+* Magic's rules on a layer it builds for the check (``cifmaxwidth … 0``) are a
+  ``forbidden`` on the same construction: ``nwell.4`` an n-well with no contacted
+  n-tap; ``nwell.5a`` the band from 0.4 outside to 1.03 inside a deep n-well that no
+  n-well covers; ``dnwell.5`` p-diffusion within 0.02 outside a deep n-well;
+  ``tunm.6a`` and ``tunm.8`` a SONOS gate off the deep n-well or the cell boundary
+  (``prBoundary``); ``hvi.5`` hvi within 0.7 of an LV n-well, away from where the two
+  abut.
+* An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
+  one well as well, as a notch.
 
 Differences from magic
 ----------------------
@@ -134,13 +145,19 @@ Differences from magic
   replace their diffusion with an obstruction type that magic does not check: these
   are fixed-layout devices with no public rules of their own. Here those cells are
   waived for the device rules by name; their 20 V drains sit in narrow drift wells
-  that ``difftap.17`` and ``.19`` would otherwise report. Magic reads the 45° npn as
-  other types as well.
+  that ``difftap.17`` and ``.19`` would otherwise report. Three of them draw no n-well
+  ring on their deep n-well, which magic reports as ``nwell.5a`` too; they are waived
+  for it as well. Magic reads the 45° npn as other types as well.
 * Where a diffusion ends under a gate, magic reports ``difftap.2`` (its width rule
   looks from that end into the gate); here the gate has no two walls on the diffusion
   to measure across, and it is ``poly.8`` that reports it, as magic does too.
 * Magic's ``poly.8`` also reports a corner where a core gate runs from a tap onto a
   diffusion, with the poly well past both: the OpenRAM cells draw that.
+* Magic's GDS reader keeps no drawn hvi, so it never reports ``hvi.5``; here it is
+  checked on the drawn hvi.
+* Magic paints n-well under an extended-drain pFET's gate, 0.685 µm past it, which
+  narrows the drift region's hole in the well: it reports ``nwell.8`` in the 16 V pFET,
+  where the hole as drawn is 2.57 µm across.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout

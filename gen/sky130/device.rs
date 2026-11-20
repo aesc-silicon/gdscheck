@@ -6,11 +6,12 @@
 //! the drawn layers that make the type (diffusion or tap, its implant, the well, the
 //! high-voltage marker), the implants flush with the diffusion they type.
 
-use super::{Corpus, STEP, Shape, Shape::Poly, bx};
+use super::{Corpus, STEP, Shape, Shape::Poly, Shape::Rect, bx};
 
 pub(super) fn generate(c: &Corpus<'_>) {
     devdiff(c);
     devgate(c);
+    devwell(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -407,4 +408,175 @@ fn devgate(c: &Corpus<'_>) {
     let g = c.vl("licon.11", "min_space", &["diffContactMv", "mvnfet"], 0.055);
     let f = Fet::mv(K_MVN);
     c.pair(d, "licon.11", "mv", f.contact(g), f.contact(g - STEP));
+}
+
+/// A contacted 0.6 µm n-tap at (x, y) under `marks`.
+fn ntap(marks: &[&'static str], x: f64, y: f64) -> Vec<Shape> {
+    let mut v = typed("tap", marks, x, y, 0.6, 0.6);
+    v.extend(licon(x + 0.215, y + 0.215));
+    v
+}
+
+/// An n-well over [x0, x1] × [y0, y1], 1.2 µm taller to hold its tap.
+fn well(x0: f64, y0: f64, x1: f64, y1: f64) -> Vec<Shape> {
+    let mut v = ntap(&["nsdm"], x0 + 0.3, y1 + 0.3);
+    v.push(Rect("nwell", [x0, y0, x1, y1 + 1.2]));
+    v
+}
+
+/// A 1.4 µm MV n-well at x, under hvi, with its tap.
+fn mv_well(x: f64) -> Vec<Shape> {
+    let mut v = ntap(&["nsdm", "hvi"], x + 0.4, 0.4);
+    v.push(bx("nwell", x, 0.0, 1.4, 1.4));
+    v.push(bx("hvi", x, 0.0, 1.4, 1.4));
+    v
+}
+
+/// A deep n-well over [x0, x1] × [y0, y1] in its n-well ring, `out` past it and 1.03
+/// inside, with the ring's tap on the left.
+fn dnwell_ring(x0: f64, y0: f64, x1: f64, y1: f64, out: f64) -> Vec<Shape> {
+    let mut v = vec![Rect("dnwell", [x0, y0, x1, y1])];
+    v.extend(super::frame(
+        "nwell",
+        x0 - out,
+        y0 - out,
+        x1 + out,
+        y1 + out,
+        out + 1.03,
+    ));
+    v.extend(ntap(&["nsdm"], x0 - out + 0.3, (y0 + y1) / 2.0 - 0.3));
+    v
+}
+
+/// Two gates on one diffusion under `implant`, `gap` apart: the left one under `left`,
+/// the right one under `right` (each 0.18 past its gate), in a tapped n-well if `well`.
+fn two_gates(
+    implant: &'static str,
+    left: &'static str,
+    right: Option<&'static str>,
+    nwell: bool,
+    gap: f64,
+) -> Vec<Shape> {
+    let x2 = 0.65 + gap;
+    let len = x2 + 0.65;
+    let mut v = typed("diff", &[implant], 0.0, 0.0, len, 0.42);
+    v.push(bx("poly", 0.5, -0.13, 0.15, 0.68));
+    v.push(bx("poly", x2, -0.13, 0.15, 0.68));
+    v.push(bx(left, 0.32, -0.2, 0.51, 0.82));
+    if let Some(r) = right {
+        v.push(bx(r, x2 - 0.18, -0.2, 0.51, 0.82));
+    }
+    if nwell {
+        v.extend(well(-1.0, -1.0, len + 1.0, 1.42));
+    }
+    v
+}
+
+fn devwell(c: &Corpus<'_>) {
+    let d = "devwell";
+    c.v("nwell.4", "forbidden", 0.0);
+    let mut bare = vec![bx("nwell", 0.0, 0.0, 1.2, 2.4)];
+    bare.extend(at(NTAP, 0.3, 1.5, 0.6, 0.6));
+    c.pair(d, "nwell.4", "tap", well(0.0, 0.0, 1.2, 1.2), bare);
+
+    c.v("nwell.5a", "forbidden", 0.0);
+    c.pair(
+        d,
+        "nwell.5a",
+        "ring",
+        dnwell_ring(0.0, 0.0, 4.0, 4.0, 0.4),
+        dnwell_ring(0.0, 0.0, 4.0, 4.0, 0.4 - STEP),
+    );
+
+    let g = c.v("nwell.7", "min_space", 4.5);
+    let near = |g: f64| {
+        let mut v = dnwell_ring(0.0, 0.0, 4.0, 4.0, 0.4);
+        v.extend(well(4.0 + g, 0.0, 5.2 + g, 1.2));
+        v
+    };
+    c.pair(d, "nwell.7", "dnwell", near(g), near(g - STEP));
+
+    let g = c.v("nwell.8", "min_space", 2.0);
+    let mvmv = |g| {
+        let mut v = mv_well(0.0);
+        v.extend(mv_well(1.4 + g));
+        v
+    };
+    c.pair(d, "nwell.8", "mv", mvmv(g), mvmv(g - STEP));
+    let mvlv = |g| {
+        let mut v = mv_well(0.0);
+        v.extend(well(1.4 + g, 0.0, 2.6 + g, 0.2));
+        v
+    };
+    c.pair(d, "nwell.8", "lv", mvlv(g), mvlv(g - STEP));
+    c.v("nwell.8", "min_notch", 2.0);
+    let notch = |g: f64| {
+        let mut v = mv_well(0.0);
+        v.push(bx("nwell", 0.0, 1.4, 2.8 + g, 1.0));
+        v.push(bx("nwell", 1.4 + g, 0.0, 1.4, 1.4));
+        v.push(bx("hvi", 0.0, 0.0, 2.8 + g, 2.4));
+        v
+    };
+    c.pair(d, "nwell.8", "notch", notch(g), notch(g - STEP));
+
+    // A p-diffusion right of the deep n-well, in the ring's n-well.
+    c.v("dnwell.5", "forbidden", 0.0);
+    let straddle = |x: f64| {
+        let mut v = dnwell_ring(0.0, 0.0, 4.0, 4.0, 1.0);
+        v.extend(at(PDIFF, x, 1.5, 0.5, 1.0));
+        v
+    };
+    c.pair(
+        d,
+        "dnwell.5",
+        "pdiff",
+        straddle(4.02),
+        straddle(4.02 - STEP),
+    );
+
+    // A SONOS transistor in a deep n-well and a cell boundary, then out of each.
+    let sonos = |dnwell: bool, boundary: bool| {
+        let mut v = Fet::lv(K_SONOS).draw();
+        if dnwell {
+            v.extend(dnwell_ring(-2.5, -2.5, 3.65, 2.92, 0.4));
+        }
+        if boundary {
+            v.push(Rect("prBoundary", [-4.0, -4.0, 5.0, 4.5]));
+        }
+        v
+    };
+    c.v("tunm.6a", "forbidden", 0.0);
+    c.pair(
+        d,
+        "tunm.6a",
+        "dnwell",
+        sonos(true, true),
+        sonos(false, true),
+    );
+    c.v("tunm.8", "forbidden", 0.0);
+    c.pair(
+        d,
+        "tunm.8",
+        "boundary",
+        sonos(true, true),
+        sonos(true, false),
+    );
+
+    c.v("hvi.5", "forbidden", 0.0);
+    let hvi = |g: f64| {
+        let mut v = vec![bx("hvi", 0.0, 0.0, 1.0, 1.0)];
+        v.extend(well(1.0 + g, 0.0, 2.2 + g, 0.0));
+        v
+    };
+    c.pair(d, "hvi.5", "lvnwell", hvi(0.7), hvi(0.7 - STEP));
+
+    let g = c.vl("hvtp.4", "min_space", &["hvtpDevs", "pfetsNoHvt"], 0.36);
+    let p = |g| two_gates("psdm", "hvtp", None, true, g);
+    c.pair(d, "hvtp.4", "pfet", p(g), p(g - STEP));
+    let g = c.v("lvtn.3a", "min_space", 0.36);
+    let n = |g| two_gates("nsdm", "lvtn", None, false, g);
+    c.pair(d, "lvtn.3a", "nfet", n(g), n(g - STEP));
+    let g = c.v("lvtn.9", "min_space", 0.74);
+    let p = |g| two_gates("psdm", "lvtn", Some("hvtp"), true, g);
+    c.pair(d, "lvtn.9", "hvtp", p(g), p(g - STEP));
 }
