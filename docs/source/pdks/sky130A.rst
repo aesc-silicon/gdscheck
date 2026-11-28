@@ -19,8 +19,8 @@ manual's ids in KLayout's spelling (``difftap.9`` for ``diff/tap.9``, ``nsdm.10b
 
 The decks cover every section of the KLayout deck (front and back end of line, the grid
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
-and tap, those on the gates and the contacts beside them, and those on the wells and
-threshold implants are checked; the remaining contact and latch-up ones, the
+and tap, those on the gates and the contacts beside them, those on the wells and
+threshold implants and those on the contacts are checked; the latch-up ones, the
 butting-junction rules and the antenna rules are not yet.
 
 ======== ==========================================================================
@@ -38,7 +38,7 @@ floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
 device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and the
          contacts beside them, by device type; ``devwell``: wells and threshold
-         implants by device type
+         implants by device type; ``devlicon``: contacts by device type
 ======== ==========================================================================
 
 
@@ -133,6 +133,8 @@ Reading magic's deck
   ``tunm.6a`` and ``tunm.8`` a SONOS gate off the deep n-well or the cell boundary
   (``prBoundary``); ``hvi.5`` hvi within 0.7 of an LV n-well, away from where the two
   abut.
+* Magic's ``surround … directional`` (``licon.5c``, ``.7``, ``.8a``) is a
+  ``min_enclosure`` with ``sides: opposite``.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 
@@ -158,6 +160,13 @@ Differences from magic
 * Magic paints n-well under an extended-drain pFET's gate, 0.685 µm past it, which
   narrows the drift region's hole in the well: it reports ``nwell.8`` in the 16 V pFET,
   where the hole as drawn is 2.57 µm across.
+* Magic's ``licon.16`` cannot fire: the taps it looks for a contact from include the
+  taps themselves. Here it is the manual's rule for taps, off the core and outside
+  uhvi: a tap with no licon. The manual's source diffusions are not checked, as
+  telling a source from a drain takes the netlist.
+* Magic reads the contacts of the HVT and LVT pd2nw diodes as an other diode type than
+  the diffusion round them, and reports ``licon.5a`` on every one; here they are
+  enclosed.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout

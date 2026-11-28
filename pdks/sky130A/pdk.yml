@@ -160,6 +160,9 @@ decks:
   - name: devwell
     path: decks/devwell.yml
     description: Wells and threshold implants by device type
+  - name: devlicon
+    path: decks/devlicon.yml
+    description: Contacts by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -483,6 +486,18 @@ virtual_layers:
     or ppu or scpfet or scpfethvt or mvpfet or mvpfetesd or pfethvt or pfetmvt or var
     or mvvar or varhvt or corenvar
   hvtDevs: scpfethvt or pfethvt or pdiodehvt or varhvt
+  # Contacts by the diffusion they land on, and what must surround them.
+  nDiffCont: ndc or nsc or ndic or mvndc or mvnsc or mvndic
+  pDiffCont: pdc or psc or pdic or mvpdc or mvpsc or mvpdic
+  nActiveNonTap: ndiff or ndiode or mvndiff or mvndiode or nFets
+  pActiveNonTap: pdiff or pdiode or mvpdiff or mvpdiode or pFets
+  mvPDiffNonTap: mvpdiff or mvpdiode or mvpdiffres or mvpfet or mvpfetesd
+  nscEncl: nsd or pdiff or corenvar
+  pscEncl: psd or ndiff or corepvar
+  pcEncl: polyPlain or mrp1 or xhrpoly or uhrpoly
+  # A tap with no contact, off the core and off the 20 V devices.
+  tapAll: nsd or psd or mvnsd or mvpsd
+  tapNoLicon: tapAll not_inside areaid.ce not_interacting licon1 not_interacting uhvi
 
 layers:
   - name: dnwell

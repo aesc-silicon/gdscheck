@@ -246,6 +246,30 @@ fn devwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devwell", rule, case, count, &[]);
 }
 
+/// Contacts by device type. A precision resistor's head too narrow is short on both
+/// sides.
+#[rstest]
+#[case("licon.16", "ntap", 1)]
+#[case("licon.16", "ptap", 1)]
+#[case("licon.1b", "narrow", 2)]
+#[case("licon.1c", "short", 1)]
+#[case("licon.2", "butted", 1)]
+#[case("licon.5a", "mvn", 1)]
+#[case("licon.5a", "mvp", 1)]
+#[case("licon.5a", "n", 1)]
+#[case("licon.5a", "p", 1)]
+#[case("licon.5b", "ntap", 1)]
+#[case("licon.5b", "ptap", 1)]
+#[case("licon.5c", "n", 1)]
+#[case("licon.5c", "p", 1)]
+#[case("licon.7", "ntap", 1)]
+#[case("licon.7", "ptap", 1)]
+#[case("licon.8", "pad", 1)]
+#[case("licon.8a", "pad", 1)]
+fn devlicon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devlicon", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]
