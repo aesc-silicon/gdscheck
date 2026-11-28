@@ -20,8 +20,9 @@ manual's ids in KLayout's spelling (``difftap.9`` for ``diff/tap.9``, ``nsdm.10b
 The decks cover every section of the KLayout deck (front and back end of line, the grid
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
 and tap, those on the gates and the contacts beside them, those on the wells and
-threshold implants and those on the contacts are checked; the latch-up ones, the
-butting-junction rules and the antenna rules are not yet.
+threshold implants, those on the contacts, and those on poly beside diffusion, the poly
+resistors and butted junctions are checked; the latch-up ones, the remaining
+direction-dependent rules and the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -38,7 +39,9 @@ floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
 device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and the
          contacts beside them, by device type; ``devwell``: wells and threshold
-         implants by device type; ``devlicon``: contacts by device type
+         implants by device type; ``devlicon``: contacts by device type;
+         ``devpoly``: poly beside diffusion, the poly resistors and butted
+         junctions
 ======== ==========================================================================
 
 
@@ -135,6 +138,16 @@ Reading magic's deck
   abut.
 * Magic's ``surround … directional`` (``licon.5c``, ``.7``, ``.8a``) is a
   ``min_enclosure`` with ``sides: opposite``.
+* Magic's ``spacing … corner_ok`` (``poly.4``, ``poly.5``) lets the two layers meet
+  corner to corner at a gate: sides facing across x and y are a ``min_space`` with
+  ``facing``, corners one with ``facing: none`` whose gap may not lie at a gate.
+* Magic's butted-junction rules (``nsd.5a/b``, ``psd.5a/b``, here ``nsdm.5a/b`` and
+  ``psdm.5a/b``) look 0.125 µm past each diffusion edge that faces neither the other
+  side of the junction nor its own: a step at the junction must sit 0.125 µm past it.
+  Here that is the other side within 0.125 µm, square, off the strip straight across.
+* Magic rebuilds a precision resistor's rpm from the poly (0.2 µm past it, gaps under
+  1.24 µm closed) and keeps n-diffusion, unrelated poly and MV n-devices off it:
+  ``rpm.6``, ``rpm.7`` and ``rpm.9`` (magic's ``rpm.3 + rpm.6`` …).
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 

@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Poly beside diffusion (sides facing across x and y, and corners but at a gate), the
+# poly resistors and butted junctions, from magic's deck.
+rules:
+  - id: poly.4
+    check: min_space
+    layers: [polyNonFet, diffNonFet]
+    value: 0.075
+    params:
+      facing: x
+  - id: poly.4
+    check: min_space
+    layers: [polyNonFet, diffNonFet]
+    value: 0.075
+    params:
+      facing: y
+  - id: poly.4
+    check: min_space
+    layers: [polyNonFet, diffNonFet]
+    value: 0.075
+    params:
+      facing: none
+    layer_params:
+      gap_outside: fetCorner
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, nsd]
+    value: 0.055
+    params:
+      facing: x
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, nsd]
+    value: 0.055
+    params:
+      facing: y
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, nsd]
+    value: 0.055
+    params:
+      facing: none
+    layer_params:
+      gap_outside: nVarCorner
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, psd]
+    value: 0.055
+    params:
+      facing: x
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, psd]
+    value: 0.055
+    params:
+      facing: y
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, psd]
+    value: 0.055
+    params:
+      facing: none
+    layer_params:
+      gap_outside: pVarCorner
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, mvnsd]
+    value: 0.055
+    params:
+      facing: x
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, mvnsd]
+    value: 0.055
+    params:
+      facing: y
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, mvnsd]
+    value: 0.055
+    params:
+      facing: none
+    layer_params:
+      gap_outside: mvVarCorner
+  - id: poly.5
+    check: min_space
+    layers: [polyNonFet, mvpsd]
+    value: 0.055
+    params:
+      abutting: report
+  - id: poly.9
+    check: min_space
+    layers: [polyRes, diffTap]
+    value: 0.48
+    params:
+      abutting: report
+  - id: poly.9
+    check: min_space
+    layers: [precRes, polyPlain]
+    value: 0.48
+    params:
+      abutting: report
+  - id: poly.9
+    check: min_space
+    layers: [mrp1, polyPlain]
+    value: 0.48
+  - id: rpm.6
+    check: forbidden
+    layers: [rpmNDiff]
+    value: 0.0
+    description: "rpm.3 + rpm.6: n-diffusion within 0.525 of a precision resistor"
+  - id: rpm.7
+    check: forbidden
+    layers: [rpmPoly]
+    value: 0.0
+    description: "rpm.3 + rpm.7: unrelated poly within 0.4 of a precision resistor"
+  - id: rpm.9
+    check: forbidden
+    layers: [rpmMvN]
+    value: 0.0
+    description: "rpm.3 + rpm.9: MV n-device within 0.585 of a precision resistor"
+  - id: psdm.5a
+    check: forbidden
+    layers: [psdm5a]
+    value: 0.0
+  - id: psdm.5b
+    check: forbidden
+    layers: [psdm5b]
+    value: 0.0
+  - id: nsdm.5a
+    check: forbidden
+    layers: [nsdm5a]
+    value: 0.0
+  - id: nsdm.5b
+    check: forbidden
+    layers: [nsdm5b]
+    value: 0.0
+  - id: psdm.5a
+    check: forbidden
+    layers: [mvPsdm5a]
+    value: 0.0
+  - id: psdm.5b
+    check: forbidden
+    layers: [mvPsdm5b]
+    value: 0.0
+  - id: nsdm.5a
+    check: forbidden
+    layers: [mvNsdm5a]
+    value: 0.0
+  - id: nsdm.5b
+    check: forbidden
+    layers: [mvNsdm5b]
+    value: 0.0

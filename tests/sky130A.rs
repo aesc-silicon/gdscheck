@@ -270,6 +270,29 @@ fn devlicon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devlicon", rule, case, count, &[]);
 }
 
+/// Poly beside diffusion, the poly resistors and butted junctions. Poly 0.4 from a
+/// precision resistor is within poly.9's 0.48 too.
+#[rstest]
+#[case("nsdm.5a", "step", 1)]
+#[case("nsdm.5b", "step", 1)]
+#[case("poly.4", "corner", 1)]
+#[case("poly.4", "side", 1)]
+#[case("poly.5", "mvptap", 1)]
+#[case("poly.5", "ntap", 1)]
+#[case("poly.5", "ptap", 1)]
+#[case("poly.9", "mrp1", 1)]
+#[case("poly.9", "xhrpoly", 1)]
+#[case("psdm.5a", "step", 1)]
+#[case("psdm.5b", "mv", 1)]
+#[case("psdm.5b", "step", 1)]
+#[case("rpm.6", "ndiff", 1)]
+#[case("rpm.7", "poly", 1)]
+#[case("rpm.9", "mvndiff", 1)]
+fn devpoly(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    let ignore: &[&str] = if rule == "rpm.7" { &["poly.9"] } else { &[] };
+    pattern("devpoly", rule, case, count, ignore);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]
