@@ -1,0 +1,176 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Contacts by device type, from magic's deck.
+rules:
+  - id: licon.1b
+    check: min_width
+    layers: [xpc]
+    value: 0.35
+  - id: licon.1c
+    check: min_area
+    layers: [xpc]
+    value: 0.7
+  - id: licon.2
+    check: min_space
+    layers: [nDiffCont, pDiffCont]
+    value: 0.17
+    params:
+      abutting: report
+  - id: licon.5a
+    check: min_enclosure
+    layers: [nDiffPastGate, ndc]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [pDiffPastGate, pdc]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [ndiode, ndic]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [pdiode, pdic]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [mvnDiffPastGate, mvndc]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [mvpDiffPastGate, mvpdc]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [mvndiode, mvndic]
+    value: 0.04
+  - id: licon.5a
+    check: min_enclosure
+    layers: [mvpdiode, mvpdic]
+    value: 0.04
+  - id: licon.5b
+    check: min_space
+    layers: [psc, nActiveNonTap]
+    value: 0.06
+    params:
+      abutting: report
+  - id: licon.5b
+    check: min_space
+    layers: [nsc, pActiveNonTap]
+    value: 0.06
+    params:
+      abutting: report
+  - id: licon.5b
+    check: min_space
+    layers: [mvpsc, mvNDiffNonTap]
+    value: 0.06
+    params:
+      abutting: report
+  - id: licon.5b
+    check: min_space
+    layers: [mvnsc, mvPDiffNonTap]
+    value: 0.06
+    params:
+      abutting: report
+  - id: licon.5c
+    check: min_enclosure
+    layers: [nDiffPastGate, ndc]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [pDiffPastGate, pdc]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [ndiode, ndic]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [pdiode, pdic]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [mvnDiffPastGate, mvndc]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [mvpDiffPastGate, mvpdc]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [mvndiode, mvndic]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.5c
+    check: min_enclosure
+    layers: [mvpdiode, mvpdic]
+    value: 0.06
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.7
+    check: min_enclosure
+    layers: [nscEncl, nsc]
+    value: 0.12
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.7
+    check: min_enclosure
+    layers: [pscEncl, psc]
+    value: 0.12
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.7
+    check: min_enclosure
+    layers: [mvnsd, mvnsc]
+    value: 0.12
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.7
+    check: min_enclosure
+    layers: [mvpsd, mvpsc]
+    value: 0.12
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.8
+    check: min_enclosure
+    layers: [pcEncl, pc]
+    value: 0.05
+  - id: licon.8a
+    check: min_enclosure
+    layers: [pcEncl, pc]
+    value: 0.08
+    params:
+      sides: opposite
+      interacting_only: 1
+  - id: licon.16
+    check: forbidden
+    layers: [tapNoLicon]
+    value: 0.0
+    description: "licon.16: every tap must enclose at least one licon1"

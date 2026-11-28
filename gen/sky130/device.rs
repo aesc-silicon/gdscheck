@@ -12,6 +12,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devdiff(c);
     devgate(c);
     devwell(c);
+    devlicon(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -579,4 +580,147 @@ fn devwell(c: &Corpus<'_>) {
     let g = c.v("lvtn.9", "min_space", 0.74);
     let p = |g| two_gates("psdm", "lvtn", Some("hvtp"), true, g);
     c.pair(d, "lvtn.9", "hvtp", p(g), p(g - STEP));
+}
+
+/// A 1 µm square of `t` with a contact `x` from its left and `y` from its bottom, in a
+/// well when `well`; `h` sets its height.
+fn contact_in(
+    t: (&'static str, &[&'static str]),
+    well: bool,
+    h: f64,
+    x: f64,
+    y: f64,
+) -> Vec<Shape> {
+    let mut v = at(t, 0.0, 0.0, 1.0, h);
+    v.extend(licon(x, y));
+    if well {
+        v.push(bx("nwell", -1.0, -1.0, 3.0, h + 2.0));
+    }
+    v
+}
+
+/// A tap `a` butted to the left of a diffusion `b`, each 1 µm square, with a contact
+/// on the tap `gap` left of the junction and, when `bc` is given, one on the diffusion
+/// that far right of it.
+fn butted(
+    a: (&'static str, &[&'static str]),
+    b: (&'static str, &[&'static str]),
+    well: bool,
+    gap: f64,
+    bc: Option<f64>,
+) -> Vec<Shape> {
+    let mut v = at(a, 0.0, 0.0, 1.0, 1.0);
+    v.extend(at(b, 1.0, 0.0, 1.0, 1.0));
+    v.extend(licon(1.0 - gap - 0.17, 0.415));
+    if let Some(g) = bc {
+        v.extend(licon(1.0 + g, 0.415));
+    }
+    if well {
+        v.push(bx("nwell", -1.0, -1.0, 4.0, 3.0));
+    }
+    v
+}
+
+/// A precision resistor's poly `w` wide, its head `head` long below the body.
+fn prec_head(w: f64, head: f64) -> Vec<Shape> {
+    vec![
+        bx("poly", 0.0, 0.0, w, head + 2.0),
+        bx("poly.res", 0.0, head, w, 2.0),
+        bx("rpm", -0.2, -0.2, w + 0.4, head + 2.4),
+        bx("psdm", -0.2, -0.2, w + 0.4, head + 2.4),
+    ]
+}
+
+fn devlicon(c: &Corpus<'_>) {
+    let d = "devlicon";
+    // The head is the poly off the resistor and 0.08 into it.
+    let w = c.v("licon.1b", "min_width", 0.35);
+    c.pair(
+        d,
+        "licon.1b",
+        "narrow",
+        prec_head(w, 2.5),
+        prec_head(w - STEP, 2.5),
+    );
+    let a = c.v("licon.1c", "min_area", 0.7);
+    let h = a / 0.35 - 0.08;
+    c.pair(
+        d,
+        "licon.1c",
+        "short",
+        prec_head(0.35, h),
+        prec_head(0.35, h - STEP),
+    );
+
+    // An n-diffusion contact and a p-tap contact either side of a butted junction.
+    let g = c.v("licon.2", "min_space", 0.17);
+    let np = |g: f64| butted(PTAP, NDIFF, false, 0.085, Some(g - 0.085));
+    c.pair(d, "licon.2", "butted", np(g), np(g - STEP));
+
+    let e = c.v("licon.5a", "min_enclosure", 0.04);
+    for (case, t, well) in [
+        ("n", NDIFF, false),
+        ("p", PDIFF, true),
+        ("mvn", MVNDIFF, false),
+        ("mvp", MVPDIFF, true),
+    ] {
+        let f = |e| contact_in(t, well, 1.0, e, 0.415);
+        c.pair(d, "licon.5a", case, f(e), f(e - STEP));
+    }
+    // Near the left end, and as far from top and bottom as the diffusion allows.
+    let e = c.v("licon.5c", "min_enclosure", 0.06);
+    for (case, t, well) in [("n", NDIFF, false), ("p", PDIFF, true)] {
+        let f = |e| contact_in(t, well, 0.17 + 0.06 + e, 0.05, 0.06);
+        c.pair(d, "licon.5c", case, f(e), f(e - STEP));
+    }
+
+    let g = c.v("licon.5b", "min_space", 0.06);
+    let p = |g| butted(PTAP, NDIFF, false, g, None);
+    c.pair(d, "licon.5b", "ptap", p(g), p(g - STEP));
+    let n = |g| butted(NTAP, PDIFF, true, g, None);
+    c.pair(d, "licon.5b", "ntap", n(g), n(g - STEP));
+
+    let e = c.v("licon.7", "min_enclosure", 0.12);
+    for (case, t, well) in [("ntap", NTAP, true), ("ptap", PTAP, false)] {
+        let f = |e| contact_in(t, well, 0.17 + 0.12 + e, 0.1, 0.12);
+        c.pair(d, "licon.7", case, f(e), f(e - STEP));
+    }
+
+    // A tap with its contact, then without; the n-tap in its well.
+    c.v("licon.16", "forbidden", 0.0);
+    for (case, t, well) in [("ntap", NTAP, true), ("ptap", PTAP, false)] {
+        let mut bare = at(t, 0.0, 0.0, 1.0, 1.0);
+        if well {
+            bare.push(bx("nwell", -1.0, -1.0, 3.0, 3.0));
+        }
+        c.pair(
+            d,
+            "licon.16",
+            case,
+            contact_in(t, well, 1.0, 0.415, 0.415),
+            bare,
+        );
+    }
+
+    let pc = |h: f64, x: f64, y: f64| {
+        let mut v = vec![bx("poly", 0.0, 0.0, 1.0, h)];
+        v.extend(licon(x, y));
+        v
+    };
+    let e = c.v("licon.8", "min_enclosure", 0.05);
+    c.pair(
+        d,
+        "licon.8",
+        "pad",
+        pc(1.0, e, 0.415),
+        pc(1.0, e - STEP, 0.415),
+    );
+    let e = c.v("licon.8a", "min_enclosure", 0.08);
+    c.pair(
+        d,
+        "licon.8a",
+        "pad",
+        pc(0.17 + 0.08 + e, 0.05, 0.08),
+        pc(0.17 + 0.08 + e - STEP, 0.05, 0.08),
+    );
 }
