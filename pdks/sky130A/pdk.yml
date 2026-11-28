@@ -163,6 +163,9 @@ decks:
   - name: devlicon
     path: decks/devlicon.yml
     description: Contacts by device type
+  - name: devpoly
+    path: decks/devpoly.yml
+    description: Poly, resistors and butted junctions by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -498,6 +501,40 @@ virtual_layers:
   # A tap with no contact, off the core and off the 20 V devices.
   tapAll: nsd or psd or mvnsd or mvpsd
   tapNoLicon: tapAll not_inside areaid.ce not_interacting licon1 not_interacting uhvi
+  # Poly off the gates and diffusion off the taps and gates; a gate's corner, where
+  # magic lets the two meet (its `corner_ok`).
+  polyNonFet: polyPlain or mrp1 or xhrpoly or uhrpoly or xpc or rmp
+  diffNonFet: ndiff or mvndiff or ndiode or ndiffres or pdiff or mvpdiff or pdiode or pdiffres
+  fetCorner: allFets grow 0.005
+  nVarCorner: var or varhvt or corenvar grow 0.005
+  pVarCorner: corepvar grow 0.005
+  mvVarCorner: mvvar grow 0.005
+  polyRes: mrp1 or xhrpoly or uhrpoly or xpc
+  # A precision resistor with its heads, as magic rebuilds its rpm: gaps under 1.24
+  # closed, 0.2 past the poly.
+  precRes: xhrpoly or uhrpoly or xpc
+  rpmGen: precRes grow 0.62 shrink 0.42
+  rpmNDiff: rpmGen grow 0.325 and (nDiffLv or nDiffMv)
+  rpmPoly: rpmGen grow 0.2 not precRes and poly
+  rpmMvN: rpmGen grow 0.385 and mvNDiffNonTap
+  # Butted junctions: past the junction's ends, each side stays 0.125 from the
+  # other (magic's edge4way); straight across it they abut.
+  buttedNdiff: ndiff interacting psd
+  buttedPsd: psd interacting ndiff
+  psdm5a: buttedPsd and (buttedNdiff grow 0.125) not (buttedNdiff grow_x 0.125) not (buttedNdiff grow_y 0.125)
+  psdm5b: buttedNdiff and (buttedPsd grow 0.125) not (buttedPsd grow_x 0.125) not (buttedPsd grow_y 0.125)
+  buttedPdiff: pdiff interacting nsd
+  buttedNsd: nsd interacting pdiff
+  nsdm5a: buttedNsd and (buttedPdiff grow 0.125) not (buttedPdiff grow_x 0.125) not (buttedPdiff grow_y 0.125)
+  nsdm5b: buttedPdiff and (buttedNsd grow 0.125) not (buttedNsd grow_x 0.125) not (buttedNsd grow_y 0.125)
+  buttedMvndiff: mvndiff interacting mvpsd
+  buttedMvpsd: mvpsd interacting mvndiff
+  mvPsdm5a: buttedMvpsd and (buttedMvndiff grow 0.125) not (buttedMvndiff grow_x 0.125) not (buttedMvndiff grow_y 0.125)
+  mvPsdm5b: buttedMvndiff and (buttedMvpsd grow 0.125) not (buttedMvpsd grow_x 0.125) not (buttedMvpsd grow_y 0.125)
+  buttedMvpdiff: mvpdiff interacting mvnsd
+  buttedMvnsd: mvnsd interacting mvpdiff
+  mvNsdm5a: buttedMvnsd and (buttedMvpdiff grow 0.125) not (buttedMvpdiff grow_x 0.125) not (buttedMvpdiff grow_y 0.125)
+  mvNsdm5b: buttedMvpdiff and (buttedMvnsd grow 0.125) not (buttedMvnsd grow_x 0.125) not (buttedMvnsd grow_y 0.125)
 
 layers:
   - name: dnwell

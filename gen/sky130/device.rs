@@ -13,6 +13,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devgate(c);
     devwell(c);
     devlicon(c);
+    devpoly(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -723,4 +724,131 @@ fn devlicon(c: &Corpus<'_>) {
         pc(0.17 + 0.08 + e, 0.05, 0.08),
         pc(0.17 + 0.08 + e - STEP, 0.05, 0.08),
     );
+}
+
+/// A 1 µm square of `t` at x, in an n-well when `well`.
+fn square(t: (&'static str, &[&'static str]), well: bool, x: f64) -> Vec<Shape> {
+    let mut v = at(t, x, 0.0, 1.0, 1.0);
+    if well {
+        v.push(bx("nwell", x - 1.0, -1.0, 3.0, 3.0));
+    }
+    v
+}
+
+/// A 0.15 µm poly line 1 µm long, `gap` left of a square of `t`.
+fn poly_beside(t: (&'static str, &[&'static str]), well: bool, gap: f64) -> Vec<Shape> {
+    let mut v = square(t, well, 0.15 + gap);
+    v.push(bx("poly", 0.0, 0.0, 0.15, 1.0));
+    v
+}
+
+/// A 2 µm resistor body 0.35 wide under `marks`, poly.res over it.
+fn resistor(marks: &[&'static str]) -> Vec<Shape> {
+    let mut v = vec![
+        bx("poly", 0.0, 0.0, 0.35, 2.0),
+        bx("poly.res", 0.0, 0.0, 0.35, 2.0),
+    ];
+    v.extend(marks.iter().map(|m| bx(m, -0.2, -0.2, 0.75, 2.4)));
+    v
+}
+
+const XHR: &[&str] = &["rpm", "psdm", "npc"];
+
+/// `extra` right of a P+ precision resistor, `gap` from the poly.
+fn beside_res(extra: Vec<Shape>) -> Vec<Shape> {
+    let mut v = resistor(XHR);
+    v.extend(extra);
+    v
+}
+
+/// A tap `tap` butted left of a diffusion `diff`, each 1 µm square, the diffusion 0.4
+/// taller `step` right of the junction when `diff_steps`, else the tap 0.4 taller
+/// `step` left of it.
+fn junction(
+    tap: (&'static str, &[&'static str]),
+    diff: (&'static str, &[&'static str]),
+    well: bool,
+    diff_steps: bool,
+    step: f64,
+) -> Vec<Shape> {
+    let mut v = at(tap, 0.0, 0.0, 1.0, 1.0);
+    v.extend(at(diff, 1.0, 0.0, 1.0, 1.0));
+    if diff_steps {
+        v.extend(at(diff, 1.0 + step, 1.0, 1.0 - step, 0.4));
+    } else {
+        v.extend(at(tap, 0.0, 1.0, 1.0 - step, 0.4));
+    }
+    if well {
+        v.push(bx("nwell", -1.0, -1.0, 4.0, 3.4));
+    }
+    v
+}
+
+fn devpoly(c: &Corpus<'_>) {
+    let d = "devpoly";
+    let g = c.v("poly.4", "min_space", 0.075);
+    let f = |g| poly_beside(NDIFF, false, g);
+    c.pair(d, "poly.4", "side", f(g), f(g - STEP));
+    // A transistor's poly meets its diffusion at the gate's corners; a poly square off
+    // the diffusion's corner does not.
+    let corner = |g: f64| {
+        let mut v = Fet::lv(K_N).draw();
+        v.push(bx("poly", -g - 0.3, -g - 0.3, 0.3, 0.3));
+        v
+    };
+    let diag = g / std::f64::consts::SQRT_2;
+    c.pair(
+        d,
+        "poly.4",
+        "corner",
+        corner(0.055),
+        corner((diag / STEP).floor() * STEP),
+    );
+
+    let g = c.v("poly.5", "min_space", 0.055);
+    for (case, t, well) in [("ntap", NTAP, true), ("ptap", PTAP, false)] {
+        let f = |g| poly_beside(t, well, g);
+        c.pair(d, "poly.5", case, f(g), f(g - STEP));
+    }
+    c.pair(
+        d,
+        "poly.5",
+        "mvptap",
+        poly_beside(MVPTAP, false, g),
+        poly_beside(MVPTAP, false, 0.0),
+    );
+
+    let g = c.v("poly.9", "min_space", 0.48);
+    let mrp1 = |g: f64| {
+        let mut v = resistor(&[]);
+        v.extend(square(NDIFF, false, 0.35 + g));
+        v
+    };
+    c.pair(d, "poly.9", "mrp1", mrp1(g), mrp1(g - STEP));
+    let xhr = |g: f64| beside_res(vec![bx("poly", 0.35 + g, 0.0, 0.15, 2.0)]);
+    c.pair(d, "poly.9", "xhrpoly", xhr(g), xhr(g - STEP));
+
+    // The resistor's rpm as magic rebuilds it is 0.2 past the poly.
+    let e = c.v("rpm.6", "forbidden", 0.0) + 0.525;
+    let n = |g: f64| beside_res(square(NDIFF, false, 0.35 + g));
+    c.pair(d, "rpm.6", "ndiff", n(e), n(e - STEP));
+    let e = c.v("rpm.9", "forbidden", 0.0) + 0.585;
+    let mv = |g: f64| beside_res(square(MVNDIFF, false, 0.35 + g));
+    c.pair(d, "rpm.9", "mvndiff", mv(e), mv(e - STEP));
+    let e = c.v("rpm.7", "forbidden", 0.0) + 0.4;
+    c.pair(d, "rpm.7", "poly", xhr(e), xhr(e - STEP));
+
+    let s = 0.125;
+    for (id, tap, diff, well, diff_steps) in [
+        ("psdm.5a", PTAP, NDIFF, false, false),
+        ("psdm.5b", PTAP, NDIFF, false, true),
+        ("nsdm.5a", NTAP, PDIFF, true, false),
+        ("nsdm.5b", NTAP, PDIFF, true, true),
+    ] {
+        c.v(id, "forbidden", 0.0);
+        let f = |s| junction(tap, diff, well, diff_steps, s);
+        c.pair(d, id, "step", f(s), f(s - STEP));
+    }
+    let f = |s| junction(MVPTAP, MVNDIFF, false, true, s);
+    c.pair(d, "psdm.5b", "mv", f(s), f(s - STEP));
 }
