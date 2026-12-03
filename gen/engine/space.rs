@@ -223,6 +223,45 @@ pub fn generate(pdk: &PdkConfig) {
         ],
     );
 
+    // Pairs of Inner 0.3 apart whose gaps lie in `InnerNearOffText`, a difference whose
+    // pieces are cut at the tile lines: across x = 20, along y = 20, ending on x = 21,
+    // across y = 42 and across (20, 20) at once.  Each gap is in the layer wherever the
+    // tile lines fall: S.gapout 0.  With Text over the first gap it is not: S.gapout 1.
+    let gapout = |text: bool| {
+        let mut v = vec![
+            rect(inner, 19.0, 30.0, 19.85, 31.0),
+            rect(inner, 20.15, 30.0, 21.0, 31.0),
+            rect(inner, 30.0, 20.0, 31.0, 21.0),
+            rect(inner, 31.3, 20.0, 32.0, 21.0),
+            rect(inner, 20.0, 36.0, 20.7, 37.0),
+            rect(inner, 21.0, 36.0, 22.0, 37.0),
+            rect(inner, 30.0, 41.0, 31.0, 41.85),
+            rect(inner, 30.0, 42.15, 31.0, 43.0),
+            rect(inner, 19.0, 19.0, 19.85, 19.85),
+            rect(inner, 20.15, 19.0, 21.0, 19.85),
+            rect(inner, 19.0, 20.15, 19.85, 21.0),
+        ];
+        if text {
+            v.push(rect(layer(pdk, "Text"), 19.85, 29.8, 20.15, 31.2));
+        }
+        v
+    };
+    write("gapout_lines", gapout(false));
+    write("gapout_text", gapout(true));
+    // Two Inner boxes 0.3 apart, their bottoms on the tile line y = 20: the pair's gap
+    // runs along the line.  With Text below, flush, the layer's wall lies on the line
+    // and the gap above it, in it: S.gapout 0.  With Text filling the gap exactly, the
+    // gap is the layer's hole, its walls on the gap's: S.gapout 1.
+    let wall = |text: [f64; 4]| {
+        vec![
+            rect(inner, 30.0, 20.0, 31.0, 21.0),
+            rect(inner, 31.3, 20.0, 32.0, 21.0),
+            rect(layer(pdk, "Text"), text[0], text[1], text[2], text[3]),
+        ]
+    };
+    write("gapout_flush", wall([29.0, 19.0, 33.0, 20.0]));
+    write("gapout_wall", wall([31.0, 20.0, 31.3, 21.0]));
+
     // A U of Outer, open at the top, with an island 0.25 inside its opening, on no net
     // with it.  The U's vertex average (32, 32.2) lies in the island: a net looked up
     // there read the U on the island's net and the pair as one.  S.diff 1, S.same 0.

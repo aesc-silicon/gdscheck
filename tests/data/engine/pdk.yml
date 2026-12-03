@@ -90,6 +90,8 @@ virtual_layers:
   Inner.edges: Inner edges
   InnerEdgesInOuter: Inner.edges inside_part Outer
   InnerEdgesOutOuter: Inner.edges outside_part Outer
+  # A difference, built per tile: its pieces are cut at the core lines.
+  InnerNearOffText: Inner grow 0.6 not Text
 
 # Via joins Inner, then Diode, then Outer, for the rules gated on nets and for the
 # antenna rule's levels: through Inner's step alone, Outer is not yet on the net.
