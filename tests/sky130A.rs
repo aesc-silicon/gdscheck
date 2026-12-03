@@ -303,6 +303,28 @@ fn devlu(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devlu", rule, case, count, &[]);
 }
 
+/// MIM capacitors, photodiodes, varactors and RDL. A narrow square photodiode is short
+/// on all four sides.
+#[rstest]
+#[case("cap2m.7", "ell", 1)]
+#[case("cap2m.8", "cross", 1)]
+#[case("cap2m.8", "via", 1)]
+#[case("capm.7", "ell", 1)]
+#[case("capm.8", "via", 1)]
+#[case("photo.2", "narrow", 4)]
+#[case("photo.3", "close", 1)]
+#[case("photo.4", "dnwell", 1)]
+#[case("rdl.3", "pad", 1)]
+#[case("rdl.6", "rdl", 1)]
+#[case("var.1", "short", 2)]
+#[case("var.2", "narrow", 2)]
+#[case("var.4", "tap", 1)]
+#[case("varac.5", "well", 2)]
+#[case("varac.7", "pdiff", 1)]
+fn devmisc(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devmisc", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]

@@ -15,6 +15,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devlicon(c);
     devpoly(c);
     devlu(c);
+    devmisc(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -899,4 +900,136 @@ fn devlu(c: &Corpus<'_>) {
         v
     };
     c.pair(d, "LU.2.1", "dnwell", f(r), f(r + STEP));
+}
+
+/// A varactor: an `l` long gate across a `w` wide n-tap with `ov` of tap left and
+/// `ovr` right of it, the poly 0.2 past the tap, in an n-well `e` past the poly's ends
+/// and 1 µm past the tap's sides.
+fn var_gate(l: f64, w: f64, ov: f64, ovr: f64, e: f64) -> Vec<Shape> {
+    let len = ov + l + ovr;
+    let mut v = typed("tap", &["nsdm"], 0.0, 0.0, len, w);
+    v.push(bx("poly", ov, -0.2, l, w + 0.4));
+    v.push(Rect("nwell", [-1.0, -0.2 - e, len + 1.0, w + 0.2 + e]));
+    v
+}
+
+/// A `w`×`h` plate of `cap` on a metal 0.5 past it.
+fn plate(metal: &'static str, cap: &'static str, w: f64, h: f64) -> Vec<Shape> {
+    vec![
+        bx(metal, -0.5, -0.5, w + 1.0, h + 1.0),
+        bx(cap, 0.0, 0.0, w, h),
+    ]
+}
+
+fn devmisc(c: &Corpus<'_>) {
+    let d = "devmisc";
+    for (id, metal, cap) in [("capm.7", "met3", "capm"), ("cap2m.7", "met4", "cap2m")] {
+        c.v(id, "forbidden", 0.0);
+        let mut bent = vec![bx(metal, -0.5, -0.5, 3.0, 3.0)];
+        bent.push(super::ell(cap, 0.0, 0.0, 1.0, 2.0));
+        c.pair(d, id, "ell", plate(metal, cap, 2.0, 2.0), bent);
+    }
+    for (id, via, metal, cap, v) in [
+        // Magic's via2 (via3) is the drawn one grown by its metal enclosure, 0.04
+        // (0.06), and its spacing to the MIM that much smaller.
+        ("capm.8", "via2", "met3", "capm", 0.14),
+        ("cap2m.8", "via3", "met4", "cap2m", 0.14),
+    ] {
+        let g = c.vl(
+            id,
+            "min_space",
+            &[via, if cap == "capm" { "mimcap" } else { "mimcap2" }],
+            v,
+        );
+        let f = |g: f64| {
+            let mut s = plate(metal, cap, 2.0, 2.0);
+            s.push(bx(via, 2.0 + g, 0.5, 0.2, 0.2));
+            s
+        };
+        c.pair(d, id, "via", f(g), f(g - STEP));
+    }
+    // The MIM capacitor's contact under the MIM2 capacitor, then across its edge.
+    let cross = |x: f64| {
+        let mut s = plate("met3", "capm", 4.0, 4.0);
+        s.push(bx("via3", 1.0, 1.0, 0.2, 0.2));
+        s.push(bx("met4", x - 0.5, -0.5, 3.0, 5.0));
+        s.push(bx("cap2m", x, 0.0, 2.0, 4.0));
+        s
+    };
+    c.pair(d, "cap2m.8", "cross", cross(0.5), cross(1.1));
+
+    let pd = |x: f64, w: f64| vec![bx("dnwell", x, 0.0, w, w), bx("photo", x, 0.0, w, w)];
+    let w = c.v("photo.2", "min_width", 3.0);
+    c.pair(d, "photo.2", "narrow", pd(0.0, w), pd(0.0, w - STEP));
+    let g = c.v("photo.3", "min_space", 5.0);
+    let two = |g: f64| {
+        let mut v = pd(0.0, 3.0);
+        v.extend(pd(3.0 + g, 3.0));
+        v
+    };
+    c.pair(d, "photo.3", "close", two(g), two(g - STEP));
+    let g = c.v("photo.4", "min_space", 5.3);
+    let dn = |g: f64| {
+        let mut v = pd(0.0, 3.0);
+        v.push(bx("dnwell", 3.0 + g, 0.0, 3.0, 3.0));
+        v
+    };
+    c.pair(d, "photo.4", "dnwell", dn(g), dn(g - STEP));
+
+    let l = c.v("var.1", "min_width", 0.18);
+    c.pair(
+        d,
+        "var.1",
+        "short",
+        var_gate(l, 1.0, 0.5, 0.5, 1.0),
+        var_gate(l - STEP, 1.0, 0.5, 0.5, 1.0),
+    );
+    let w = c.v("var.2", "min_gate_length", 1.0);
+    c.pair(
+        d,
+        "var.2",
+        "narrow",
+        var_gate(0.5, w, 0.5, 0.5, 1.0),
+        var_gate(0.5, w - STEP, 0.5, 0.5, 1.0),
+    );
+    let o = c.vl("var.4", "min_enclosure", &["varPastGate", "var"], 0.25);
+    c.pair(
+        d,
+        "var.4",
+        "tap",
+        var_gate(0.5, 1.0, 0.5, o, 1.0),
+        var_gate(0.5, 1.0, 0.5, o - STEP, 1.0),
+    );
+    c.v("varac.5", "forbidden", 0.0);
+    c.pair(
+        d,
+        "varac.5",
+        "well",
+        var_gate(0.5, 1.0, 0.5, 0.5, 0.15),
+        var_gate(0.5, 1.0, 0.5, 0.5, 0.15 - STEP),
+    );
+    c.v("varac.7", "forbidden", 0.0);
+    let pdiff = |x: f64| {
+        let mut v = var_gate(0.5, 1.0, 0.5, 0.5, 1.0);
+        v.extend(at(PDIFF, x, 0.0, 0.5, 0.5));
+        v
+    };
+    c.pair(d, "varac.7", "pdiff", pdiff(4.0), pdiff(1.8));
+
+    let pad = |e: f64| {
+        vec![
+            bx("pad", 0.0, 0.0, 5.0, 5.0),
+            Rect("rdl", [-e, -11.0, 16.0, 16.0]),
+        ]
+    };
+    let e = c.v("rdl.3", "min_enclosure", 10.75);
+    c.pair(d, "rdl.3", "pad", pad(e), pad(e - STEP));
+    let g = c.v("rdl.6", "min_space", 19.66);
+    let unrelated = |g: f64| {
+        vec![
+            bx("pad", 0.0, 0.0, 5.0, 5.0),
+            bx("rdl", 5.0 + g, 0.0, 10.0, 10.0),
+        ]
+    };
+    c.pair(d, "rdl.6", "rdl", unrelated(g), unrelated(g - STEP));
 }

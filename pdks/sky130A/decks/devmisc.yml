@@ -1,0 +1,95 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# MIM capacitors, photodiodes, varactors and RDL, from magic's deck.
+rules:
+  - id: capm.7
+    check: forbidden
+    layers: [mimcapBent]
+    value: 0.0
+    description: "capm.7: the MIM capacitor must be a rectangle"
+  - id: capm.8
+    check: min_space
+    layers: [via2, mimcap]
+    value: 0.14
+    params:
+      abutting: report
+      metric: square
+  - id: cap2m.7
+    check: forbidden
+    layers: [mimcap2Bent]
+    value: 0.0
+    description: "cap2m.7: the MIM2 capacitor must be a rectangle"
+  - id: cap2m.8
+    check: min_space
+    layers: [via3, mimcap2]
+    value: 0.14
+    params:
+      abutting: report
+      metric: square
+  - id: cap2m.8
+    check: forbidden
+    layers: [mim2ccCross]
+    value: 0.0
+    description: "cap2m.8: the MIM2 capacitor must not cross the MIM capacitor's contact"
+  - id: photo.2
+    check: min_width
+    layers: [photoDiode]
+    value: 3.0
+  - id: photo.3
+    check: min_space
+    layers: [photoDiode]
+    value: 5.0
+  - id: photo.4
+    check: min_space
+    layers: [photoDiode, dnwellOffPhoto]
+    value: 5.3
+    params:
+      abutting: report
+  - id: var.1
+    check: min_width
+    layers: [varAll]
+    value: 0.18
+  - id: var.2
+    check: min_gate_length
+    layers: [varAll, diffTap]
+    value: 1.0
+  - id: var.4
+    check: min_enclosure
+    layers: [varPastGate, var]
+    value: 0.25
+    params:
+      skip_coincident: 1
+  - id: var.4
+    check: min_enclosure
+    layers: [varPastGate, varhvt]
+    value: 0.25
+    params:
+      skip_coincident: 1
+  - id: var.4
+    check: min_enclosure
+    layers: [mvVarPastGate, mvvar]
+    value: 0.25
+    params:
+      skip_coincident: 1
+  - id: varac.5
+    check: forbidden
+    layers: [varPolyOffNwell]
+    value: 0.0
+    description: "varac.5: the n-well must enclose the varactor's poly by 0.15 um"
+  - id: varac.7
+    check: forbidden
+    layers: [pDiffInVarWell]
+    value: 0.0
+    description: "varac.7: no p-diffusion in a varactor's n-well"
+  - id: rdl.3
+    check: min_enclosure
+    layers: [rdl, pad]
+    value: 10.75
+    params:
+      interacting_only: 1
+  - id: rdl.6
+    check: min_space
+    layers: [pad, rdlUnrelated]
+    value: 19.66
