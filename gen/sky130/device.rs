@@ -17,6 +17,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devlu(c);
     devmisc(c);
     devdir(c);
+    devmet(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -1165,5 +1166,27 @@ fn devdir(c: &Corpus<'_>) {
     for (case, n) in [("n", true), ("p", false)] {
         let f = |w: f64| ed_fet(n, w - 0.6, 1.1, 3.0);
         c.pair(d, "denmos.2", case, f(w), f(w - STEP));
+    }
+}
+
+/// A 4 µm plate of `m` with two 0.3 µm fingers out of its top, `g` apart.
+fn fingers(m: &'static str, g: f64) -> Vec<Shape> {
+    vec![
+        bx(m, 0.0, 0.0, 4.0, 4.0),
+        bx(m, 1.0, 4.0, 0.3, 1.0),
+        bx(m, 1.3 + g, 4.0, 0.3, 1.0),
+    ]
+}
+
+fn devmet(c: &Corpus<'_>) {
+    let d = "devmet";
+    for (rule, m, v) in [
+        ("met1.3a", "met1", 0.28),
+        ("met2.3a", "met2", 0.28),
+        ("met3.3c", "met3", 0.4),
+        ("met4.5a", "met4", 0.4),
+    ] {
+        let g = c.v(rule, "min_space", v);
+        c.pair(d, rule, "fingers", fingers(m, g), fingers(m, g - STEP));
     }
 }

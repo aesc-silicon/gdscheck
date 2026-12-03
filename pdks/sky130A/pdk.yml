@@ -175,6 +175,9 @@ decks:
   - name: devdir
     path: decks/devdir.yml
     description: Butting taps, source/drain direction and extended drain by device type
+  - name: devmet
+    path: decks/devmet.yml
+    description: Metal attached to huge metal, from magic's deck
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -269,6 +272,10 @@ virtual_layers:
   met2Huge: met2 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
   met3Huge: met3 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
   met4Huge: met4 shrink_x 1.5 shrink_y 1.5 grow_x 1.5 grow_y 1.5
+  met1Halo: met1Huge grow 0.28 not met1Huge and met1
+  met2Halo: met2Huge grow 0.28 not met2Huge and met2
+  met3Halo: met3Huge grow 0.4 not met3Huge and met3
+  met4Halo: met4Huge grow 0.4 not met4Huge and met4
 
   # ---- Contacts and vias: ring-shaped (seal ring) and plain ---------------
   mconRing: mcon with_holes
