@@ -49,3 +49,4 @@ include:
   - deck: devlu
   - deck: devmisc
   - deck: devdir
+  - deck: devmet

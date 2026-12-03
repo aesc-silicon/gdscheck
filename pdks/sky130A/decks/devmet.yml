@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Metal attached to huge metal, from magic's deck.
+rules:
+  - id: met1.3a
+    check: min_space
+    layers: [met1Halo]
+    value: 0.28
+  - id: met2.3a
+    check: min_space
+    layers: [met2Halo]
+    value: 0.28
+  - id: met3.3c
+    check: min_space
+    layers: [met3Halo]
+    value: 0.4
+  - id: met4.5a
+    check: min_space
+    layers: [met4Halo]
+    value: 0.4

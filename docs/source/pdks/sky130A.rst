@@ -22,8 +22,9 @@ and angle checks) and the metal density. Of magic's device rules, those on diffu
 and tap, those on the gates and the contacts beside them, those on the wells and
 threshold implants, those on the contacts, and those on poly beside diffusion, the poly
 resistors and butted junctions, the latch-up ones and those on the MIM capacitors,
-photodiodes, varactors and RDL, and the direction-dependent ones on butting taps,
-source/drain direction and extended drain are checked; the antenna rules are not yet.
+photodiodes, varactors and RDL, the direction-dependent ones on butting taps,
+source/drain direction and extended drain, and those on metal attached to huge metal
+are checked; the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -44,7 +45,7 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          ``devpoly``: poly beside diffusion, the poly resistors and butted
          junctions; ``devlu``: latch-up; ``devmisc``: MIM capacitors,
          photodiodes, varactors and RDL; ``devdir``: butting taps, source/drain
-         direction and extended drain
+         direction and extended drain; ``devmet``: metal attached to huge metal
 ======== ==========================================================================
 
 
@@ -180,6 +181,18 @@ Reading magic's deck
 
   ``lvtn.10`` (magic's ``surround`` of the MV varactor by the n-well) is a plain
   enclosure.
+* ``met1.3a``, ``met2.3a``, ``met3.3c`` and ``met4.5a``: magic's ``m1_large_halo``
+  is the metal within 0.28 µm (0.4 µm on met3 and met4) of the huge metal, more
+  than 3 µm wide, off it; its pieces are that far apart. The KLayout deck's
+  ``m1.3ab`` … ``m4.5ab`` measure from the huge metal only, so two fingers out of a
+  plate are checked here. Magic's wide spacing (``met1.3b`` …) is the KLayout deck's
+  ``m1.3ab`` …, its ``via2.4a`` the KLayout deck's ``via2.5``.
+* Magic's angle rules (``x.2``, ``x.3a``) are the opt-in ``offgrid`` deck's, read as
+  the KLayout deck reads them: it flags the convex corners an edge off the allowed
+  angles makes, and allows 45° li everywhere and 45° diffusion and tap under areaid.en
+  and uhvi, where magic flags every edge off 90° (45° on li in the SRAM core). Magic reports ``x.2``
+  on the chamfered poly of ``rf_npn_11v0`` and on the 45° diffusion of the 20 V ESD
+  nFETs; ``offgrid`` does not.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 

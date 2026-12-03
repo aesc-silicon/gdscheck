@@ -347,6 +347,16 @@ fn devdir(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devdir", rule, case, count, &[]);
 }
 
+/// Metal attached to huge metal.
+#[rstest]
+#[case("met1.3a", "fingers", 1)]
+#[case("met2.3a", "fingers", 1)]
+#[case("met3.3c", "fingers", 1)]
+#[case("met4.5a", "fingers", 1)]
+fn devmet(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devmet", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]
