@@ -166,6 +166,9 @@ decks:
   - name: devpoly
     path: decks/devpoly.yml
     description: Poly, resistors and butted junctions by device type
+  - name: devlu
+    path: decks/devlu.yml
+    description: Latch-up, diffusion to its tap
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -535,6 +538,28 @@ virtual_layers:
   buttedMvnsd: mvnsd interacting mvpdiff
   mvNsdm5a: buttedMvnsd and (buttedMvpdiff grow 0.125) not (buttedMvpdiff grow_x 0.125) not (buttedMvpdiff grow_y 0.125)
   mvNsdm5b: buttedMvpdiff and (buttedMvnsd grow 0.125) not (buttedMvnsd grow_x 0.125) not (buttedMvnsd grow_y 0.125)
+  # Latch-up: diffusion within 15 µm of a contacted tap of the other type, the
+  # 15 µm grown in steps that stay in the tap's own well, as magic grows them (so
+  # no well ring is crossed); 15 µm from the contact's centre.
+  anyNwell: nwell or dnwell
+  nwellPnp: nwell or pnp
+  ptapReach: (psc or mvpsc) not dnwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84
+    not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell
+    grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not
+    anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow 0.84 not anyNwell grow
+    0.635 not anyNwell
+  ntapReach: nsc or mvnsc grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 1.27 and nwellPnp
+    grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 1.27 and
+    nwellPnp grow 1.27 and nwellPnp grow 1.27 and nwellPnp grow 0.945 and nwellPnp
+  dptapReach: (psc or mvpsc) and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not
+    nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and
+    dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow
+    0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not
+    nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and dnwell grow 0.84 not nwell and
+    dnwell grow 0.84 not nwell and dnwell grow 0.635 not nwell and dnwell
+  ptapMissing: ndiff or mvndiff not dnwell not ptapReach
+  ntapMissing: pdiff or mvpdiff not (dnwell not nwell) not ntapReach
+  dptapMissing: ndiff or mvndiff and dnwell not dptapReach
 
 layers:
   - name: dnwell

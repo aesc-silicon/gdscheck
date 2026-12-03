@@ -293,6 +293,16 @@ fn devpoly(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devpoly", rule, case, count, ignore);
 }
 
+/// Latch-up: diffusion within 15 µm of a contacted tap, the reach kept in its well.
+#[rstest]
+#[case("LU.2", "far", 1)]
+#[case("LU.2.1", "dnwell", 1)]
+#[case("LU.3", "far", 1)]
+#[case("LU.3", "well", 1)]
+fn devlu(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devlu", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]
