@@ -325,6 +325,28 @@ fn devmisc(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devmisc", rule, case, count, &[]);
 }
 
+/// Butting taps, source/drain direction and extended drain, by device type.
+#[rstest]
+#[case("difftap.4", "ptap", 1)]
+#[case("difftap.4", "ptap_y", 1)]
+#[case("difftap.4", "ntap", 1)]
+#[case("difftap.16", "mvptap", 1)]
+#[case("difftap.5", "ntap", 1)]
+#[case("difftap.5", "ptap", 1)]
+#[case("poly.6", "nfet", 1)]
+#[case("poly.6", "pfet", 1)]
+#[case("lvtn.3b", "nfet", 1)]
+#[case("lvtn.10", "mvvar", 1)]
+#[case("denmos.1", "length", 1)]
+#[case("depmos.1", "length", 1)]
+#[case("denmos.6", "drain", 1)]
+#[case("depmos.6", "drain", 1)]
+#[case("denmos.2", "n", 2)]
+#[case("denmos.2", "p", 2)]
+fn devdir(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devdir", rule, case, count, &[]);
+}
+
 /// Deep n-well; its space is not checked under a 20 V marker.
 #[rstest]
 #[case("dnwell.1", "narrow", 2)]

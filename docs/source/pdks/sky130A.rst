@@ -22,8 +22,8 @@ and angle checks) and the metal density. Of magic's device rules, those on diffu
 and tap, those on the gates and the contacts beside them, those on the wells and
 threshold implants, those on the contacts, and those on poly beside diffusion, the poly
 resistors and butted junctions, the latch-up ones and those on the MIM capacitors,
-photodiodes, varactors and RDL are checked; the remaining direction-dependent rules
-and the antenna rules are not yet.
+photodiodes, varactors and RDL, and the direction-dependent ones on butting taps,
+source/drain direction and extended drain are checked; the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -43,7 +43,8 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          implants by device type; ``devlicon``: contacts by device type;
          ``devpoly``: poly beside diffusion, the poly resistors and butted
          junctions; ``devlu``: latch-up; ``devmisc``: MIM capacitors,
-         photodiodes, varactors and RDL
+         photodiodes, varactors and RDL; ``devdir``: butting taps, source/drain
+         direction and extended drain
 ======== ==========================================================================
 
 
@@ -159,6 +160,26 @@ Reading magic's deck
   keeps it ``capm.8 - via2.4`` (``cap2m.8 - via3.4``) from the MIM capacitor: here
   that is 0.14 µm from the drawn via, square.
 * ``varac.5`` and ``varac.7`` name the LV and MV varactors only, as magic's deck does.
+* Magic's ``edge4way`` rules look a distance from an edge between two types into one
+  of them, and accept what lies past it only if it is of a third. Here each is a
+  ``min_space`` or a ``forbidden`` on the types the edge joins:
+
+  - ``difftap.4`` (``difftap.16`` MV): a tap butting a diffusion is at least 0.29 µm
+    (0.7 µm) deep from the junction, a ``forbidden`` on the tap within that of it,
+    off the strip straight across;
+  - ``difftap.5``: a tap between two diffusions of the other implant is 0.4 µm wide,
+    a space between the diffusions across a gap off their own implant;
+  - ``poly.6``: an implant butting a gate of the other type is 0.3 µm from it, a
+    space across a gap off the gate's diffusion; ``lvtn.3b``: 0.415 µm between an
+    LVT FET and another FET, across a gap with no other diffusion in it;
+  - ``denmos.1``/``depmos.1``: the gate of an extended-drain transistor is 1.055 µm
+    (1.05 µm) long from its source to the drift region, across x or y;
+    ``denmos.6``/``depmos.6``: 2.51 µm (2.11 µm) from its drain to its source
+    diffusion, across a gap through the drift region and gate;
+  - ``denmos.2``: the drift region is 5 µm across.
+
+  ``lvtn.10`` (magic's ``surround`` of the MV varactor by the n-well) is a plain
+  enclosure.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 
@@ -194,6 +215,11 @@ Differences from magic
 * Magic's ``var.2`` measures the varactor together with the poly past it: with the
   usual 0.2 µm of poly, it reports a varactor narrower than 0.8 µm. Here it is the
   manual's width of the varactor, 1 µm.
+* Magic's ``denmos/depmos.2`` looks from the space beside an extended-drain gate's
+  poly end, past the source, and reports it however wide the drift region: every
+  device drawn for the fixtures has it. Here it is the drift region's width. No cell
+  of the PDK's libraries draws an extended-drain device (areaid.en), so these rules
+  are checked against the fixtures only.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout

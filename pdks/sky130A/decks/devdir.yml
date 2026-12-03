@@ -1,0 +1,144 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Magic's edge4way and extend rules: butting taps, spacing along the source/drain
+# direction and the extended-drain transistors.
+rules:
+  - id: difftap.4
+    check: forbidden
+    layers: [psdLen]
+    value: 0.0
+    description: "difftap.4: a p-tap butted to n-diffusion reaches 0.29 um from the junction"
+  - id: difftap.4
+    check: forbidden
+    layers: [nsdLen]
+    value: 0.0
+    description: "difftap.4: an n-tap butted to p-diffusion reaches 0.29 um from the junction"
+  - id: difftap.16
+    check: forbidden
+    layers: [mvpsdLen]
+    value: 0.0
+    description: "difftap.16: an MV p-tap butted to MV n-diffusion reaches 0.7 um from the junction"
+  - id: difftap.16
+    check: forbidden
+    layers: [mvnsdLen]
+    value: 0.0
+    description: "difftap.16: an MV n-tap butted to MV p-diffusion reaches 0.7 um from the junction"
+  - id: difftap.5
+    check: min_space
+    layers: [pdiff]
+    value: 0.4
+    params:
+      facing: x
+    layer_params:
+      gap_outside: offNsd
+  - id: difftap.5
+    check: min_space
+    layers: [pdiff]
+    value: 0.4
+    params:
+      facing: y
+    layer_params:
+      gap_outside: offNsd
+  - id: difftap.5
+    check: min_space
+    layers: [ndiff]
+    value: 0.4
+    params:
+      facing: x
+    layer_params:
+      gap_outside: offPsd
+  - id: difftap.5
+    check: min_space
+    layers: [ndiff]
+    value: 0.4
+    params:
+      facing: y
+    layer_params:
+      gap_outside: offPsd
+  - id: poly.6
+    check: min_space
+    layers: [psd, nGateLv]
+    value: 0.3
+    layer_params:
+      gap_outside: offNdiff
+  - id: poly.6
+    check: min_space
+    layers: [nsd, pGatesPoly6]
+    value: 0.3
+    layer_params:
+      gap_outside: offPdiff
+  - id: poly.6
+    check: min_space
+    layers: [mvpsd, nGateMv]
+    value: 0.3
+    layer_params:
+      gap_outside: offMvndiff
+  - id: poly.6
+    check: min_space
+    layers: [mvnsd, pGateMv]
+    value: 0.3
+    layer_params:
+      gap_outside: offMvpdiff
+  - id: lvtn.3b
+    check: min_space
+    layers: [fetsNoLvt, lvtnDevs]
+    value: 0.415
+    layer_params:
+      gap_outside: offActiveNonFet
+  - id: lvtn.10
+    check: min_enclosure
+    layers: [nwell, mvvar]
+    value: 0.56
+  - id: denmos.1
+    check: min_space
+    layers: [mvndiff, ed]
+    value: 1.055
+    params:
+      facing: x
+    layer_params:
+      gap_outside: offMvnGate
+  - id: denmos.1
+    check: min_space
+    layers: [mvndiff, ed]
+    value: 1.055
+    params:
+      facing: y
+    layer_params:
+      gap_outside: offMvnGate
+  - id: depmos.1
+    check: min_space
+    layers: [mvpdiff, ed]
+    value: 1.05
+    params:
+      facing: x
+    layer_params:
+      gap_outside: offMvpGate
+  - id: depmos.1
+    check: min_space
+    layers: [mvpdiff, ed]
+    value: 1.05
+    params:
+      facing: y
+    layer_params:
+      gap_outside: offMvpGate
+  - id: denmos.6
+    check: min_space
+    layers: [edDrain, mvndiff]
+    value: 2.51
+    layer_params:
+      gap_outside: offEdN
+  - id: depmos.6
+    check: min_space
+    layers: [edDrainP, mvpdiff]
+    value: 2.11
+    layer_params:
+      gap_outside: offEdP
+  - id: denmos.2
+    check: min_gate_length
+    layers: [ed, edBorder]
+    value: 5.0
+    params:
+      walls: unshared
+    description: "denmos/depmos.2: the drift region of an extended-drain transistor is 5 um across"
