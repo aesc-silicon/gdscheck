@@ -169,6 +169,9 @@ decks:
   - name: devlu
     path: decks/devlu.yml
     description: Latch-up, diffusion to its tap
+  - name: devmisc
+    path: decks/devmisc.yml
+    description: MIM capacitors, photodiodes, varactors and RDL by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -560,6 +563,26 @@ virtual_layers:
   ptapMissing: ndiff or mvndiff not dnwell not ptapReach
   ntapMissing: pdiff or mvpdiff not (dnwell not nwell) not ntapReach
   dptapMissing: ndiff or mvndiff and dnwell not dptapReach
+  # MIM capacitors as magic reads them: the plate where capm (cap2m) is on its metal,
+  # and the bottom capacitor's contact region round its via3.
+  mimcap: met3 and capm
+  mimcap2: met4 and cap2m
+  mimcapBent: mimcap not_rectangle
+  mimcap2Bent: mimcap2 not_rectangle
+  mimcc: via3 and capm grow 0.06 grow 0.04 shrink 0.04
+  mim2ccCross: mimcap2 or (mimcc interacting mimcap2) shrink 0.06 not mimcap2
+  # Photodiodes, varactors.
+  photoDiode: dnwell and photo
+  dnwellOffPhoto: dnwell not photo
+  varAll: var or varhvt or mvvar
+  varPastGate: nsd or var or varhvt
+  mvVarPastGate: mvnsd or mvvar
+  # Magic's varac.5 and .7 name the LV and MV varactors, not the HVT one.
+  varLvMv: var or mvvar
+  varPolyOffNwell: poly interacting varLvMv grow 0.15 not nwell
+  varNwell: nwell interacting varLvMv
+  pDiffInVarWell: pDiffAll and varNwell
+  rdlUnrelated: rdl not_interacting pad
 
 layers:
   - name: dnwell
@@ -750,6 +773,9 @@ layers:
     gds_layer: 59
     gds_datatype: 28
 
+  - name: photo
+    gds_layer: 81
+    gds_datatype: 81
   # Area identification markers (81/*).
   - name: areaid.sl
     gds_layer: 81

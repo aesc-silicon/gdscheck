@@ -21,8 +21,9 @@ The decks cover every section of the KLayout deck (front and back end of line, t
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
 and tap, those on the gates and the contacts beside them, those on the wells and
 threshold implants, those on the contacts, and those on poly beside diffusion, the poly
-resistors and butted junctions, and the latch-up ones are checked; the remaining
-direction-dependent rules and the antenna rules are not yet.
+resistors and butted junctions, the latch-up ones and those on the MIM capacitors,
+photodiodes, varactors and RDL are checked; the remaining direction-dependent rules
+and the antenna rules are not yet.
 
 ======== ==========================================================================
 Suite    Decks
@@ -41,7 +42,8 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          contacts beside them, by device type; ``devwell``: wells and threshold
          implants by device type; ``devlicon``: contacts by device type;
          ``devpoly``: poly beside diffusion, the poly resistors and butted
-         junctions; ``devlu``: latch-up
+         junctions; ``devlu``: latch-up; ``devmisc``: MIM capacitors,
+         photodiodes, varactors and RDL
 ======== ==========================================================================
 
 
@@ -153,6 +155,10 @@ Reading magic's deck
   in steps that stay out of the n-wells (in them, for an n-tap; in the deep n-well's
   p-well, for ``LU.2.1``), 0.84 µm (1.27 µm) at a time, so the reach does not cross a
   well ring.
+* Magic reads a via2 (via3) grown by its metal enclosure, 0.04 µm (0.06 µm), and
+  keeps it ``capm.8 - via2.4`` (``cap2m.8 - via3.4``) from the MIM capacitor: here
+  that is 0.14 µm from the drawn via, square.
+* ``varac.5`` and ``varac.7`` name the LV and MV varactors only, as magic's deck does.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 
@@ -185,6 +191,9 @@ Differences from magic
 * Magic reads the contacts of the HVT and LVT pd2nw diodes as an other diode type than
   the diffusion round them, and reports ``licon.5a`` on every one; here they are
   enclosed.
+* Magic's ``var.2`` measures the varactor together with the poly past it: with the
+  usual 0.2 µm of poly, it reports a varactor narrower than 0.8 µm. Here it is the
+  manual's width of the varactor, 1 µm.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout
