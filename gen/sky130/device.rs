@@ -14,6 +14,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devwell(c);
     devlicon(c);
     devpoly(c);
+    devlu(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -851,4 +852,51 @@ fn devpoly(c: &Corpus<'_>) {
     }
     let f = |s| junction(MVPTAP, MVNDIFF, false, true, s);
     c.pair(d, "psdm.5b", "mv", f(s), f(s - STEP));
+}
+
+/// A contacted 1 µm tap at the origin, its contact's centre at (0.5, 0.5), and a
+/// 1 µm square of `t` whose far side is `d` right of that centre.
+fn tap_reach(
+    tap: (&'static str, &[&'static str]),
+    t: (&'static str, &[&'static str]),
+    d: f64,
+) -> Vec<Shape> {
+    let mut v = at(tap, 0.0, 0.0, 1.0, 1.0);
+    v.extend(licon(0.415, 0.415));
+    v.extend(at(t, d - 0.5, 0.0, 1.0, 1.0));
+    v
+}
+
+fn devlu(c: &Corpus<'_>) {
+    let d = "devlu";
+    let r = 15.0;
+    c.v("LU.2", "forbidden", 0.0);
+    let f = |d| tap_reach(PTAP, NDIFF, d);
+    c.pair(d, "LU.2", "far", f(r), f(r + STEP));
+    c.v("LU.3", "forbidden", 0.0);
+    let f = |d: f64| {
+        let mut v = tap_reach(NTAP, PDIFF, d);
+        v.push(bx("nwell", -1.0, -1.0, d + 3.0, 3.0));
+        v
+    };
+    c.pair(d, "LU.3", "far", f(r), f(r + STEP));
+    // The reach stays in the tap's well: a p-diffusion 6 µm off in a well of its own
+    // has no tap, joined to the tap's well it has.
+    let wells = |joined: bool| {
+        let mut v = tap_reach(NTAP, PDIFF, 6.0);
+        v.push(bx("nwell", -1.0, -1.0, 3.5, 3.0));
+        v.push(bx("nwell", 4.5, -1.0, 3.0, 3.0));
+        if joined {
+            v.push(bx("nwell", 2.5, -1.0, 2.0, 3.0));
+        }
+        v
+    };
+    c.pair(d, "LU.3", "well", wells(true), wells(false));
+    c.v("LU.2.1", "forbidden", 0.0);
+    let f = |d: f64| {
+        let mut v = tap_reach(PTAP, NDIFF, d);
+        v.push(bx("dnwell", -2.0, -2.0, d + 5.0, 5.0));
+        v
+    };
+    c.pair(d, "LU.2.1", "dnwell", f(r), f(r + STEP));
 }

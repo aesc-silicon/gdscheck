@@ -21,7 +21,7 @@ The decks cover every section of the KLayout deck (front and back end of line, t
 and angle checks) and the metal density. Of magic's device rules, those on diffusion
 and tap, those on the gates and the contacts beside them, those on the wells and
 threshold implants, those on the contacts, and those on poly beside diffusion, the poly
-resistors and butted junctions are checked; the latch-up ones, the remaining
+resistors and butted junctions, and the latch-up ones are checked; the remaining
 direction-dependent rules and the antenna rules are not yet.
 
 ======== ==========================================================================
@@ -41,7 +41,7 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          contacts beside them, by device type; ``devwell``: wells and threshold
          implants by device type; ``devlicon``: contacts by device type;
          ``devpoly``: poly beside diffusion, the poly resistors and butted
-         junctions
+         junctions; ``devlu``: latch-up
 ======== ==========================================================================
 
 
@@ -148,6 +148,11 @@ Reading magic's deck
 * Magic rebuilds a precision resistor's rpm from the poly (0.2 µm past it, gaps under
   1.24 µm closed) and keeps n-diffusion, unrelated poly and MV n-devices off it:
   ``rpm.6``, ``rpm.7`` and ``rpm.9`` (magic's ``rpm.3 + rpm.6`` …).
+* Latch-up (``LU.2``, ``LU.2.1``, ``LU.3``): every n-diffusion (p-diffusion) lies within
+  15 µm of the centre of a p-tap (n-tap) contact. As magic does, the 15 µm is grown
+  in steps that stay out of the n-wells (in them, for an n-tap; in the deep n-well's
+  p-well, for ``LU.2.1``), 0.84 µm (1.27 µm) at a time, so the reach does not cross a
+  well ring.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 

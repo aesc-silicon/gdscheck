@@ -1,0 +1,21 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Latch-up, from magic's deck: diffusion within 15 µm of a contacted tap.
+rules:
+  - id: LU.2
+    check: forbidden
+    layers: [ptapMissing]
+    value: 0.0
+    description: "LU.2: n-diffusion farther than 15 um from a p-tap contact"
+  - id: LU.2.1
+    check: forbidden
+    layers: [dptapMissing]
+    value: 0.0
+    description: "LU.2.1: n-diffusion in a deep n-well farther than 15 um from a p-tap contact"
+  - id: LU.3
+    check: forbidden
+    layers: [ntapMissing]
+    value: 0.0
+    description: "LU.3: p-diffusion farther than 15 um from an n-tap contact"
