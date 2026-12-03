@@ -172,6 +172,9 @@ decks:
   - name: devmisc
     path: decks/devmisc.yml
     description: MIM capacitors, photodiodes, varactors and RDL by device type
+  - name: devdir
+    path: decks/devdir.yml
+    description: Butting taps, source/drain direction and extended drain by device type
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -583,6 +586,36 @@ virtual_layers:
   varNwell: nwell interacting varLvMv
   pDiffInVarWell: pDiffAll and varNwell
   rdlUnrelated: rdl not_interacting pad
+  # Magic's edge4way rules, which look a distance past an edge into one side.  A tap
+  # butted to diffusion reaches that far from the junction: the junction's sliver in
+  # the tap, against the tap opened along that axis (a tap thinner than the limit
+  # there is gone from the opening).
+  psdLen: psd and (ndiff grow_x 0.005) not (psd shrink_x 0.143 grow_x 0.143) or (psd and (ndiff grow_y 0.005)
+    not (psd shrink_y 0.143 grow_y 0.143))
+  nsdLen: nsd and (pdiff grow_x 0.005) not (nsd shrink_x 0.143 grow_x 0.143) or (nsd and (pdiff grow_y 0.005)
+    not (nsd shrink_y 0.143 grow_y 0.143))
+  mvpsdLen: mvpsd and (mvndiff grow_x 0.005) not (mvpsd shrink_x 0.348 grow_x 0.348)
+    or (mvpsd and (mvndiff grow_y 0.005) not (mvpsd shrink_y 0.348 grow_y 0.348))
+  mvnsdLen: mvnsd and (mvpdiff grow_x 0.005) not (mvnsd shrink_x 0.348 grow_x 0.348)
+    or (mvnsd and (mvpdiff grow_y 0.005) not (mvnsd shrink_y 0.348 grow_y 0.348))
+  # The gap a rule measures across one layer, and everything else it may cross.
+  offNsd: pdiff grow 0.4 not nsd
+  offPsd: ndiff grow 0.4 not psd
+  pGatesPoly6: pGateLv not pfethvt
+  offNdiff: psd grow 0.3 not ndiff
+  offPdiff: nsd grow 0.3 not pdiff
+  offMvndiff: mvpsd grow 0.3 not mvndiff
+  offMvpdiff: mvnsd grow 0.3 not mvpdiff
+  activeNonFet: diffTap not allFets
+  offActiveNonFet: fetsNoLvt grow 0.415 not activeNonFet
+  offMvnGate: mvndiff grow 1.055 not mvnfet
+  offMvpGate: mvpdiff grow 1.05 not mvpfet
+  edDrain: mvnsd interacting ed
+  edDrainP: mvpsd interacting ed
+  edPath: ed or allFets or edGate
+  offEdN: edDrain grow 2.51 not edPath
+  offEdP: edDrainP grow 2.11 not edPath
+  edBorder: poly or diffTap
 
 layers:
   - name: dnwell

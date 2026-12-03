@@ -16,6 +16,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     devpoly(c);
     devlu(c);
     devmisc(c);
+    devdir(c);
 }
 
 /// A `w`×`h` diffusion or tap at (x, y) under `marks`, each drawn over it exactly.
@@ -1032,4 +1033,137 @@ fn devmisc(c: &Corpus<'_>) {
         ]
     };
     c.pair(d, "rdl.6", "rdl", unrelated(g), unrelated(g - STEP));
+}
+
+/// A tap `t` of depth `d` butted left of (`across`: below) a 1 µm square of `diff`.
+fn butting(
+    t: (&'static str, &[&'static str]),
+    diff: (&'static str, &[&'static str]),
+    well: bool,
+    across: bool,
+    d: f64,
+) -> Vec<Shape> {
+    let mut v = at(diff, 0.0, 0.0, 1.0, 1.0);
+    if across {
+        v.extend(at(t, 0.0, -d, 1.0, d));
+    } else {
+        v.extend(at(t, -d, 0.0, d, 1.0));
+    }
+    if well {
+        v.push(bx("nwell", -2.0, -2.0, 4.0, 4.0));
+    }
+    v
+}
+
+/// A tap `w` wide between two 1 µm squares of `diff`.
+fn sandwich(
+    t: (&'static str, &[&'static str]),
+    diff: (&'static str, &[&'static str]),
+    well: bool,
+    w: f64,
+) -> Vec<Shape> {
+    let mut v = at(diff, 0.0, 0.0, 1.0, 1.0);
+    v.extend(at(t, 1.0, 0.0, w, 1.0));
+    v.extend(at(diff, 1.0 + w, 0.0, 1.0, 1.0));
+    if well {
+        v.push(bx("nwell", -1.0, -1.0, 4.0 + w, 3.0));
+    }
+    v
+}
+
+/// An extended-drain transistor along x, `h` tall: a 0.5 µm source, the gate `l` long
+/// from its end (the diffusion stopping 0.5 under it, the rest of the poly over the
+/// drift region), `drift` of drift region and a 0.6 µm drain tap, areaid.en from the
+/// gate on.  The poly and areaid.en run 0.3 past the diffusion, so the drift region is
+/// `h + 0.6` across.  `n`: an LDNFET, its drift and drain in the n-well; else an LDPFET,
+/// its source in the n-well.
+fn ed_fet(n: bool, h: f64, l: f64, drift: f64) -> Vec<Shape> {
+    let imp = if n { "nsdm" } else { "psdm" };
+    let end = 0.5 + l + drift + 0.6;
+    let mut v = vec![
+        bx("diff", 0.0, 0.0, 1.0, h),
+        bx(imp, 0.0, 0.0, 1.0, h),
+        bx("poly", 0.5, -0.3, l, h + 0.6),
+        bx("tap", end - 0.6, 0.0, 0.6, h),
+        bx(imp, end - 0.6, 0.0, 0.6, h),
+        bx("hvi", -0.5, -1.0, end + 1.0, h + 2.0),
+        Rect("areaid.en", [0.5, -0.3, end, h + 0.3]),
+    ];
+    if n {
+        v.push(Rect("nwell", [0.9, -1.0, end + 1.0, h + 1.0]));
+    } else {
+        v.push(Rect("nwell", [-1.0, -1.0, 0.9, h + 1.0]));
+    }
+    v
+}
+
+fn devdir(c: &Corpus<'_>) {
+    let d = "devdir";
+    c.v("difftap.4", "forbidden", 0.0);
+    let l = 0.29;
+    for (case, t, diff, well, across) in [
+        ("ptap", PTAP, NDIFF, false, false),
+        ("ptap_y", PTAP, NDIFF, false, true),
+        ("ntap", NTAP, PDIFF, true, false),
+    ] {
+        let f = |d| butting(t, diff, well, across, d);
+        c.pair(d, "difftap.4", case, f(l), f(l - STEP));
+    }
+    c.v("difftap.16", "forbidden", 0.0);
+    let f = |d| butting(MVPTAP, MVNDIFF, false, false, d);
+    c.pair(d, "difftap.16", "mvptap", f(0.7), f(0.7 - STEP));
+
+    let w = c.v("difftap.5", "min_space", 0.4);
+    let f = |w| sandwich(NTAP, PDIFF, true, w);
+    c.pair(d, "difftap.5", "ntap", f(w), f(w - STEP));
+    let f = |w| sandwich(PTAP, NDIFF, false, w);
+    c.pair(d, "difftap.5", "ptap", f(w), f(w - STEP));
+
+    let g = c.v("poly.6", "min_space", 0.3);
+    for (case, kind, tap) in [("nfet", K_N, PTAP), ("pfet", K_P, NTAP)] {
+        let f = |g: f64| {
+            let mut v = Fet {
+                sl: g,
+                ..Fet::lv(kind)
+            }
+            .draw();
+            v.extend(at(tap, -0.5, 0.0, 0.5, 0.42));
+            v
+        };
+        c.pair(d, "poly.6", case, f(g), f(g - STEP));
+    }
+
+    let g = c.v("lvtn.3b", "min_space", 0.415);
+    let f = |g| two_gates("nsdm", "lvtn", None, false, g);
+    c.pair(d, "lvtn.3b", "nfet", f(g), f(g - STEP));
+
+    // An MV varactor: the n-well 0.76 past the gate above, 0.2 + e below, 1.5 along it.
+    let e = c.v("lvtn.10", "min_enclosure", 0.56);
+    let mvvar = |e: f64| {
+        let mut v = typed("tap", &["nsdm", "hvi"], 0.0, 0.0, 1.5, 1.0);
+        v.push(bx("poly", 0.5, -0.2, 0.5, 1.4));
+        v.push(Rect("nwell", [-1.0, -e, 2.5, 1.76]));
+        v
+    };
+    c.pair(d, "lvtn.10", "mvvar", mvvar(e), mvvar(e - STEP));
+
+    let h = 5.0;
+    let l = c.v("denmos.1", "min_space", 1.055);
+    let f = |l| ed_fet(true, h, l, 3.0);
+    c.pair(d, "denmos.1", "length", f(l), f(l - STEP));
+    let l = c.v("depmos.1", "min_space", 1.05);
+    let f = |l| ed_fet(false, h, l, 3.0);
+    c.pair(d, "depmos.1", "length", f(l), f(l - STEP));
+    let s = c.v("denmos.6", "min_space", 2.51);
+    let f = |s: f64| ed_fet(true, h, 1.1, s - 1.1);
+    c.pair(d, "denmos.6", "drain", f(s), f(s - STEP));
+    let s = c.v("depmos.6", "min_space", 2.11);
+    let f = |s: f64| ed_fet(false, h, 1.1, s - 1.1);
+    c.pair(d, "depmos.6", "drain", f(s), f(s - STEP));
+    // The drift region across: the device 0.6 shorter, as poly and areaid.en run past.
+    let w = c.v("denmos.2", "min_gate_length", 5.0);
+    for (case, n) in [("n", true), ("p", false)] {
+        let f = |w: f64| ed_fet(n, w - 0.6, 1.1, 3.0);
+        c.pair(d, "denmos.2", case, f(w), f(w - STEP));
+    }
 }

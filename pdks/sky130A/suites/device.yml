@@ -11,3 +11,4 @@ include:
   - deck: devpoly
   - deck: devlu
   - deck: devmisc
+  - deck: devdir
