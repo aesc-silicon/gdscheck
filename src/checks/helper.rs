@@ -139,7 +139,7 @@ fn check_tile<'a, G: Fn(&Outline, &Outline, Marker, Marker, &RunCtx) -> bool>(
     name_b: &str,
     mode: SpaceMode,
     gate: &G,
-    gap_outside: Option<&[MergedPoly]>,
+    gap_outside: Option<(&TileMap, i64)>,
 ) -> Vec<((RegionKey, RegionKey), Violation)> {
     let half = dbu_to_um * 0.5;
     // The bound on the grid: a minimum rounds up, and every gap is then an integer
@@ -419,14 +419,18 @@ fn check_tile<'a, G: Fn(&Outline, &Outline, Marker, Marker, &RunCtx) -> bool>(
         // A gap lying wholly in the `gap_outside` layer is not the rule's: NW.b1 is
         // the width of PWell between two wells, and under a PWell block there is no
         // PWell to be too narrow.
-        if let Some(polys) = gap_outside
-            && covered_by(
+        if let Some((map, tile)) = gap_outside {
+            let (p, q) = (
                 (ax / dbu_to_um, ay / dbu_to_um),
                 (bx / dbu_to_um, by / dbu_to_um),
-                polys,
-            )
-        {
-            continue;
+            );
+            let (p, q) = match gap_side(p, q, a.outline.poly(), b.outline.poly()) {
+                Some((sx, sy)) => ((p.0 + sx, p.1 + sy), (q.0 + sx, q.1 + sy)),
+                None => (p, q),
+            };
+            if covered_by(p, q, &tiles_along(map, tile, p, q), tile) {
+                continue;
+            }
         }
         let (title, what) = if mode.inward {
             ("Minimum overlap violation", "overlap")
@@ -651,7 +655,7 @@ fn run_gated_with<G: Fn(&Outline, &Outline, Marker, Marker, &RunCtx) -> bool + S
             };
             let a_polys = &map_a[&(tx, ty)];
             let b_polys = map_b.get(&(tx, ty)).map(|t| &**t).unwrap_or(&empty);
-            let gap_polys = gap_map.map(|m| m.get(&(tx, ty)).map(|t| t.as_slice()).unwrap_or(&[]));
+            let gap_polys = gap_map.map(|m| (m, tile));
             let zone = (
                 core.x0 - zone_halo,
                 core.y0 - zone_halo,
@@ -817,7 +821,53 @@ pub enum RegionKey {
 
 /// Whether the segment `p`-`q` (DBU) lies wholly inside the merged polygons: cut at
 /// every crossing of a polygon edge, and every piece's midpoint inside one of them.
-fn covered_by(p: (f64, f64), q: (f64, f64), polys: &[MergedPoly]) -> bool {
+/// The pieces of every tile the segment from `p` to `q` touches, tile lines included:
+/// a layer built per tile (a difference) keeps its pieces cut at the core lines, and a
+/// gap on or across one lies in the pieces of both sides.
+fn tiles_along(map: &TileMap, tile: i64, p: (f64, f64), q: (f64, f64)) -> Vec<&MergedPoly> {
+    let t = tile as f64;
+    let span = |a: f64, b: f64| {
+        let (lo, hi) = (a.min(b), a.max(b));
+        let first = (lo / t).floor() as i32 - i32::from(lo == (lo / t).floor() * t);
+        (first, (hi / t).floor() as i32)
+    };
+    let (x0, x1) = span(p.0, q.0);
+    let (y0, y1) = span(p.1, q.1);
+    let mut out = Vec::new();
+    for tx in x0..=x1 {
+        for ty in y0..=y1 {
+            if let Some(polys) = map.get(&(tx, ty)) {
+                out.extend(polys.iter());
+            }
+        }
+    }
+    out
+}
+
+/// Half a DBU across the gap segment from `p` (on `a`) to `q` (on `b`), towards the
+/// side the gap lies on: the side where the moved segment still runs from `a` to `b`.
+/// A segment along the end of two facing walls lies on the wall of a layer filling the
+/// gap flush, and of one with the gap as its hole: which side of it the gap is on tells
+/// the two apart.  `None` for a gap from corner to corner.
+fn gap_side(p: (f64, f64), q: (f64, f64), a: &MergedPoly, b: &MergedPoly) -> Option<(f64, f64)> {
+    let (dx, dy) = (q.0 - p.0, q.1 - p.1);
+    let len = dx.hypot(dy);
+    if len == 0.0 {
+        return None;
+    }
+    let n = (-dy / len * 0.5, dx / len * 0.5);
+    [n, (-n.0, -n.1)].into_iter().find(|&(sx, sy)| {
+        crate::merge::point_in_or_on_merged(p.0 + sx, p.1 + sy, a)
+            && crate::merge::point_in_or_on_merged(q.0 + sx, q.1 + sy, b)
+    })
+}
+
+/// Whether the segment from `p` to `q` lies in the union of `polys`.  A wall is not in
+/// it - a gap running along the layer's edge lies outside it - but a tile line is:
+/// pieces cut there meet on it, and the line between them is covered.
+fn covered_by(p: (f64, f64), q: (f64, f64), polys: &[&MergedPoly], tile: i64) -> bool {
+    let t = tile as f64;
+    let on_line = |v: f64| v == (v / t).floor() * t;
     let (dx, dy) = (q.0 - p.0, q.1 - p.1);
     let mut ts: Vec<f64> = vec![0.0, 1.0];
     for m in polys {
@@ -846,7 +896,26 @@ fn covered_by(p: (f64, f64), q: (f64, f64), polys: &[MergedPoly]) -> bool {
         }
         let t = (w[0] + w[1]) * 0.5;
         let (x, y) = (p.0 + dx * t, p.1 + dy * t);
-        polys.iter().any(|m| crate::merge::point_in_merged(x, y, m))
+        let inside = |x: f64, y: f64| {
+            polys
+                .iter()
+                .any(|m| crate::merge::point_inside_merged(x, y, m))
+        };
+        if inside(x, y) {
+            return true;
+        }
+        // On a tile line the point may sit on the cut between two pieces, or on a wall
+        // of the layer drawn there: the layer lies on both sides of a cut only.
+        let (on_x, on_y) = (on_line(x), on_line(y));
+        (on_x || on_y)
+            && [-0.5, 0.5].iter().all(|&dx| {
+                [-0.5, 0.5].iter().all(|&dy| {
+                    inside(
+                        x + if on_x { dx } else { 0.0 },
+                        y + if on_y { dy } else { 0.0 },
+                    )
+                })
+            })
     })
 }
 

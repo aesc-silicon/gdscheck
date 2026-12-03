@@ -491,6 +491,11 @@ fn density_rules_read_the_chip_its_windows_and_its_regions(
 ///   tile lines at 20 and 21, at both edges, at (20, 20) - exactly 0.05 from the row
 ///   (`exact`) or 0.045 (`under`), on Cut for S.dense and on Inner for S.dense.pair;
 ///   either rule leaves the other's extras alone.
+/// - `gapout_*`: S.gapout's gaps lie in a difference layer, whose pieces are cut at the
+///   tile lines; gaps across, along and ending on them are in it (none reported) until
+///   Text takes one out (one); a gap along a tile line is in the layer whose wall lies
+///   there with the gap on its side (`gapout_flush`, none), not when the gap is the
+///   layer's hole (`gapout_wall`, one).
 #[rstest]
 #[case("dense_exact", "S.dense", 0)]
 #[case("dense_under", "S.dense", 6)]
@@ -574,6 +579,10 @@ fn density_rules_read_the_chip_its_windows_and_its_regions(
 #[case("net_u_island", "S.same", 0)]
 #[case("net_strip", "S.same", 1)]
 #[case("net_strip", "S.diff", 0)]
+#[case("gapout_lines", "S.gapout", 0)]
+#[case("gapout_text", "S.gapout", 1)]
+#[case("gapout_flush", "S.gapout", 0)]
+#[case("gapout_wall", "S.gapout", 1)]
 fn space_rules_meet_the_bound_exactly_and_read_their_gates(
     #[case] pattern: &str,
     #[case] rule: &str,

@@ -87,3 +87,10 @@ rules:
     check: min_space
     layers: [Cut, Inner]
     value: 0.05
+  # A gap lying in a layer built per tile, on and across the tile lines.
+  - id: S.gapout
+    check: min_space
+    layers: [Inner]
+    value: 0.5
+    layer_params:
+      gap_outside: InnerNearOffText

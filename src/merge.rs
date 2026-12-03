@@ -6041,6 +6041,16 @@ fn point_on_merged_wall(px: f64, py: f64, m: &MergedPoly, tol: f64) -> bool {
     on(&m.outer) || m.holes.iter().any(|h| on(h))
 }
 
+/// [`point_in_merged`], or on one of its walls exactly.
+pub(crate) fn point_in_or_on_merged(px: f64, py: f64, m: &MergedPoly) -> bool {
+    point_in_merged(px, py, m) || point_on_merged_wall(px, py, m, 1e-6)
+}
+
+/// [`point_in_merged`] off every wall: inside, whichever side a wall is on.
+pub(crate) fn point_inside_merged(px: f64, py: f64, m: &MergedPoly) -> bool {
+    point_in_merged(px, py, m) && !point_on_merged_wall(px, py, m, 1e-6)
+}
+
 pub fn point_in_merged(px: f64, py: f64, m: &MergedPoly) -> bool {
     point_in_ring_i(px, py, &m.outer) && !m.holes.iter().any(|h| point_in_ring_i(px, py, h))
 }

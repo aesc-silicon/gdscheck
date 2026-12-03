@@ -26,6 +26,9 @@ Checks
 
 * ``no_corner`` takes ``bend: convex`` or ``bend: concave`` to read one kind of corner
   only.
+* A space's ``gap_outside`` layer is read in every tile the gap touches: a layer built
+  per tile, such as a difference, is cut at the tile lines, and a gap on or across one
+  was reported although it lay in the layer.
 
 v0.2.2 (2026-11-21)
 -------------------
