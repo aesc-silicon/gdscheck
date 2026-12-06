@@ -39,6 +39,27 @@ rules:
       thickness: 0.5
     layer_params:
       gate: Inner
+  - id: N.raised
+    check: antenna_ratio
+    layers: [Outer]
+    value: 10.0
+    params:
+      diode_bonus: 80
+      diode_slope: 10
+    layer_params:
+      gate: Inner
+      diode_1: Diode
+  - id: N.cut
+    check: antenna_ratio
+    layers: [OuterBare]
+    value: 7.0
+    params:
+      metric: sidewall
+      thickness: 0.5
+    layer_params:
+      gate: Inner
+      antenna_net_of: Outer
+      level: Outer
   - id: N.level
     check: antenna_ratio
     layers: [Outer]
