@@ -71,6 +71,11 @@ layers:
   - name: Text
     gds_layer: 5
     gds_datatype: 0
+  # Outer drawn inside a placed library cell, its subcells included.
+  - name: OuterInPad
+    gds_layer: 1
+    gds_datatype: 0
+    cells: ["PADLIB_*"]
   # A layer of cuts drawn tens of thousands to a tile, for the spacing rules on scale.
   - name: Cut
     gds_layer: 6

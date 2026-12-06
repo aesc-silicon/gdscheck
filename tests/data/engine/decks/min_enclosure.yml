@@ -12,6 +12,14 @@ rules:
     value: 0.5
     params:
       metric: projection
+  # ENC.proj, for the Outer drawn in a library cell only.
+  - id: ENC.pad
+    check: min_enclosure
+    layers: [OuterInPad, Inner]
+    value: 0.5
+    params:
+      metric: projection
+      interacting_only: 1
   - id: ENC.eucl
     check: min_enclosure
     layers: [Outer, Inner]

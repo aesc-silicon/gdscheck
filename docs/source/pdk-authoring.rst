@@ -65,6 +65,21 @@ suffix, e.g. ``Metal2`` (datatype 0), ``Metal2.filler`` (22), ``Metal2.mask`` (2
 ``Metal2.pin`` (2) — it reads naturally in a rule's ``layers: [...]`` list and keeps
 related entries visually grouped.
 
+A layer may also name ``cells:``, a list of cell name patterns (``*`` stands for any run
+of characters). It is then the GDS layer's shapes drawn in placed instances of a
+matching cell, their subcells included, and nothing else — for a rule a foundry states
+for named library cells only:
+
+.. code-block:: yaml
+
+   layers:
+     - name: met1.legacy
+       gds_layer: 68
+       gds_datatype: 20
+       cells: ["s8cell_ee_plus_sseln_*", "s8fs_cmux4_fm"]
+
+Up to 64 layers may be scoped this way.
+
 
 Decks
 -----

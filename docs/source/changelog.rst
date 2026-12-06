@@ -29,6 +29,9 @@ Checks
 * A space's ``gap_outside`` layer is read in every tile the gap touches: a layer built
   per tile, such as a difference, is cut at the tile lines, and a gap on or across one
   was reported although it lay in the layer.
+* A drawn layer may name ``cells:``: it is then its GDS layer's shapes drawn in placed
+  instances of the matching cells, their subcells included, only - for a rule a foundry
+  states for named library cells.
 
 v0.2.2 (2026-11-21)
 -------------------
