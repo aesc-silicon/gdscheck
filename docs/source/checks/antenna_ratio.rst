@@ -40,6 +40,11 @@ measures a metal by its perimeter times ``thickness`` rather than its plan area,
 ``diode_factor`` credits a diode by adding that many times its area to the denominator
 instead of switching limits.
 
+SKY130's model (magic's ``partial`` antenna model and the rule manual's) raises the limit
+instead: on a net with a diode at the level read, a gate may reach ``value +
+diode_bonus + diode_slope`` times the diode area in µm². It is read per level, so a
+rule with either param names one conductor.
+
 
 Layers
 ------
@@ -66,6 +71,12 @@ Parameters
 
 ``diode_factor``
    Optional. Add this many times the diode area on the net to the gate area.
+
+``diode_bonus``
+   Optional. Raise the limit by this much on a net with a diode at the level read.
+
+``diode_slope``
+   Optional. Raise the limit by this much per µm² of diode on the net at the level read.
 
 ``diode_area``
    Optional, µm². The least diode area that protects a net; 0.16 by default.

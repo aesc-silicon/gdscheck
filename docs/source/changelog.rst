@@ -32,6 +32,10 @@ Checks
 * A drawn layer may name ``cells:``: it is then its GDS layer's shapes drawn in placed
   instances of the matching cells, their subcells included, only - for a rule a foundry
   states for named library cells.
+* ``antenna_ratio`` takes ``diode_bonus`` and ``diode_slope``: a diode on the net raises
+  the limit, as SKY130 states it, rather than the gate area.
+* A region's perimeter counts a wall that lies on a tile line: an antenna on a
+  difference, such as poly over field, lost the wall where it ended on one.
 * New check ``zero_area``: shapes drawn with no area, and paths whose points all
   coincide, which the merge never sees; with no layers it reads every layer.
 

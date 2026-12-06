@@ -56,6 +56,26 @@ pub fn generate(pdk: &PdkConfig) {
     write("diode_big", antenna(20.001, 5.0, true));
     write("bare_big", antenna(20.0, 5.0, false));
 
+    // A diode raising the limit to 10 + 80 + 10 per µm² of it, 100 with the 1 µm²
+    // diode: N.raised 0 for the 10 and 100 µm² plates with one, 1 for 100.02, and 1 for
+    // 10.005 with none.
+    write("raised_exact", antenna(20.0, 5.0, true));
+
+    // The part of a 10 by 2 Outer plate left of a Diode, its right wall on the tile line
+    // x = 0: 5 by 2, a sidewall of 7 at 0.5 µm, exactly N.cut's limit; 5.005 by 2 is
+    // over.  The wall lies in neither tile's copy of the difference alone.  N.cut: 0
+    // and 1.
+    let cut = |w: f64| {
+        vec![
+            rect(inner, -4.0, 30.0, -3.0, 31.0),
+            rect(via, -3.6, 30.4, -3.4, 30.6),
+            rect(outer, -w, 30.0, 5.0, 32.0),
+            rect(diode, 0.0, 30.0, 5.0, 32.0),
+        ]
+    };
+    write("cut_exact", cut(5.0));
+    write("cut_over", cut(5.005));
+
     // By sidewall at 0.5 µm thickness: a 4 by 6 plate has a perimeter of 20, a sidewall
     // of 10, exactly N.side's limit; 4 by 6.005 is over, 4 by 5.995 under.  N.side: 0,
     // 1 and 0.

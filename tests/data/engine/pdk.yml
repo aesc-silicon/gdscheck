@@ -88,6 +88,8 @@ layers:
 virtual_layers:
   InnerBare: Inner not Diode
   InnerBareInOuter: InnerBare inside Outer
+  # Outer less Diode, for an antenna on a difference whose wall may lie on a tile line.
+  OuterBare: Outer not Diode
   # The edges of Outer, for a reach rule read per edge.
   Outer.edges: Outer edges
   # Outer's edges that are no whole multiple of half a micron.

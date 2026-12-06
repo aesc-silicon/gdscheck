@@ -1087,6 +1087,10 @@ fn area_rules_meet_the_bound_exactly_on_every_scope(
 ///   plate with one, and the 100 µm² plate alone.
 /// - `side_*`: a 4 by 6 plate, a sidewall of exactly 10 at 0.5 thick, 4 by 6.005 and
 ///   4 by 5.995.
+/// - `raised_exact`: the 100 µm² plate with a diode, at N.raised's limit of 10 + 80 +
+///   10 per µm² of diode.
+/// - `cut_*`: the part of a plate left of a Diode, its wall on the tile line x = 0, at
+///   a sidewall of 7 and over it.
 /// - `nets_*`: two Inner squares under one Outer marker, tied to it and not.
 ///
 /// The hardening patterns, what a rule manual's antenna ratio asks of any layer, drawn
@@ -1126,6 +1130,12 @@ fn area_rules_meet_the_bound_exactly_on_every_scope(
 #[case("diode_big", "N.protected", 1)]
 #[case("diode_big", "N.bare", 0)]
 #[case("bare_big", "N.bare", 1)]
+#[case("diode_small", "N.raised", 0)]
+#[case("raised_exact", "N.raised", 0)]
+#[case("diode_big", "N.raised", 1)]
+#[case("ratio_over", "N.raised", 1)]
+#[case("cut_exact", "N.cut", 0)]
+#[case("cut_over", "N.cut", 1)]
 #[case("side_exact", "N.side", 0)]
 #[case("side_over", "N.side", 1)]
 #[case("side_under", "N.side", 0)]

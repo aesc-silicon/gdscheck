@@ -12,6 +12,9 @@
 //! (`diode: with`), a net without one the strict limit (`diode: without`).  GF180
 //! measures a metal by its sidewall (`metric: sidewall`, perimeter times `thickness`)
 //! and credits a diode by adding `diode_factor` times its area to the denominator.
+//! SKY130 raises the limit instead: a net with a diode on it at the level read may
+//! reach `value + diode_bonus + diode_slope * D`, D the diode area in µm² - magic's
+//! `antenna` line and the rule manual's K and diode bonus.
 //!
 //! Whether a diode protects the gate is read on the final net, as IHP's deck and the
 //! sign-off runset read it: a diode the net reaches only through a higher metal still
@@ -212,6 +215,18 @@ pub fn run(
     };
     let thickness = rule.num("thickness").unwrap_or(1.0);
     let diode_factor = rule.num("diode_factor");
+    // SKY130's credit raises the limit: by the bonus once a diode is on the net, and by
+    // the slope per µm² of it.  Read on the net at the level, so one level per rule.
+    let (diode_bonus, diode_slope) = (rule.num("diode_bonus"), rule.num("diode_slope"));
+    let raises = diode_bonus.is_some() || diode_slope.is_some();
+    if raises && rule.layers.len() > 1 {
+        eprintln!(
+            "[{}] antenna_ratio: diode_bonus and diode_slope read one level - give one conductor",
+            rule.id
+        );
+        return vec![];
+    }
+    let mut raised: Vec<f64> = Vec::new();
     let diode_min = rule.num("diode_area").unwrap_or(0.16);
     let Ok(fixed_level) = level(rule, conn) else {
         return vec![];
@@ -393,9 +408,24 @@ pub fn run(
         // The `diode_factor` credit is read on the *same* net as the antenna, at this
         // level of the stack: a diode the net reaches only through a higher metal does
         // not exist yet at the lower one.
-        let level_diode = diode_factor
-            .is_some()
+        let level_diode = (diode_factor.is_some() || raises)
             .then(|| diode_area_per_net(&diodes, conn, &part, layout, merged, d2));
+        if raises {
+            raised = gates
+                .iter()
+                .map(|(_, _, node)| {
+                    let d = level_diode
+                        .as_ref()
+                        .and_then(|m| m.get(&part.net_of(*node)).copied())
+                        .unwrap_or(0.0);
+                    if d > 0.0 {
+                        diode_bonus.unwrap_or(0.0) + diode_slope.unwrap_or(0.0) * d
+                    } else {
+                        0.0
+                    }
+                })
+                .collect();
+        }
 
         for (i, (_, _, node)) in gates.iter().enumerate() {
             let net = part.net_of(*node);
@@ -426,6 +456,12 @@ pub fn run(
             None => "",
         };
         let ratio = cum[i];
+        let limit = limit + raised.get(i).copied().unwrap_or(0.0);
+        let note = if raised.get(i).is_some_and(|&r| r > 0.0) {
+            ", diode on the net"
+        } else {
+            note
+        };
         // A maximum is met at its value, as every rule of a manual is; a ratio of
         // exactly 200 is clean.  The sum of the levels is read a hair past the value,
         // since 20.0 / 0.1 in floating point is not always 200.
@@ -435,7 +471,7 @@ pub fn run(
                 &rule.id,
                 "Antenna ratio violation",
                 format!(
-                    "cumulative antenna ratio {ratio:.1} > {limit} (gate {gate_a:.4} µm²{note}) at ({x:.4}, {y:.4}) µm"
+                    "cumulative antenna ratio {ratio:.3} > {limit} (gate {gate_a:.4} µm²{note}) at ({x:.4}, {y:.4}) µm"
                 ),
                 x, y,
             ));

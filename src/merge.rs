@@ -3237,8 +3237,10 @@ fn clipped_seg_len(a: IntPoint, b: IntPoint, x0: f64, y0: f64, x1: f64, y1: f64)
         (py, y1 - a.y as f64),
     ] {
         if p == 0.0 {
-            // Parallel to this boundary and outside it: nothing survives.
-            if q < 0.0 {
+            // Parallel to this boundary and outside it: nothing survives.  On it, the
+            // edge is a tile line's, which neither tile's copy knows alone - the
+            // stitch reads it from both sides ([`line_perimeter`]).
+            if q <= 0.0 {
                 return 0.0;
             }
             continue;
@@ -3260,9 +3262,9 @@ fn clipped_seg_len(a: IntPoint, b: IntPoint, x0: f64, y0: f64, x1: f64, y1: f64)
 }
 
 /// Boundary length of `m` lying inside the tile core, counting only the polygon's own
-/// edges.  Summed over every core a region touches, this is the region's true perimeter:
-/// the tiling's cut edges run along the core rectangle and are never polygon edges, and
-/// each real edge falls in exactly one core.
+/// edges and none on the core's lines: a cut runs there, and so may a real edge, which a
+/// copy exact in its open core cannot tell apart.  The stitch adds those from the
+/// coverage either side of the line ([`line_perimeter`]).
 pub fn poly_perimeter_in_core(m: &MergedPoly, x0: f64, y0: f64, x1: f64, y1: f64) -> f64 {
     let mut total = 0.0;
     for ring in m.rings() {
@@ -3469,6 +3471,91 @@ impl Piece {
             }
         })
     }
+}
+
+/// The perimeter each piece has on its core's lines: where it covers the line and the
+/// neighbour across it covers nothing, the region's wall runs along the line.  Coverage
+/// is read a thousandth of a DBU inside each core, where each tile's copy is exact, so
+/// a slanted wall crossing the line adds next to nothing.
+fn line_perimeter(
+    tile_pieces: &HashMap<(i32, i32), Vec<usize>>,
+    pieces: &[Piece],
+    piece_poly: &[&MergedPoly],
+    tile_dbu: i32,
+) -> Vec<(usize, f64)> {
+    const EPS: f64 = 1e-3;
+    let t = tile_dbu as f64;
+    // Fine coverage of each side, for the pieces that reach a side at all.
+    let mut fine: HashMap<usize, [Vec<(f64, f64)>; 4]> = HashMap::new();
+    for (&(tx, ty), ids) in tile_pieces {
+        let (cx0, cy0) = (tx as f64 * t, ty as f64 * t);
+        let (cx1, cy1) = (cx0 + t, cy0 + t);
+        for &id in ids {
+            let s = &pieces[id].sides;
+            if s.right.is_empty() && s.left.is_empty() && s.top.is_empty() && s.bottom.is_empty() {
+                continue;
+            }
+            let m = piece_poly[id];
+            fine.insert(
+                id,
+                [
+                    coverage_y(m, cx1 - EPS, cy0, cy1),
+                    coverage_y(m, cx0 + EPS, cy0, cy1),
+                    coverage_x(m, cy1 - EPS, cx0, cx1),
+                    coverage_x(m, cy0 + EPS, cx0, cx1),
+                ],
+            );
+        }
+    }
+    // Side k of a tile faces side OPP[k] of the neighbour at STEP[k].
+    const STEP: [(i32, i32); 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+    const OPP: [usize; 4] = [1, 0, 3, 2];
+    let mut out = Vec::new();
+    for (&(tx, ty), ids) in tile_pieces {
+        for &id in ids {
+            let Some(mine) = fine.get(&id) else { continue };
+            for k in 0..4 {
+                if mine[k].is_empty() {
+                    continue;
+                }
+                let (dx, dy) = STEP[k];
+                let mut theirs: Vec<(f64, f64)> = tile_pieces
+                    .get(&(tx + dx, ty + dy))
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|b| fine.get(b))
+                    .flat_map(|f| f[OPP[k]].iter().copied())
+                    .collect();
+                theirs.sort_by(|a, b| a.0.total_cmp(&b.0));
+                let bare: f64 = mine[k].iter().map(|&iv| uncovered(iv, &theirs)).sum();
+                if bare > 1e-2 {
+                    out.push((id, bare));
+                }
+            }
+        }
+    }
+    out
+}
+
+/// Length of `(lo, hi)` that none of `cover` (sorted by start) covers.
+fn uncovered((lo, hi): (f64, f64), cover: &[(f64, f64)]) -> f64 {
+    let (mut at, mut bare) = (lo, 0.0);
+    for &(a, b) in cover {
+        if b <= at {
+            continue;
+        }
+        if a >= hi {
+            break;
+        }
+        if a > at {
+            bare += a - at;
+        }
+        at = at.max(b);
+        if at >= hi {
+            return bare;
+        }
+    }
+    bare + (hi - at).max(0.0)
 }
 
 /// Union-find pieces that are continuous across shared tile-core edges (their
@@ -3907,6 +3994,11 @@ fn stitch_inner(
             .into_iter()
             .filter(|k| !visited.contains(k) && tiles.contains_key(k))
             .collect();
+    }
+
+    let on_lines = line_perimeter(&tile_pieces, &pieces, &piece_poly, tile_dbu);
+    for (id, extra) in on_lines {
+        pieces[id].perimeter += extra;
     }
 
     // Compact each union-find root to a dense region id and aggregate area/marker
