@@ -27,6 +27,13 @@ rules:
     params:
       metric: euclidian
       interacting_only: 1
+  - id: m1.4a
+    check: min_enclosure
+    layers: [met1.cell6, mcon]
+    value: 0.005
+    params:
+      metric: euclidian
+      interacting_only: 1
   - id: m1.4
     check: forbidden
     layers: [mconPeriOffMet1]

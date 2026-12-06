@@ -22,6 +22,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     cap2m(c);
     pad(c);
     density(c);
+    legacy_mcon(c);
     floating(c);
 }
 
@@ -312,6 +313,27 @@ const TAIL: f64 = 2.0;
 /// top]`.
 fn landed(metal: &'static str, size: f64, [l, r, b, t]: [f64; 4]) -> Shape {
     super::Rect(metal, [-l, -b, size + r, size + t])
+}
+
+/// m1.4a: in the legacy cells, met1 round an mcon by 0.005 all round (none on one side
+/// in the bad one); 791_m1.4 is waived there.
+fn legacy_mcon(c: &Corpus<'_>) {
+    let e = c.v("m1.4a", "min_enclosure", 0.005);
+    let at = |left: f64| {
+        vec![
+            bx("li1", -ROOM, -ROOM, 0.17 + 2.0 * ROOM, 0.17 + 2.0 * ROOM),
+            bx("mcon", 0.0, 0.0, 0.17, 0.17),
+            landed("met1", 0.17, [left, 0.2, 0.2, TAIL]),
+        ]
+    };
+    c.pair_in(
+        "met1",
+        "m1.4a",
+        "legacy",
+        "s8fs_cmux4_fm",
+        at(e),
+        at(e - STEP),
+    );
 }
 
 fn via(c: &Corpus<'_>, v: &Via) {

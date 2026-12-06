@@ -1053,6 +1053,13 @@ layers:
     gds_layer: 72
     gds_datatype: 99
 
+  # met1 in the legacy cells that keep their own enclosure of mcon (m1.4a).
+  - name: met1.cell6
+    gds_layer: 68
+    gds_datatype: 20
+    cells: ["s8cell_ee_plus_sseln_a", "s8cell_ee_plus_sseln_b", "s8cell_ee_plus_sselp_a",
+            "s8cell_ee_plus_sselp_b", "s8fpls_pl8", "s8fs_cmux4_fm"]
+
   # The chip boundary the density deck divides by.
   - name: prBoundary
     gds_layer: 235
