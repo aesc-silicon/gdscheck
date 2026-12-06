@@ -72,13 +72,14 @@ fn every_rule_has_a_generated_fixture() {
 }
 
 /// The good layout, drawn at the limit, is silent; the bad one, a grid step past it,
-/// reports only its rule, `count` times, besides the rules in `ignore`.
+/// reports only its rule, `count` times, besides the rules in `ignore` and what a PDK
+/// waiver covers.
 fn pattern(deck: &str, rule: &str, case: &str, count: usize, ignore: &[&str]) {
     for (polarity, want) in [("good", 0), ("bad", count)] {
         let path = format!("tests/data/sky130A/generated/{deck}/{rule}.{case}.{polarity}.gds.gz");
         let mut got = BTreeMap::new();
         for v in run_drc(&path, PDK, &[deck], None, "TOP", false).expect("DRC run failed") {
-            if !ignore.contains(&v.rule_id.as_str()) {
+            if v.waived.is_none() && !ignore.contains(&v.rule_id.as_str()) {
                 *got.entry(v.rule_id).or_insert(0usize) += 1;
             }
         }
@@ -502,6 +503,7 @@ fn mcon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("m1.3ab", "wide", 1)]
 #[case("m1.4", "uncovered", 1)]
 #[case("m1.5", "opposite", 1)]
+#[case("m1.4a", "legacy", 1)]
 #[case("m1.6", "small", 1)]
 #[case("m1.7", "hole", 1)]
 fn met1(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {

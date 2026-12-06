@@ -247,8 +247,9 @@ Differences from KLayout
   rather than dropped.
 * KLayout leaves the nwell of the SRAM macros and of two IO cells out of ``nwell.6``; here
   ``nwell.6`` is waived in those cells.
-* ``m1.4a``, the looser enclosure those cells get instead, holds only inside them, and
-  the engine cannot scope a rule to named cells; it is not checked.
+* ``m1.4a_a`` subtracts the met1 of the legacy cells from itself and cannot fire; it is
+  not checked. ``m1.4a``, the looser enclosure those cells get instead, reads the met1
+  drawn in them (``met1.cell6``), as KLayout does.
 * ``cap2m.2b_a`` repeats ``cap2m.2b`` word for word, and ``cap2m.3`` as upstream
   writes it measures met4 inside cap2m, the reverse of its description; neither is
   checked, and ``cap2m.3_a`` carries the enclosure.

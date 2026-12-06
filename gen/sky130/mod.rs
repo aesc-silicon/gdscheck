@@ -147,6 +147,34 @@ impl Corpus<'_> {
         }
     }
 
+    /// [`Self::pair`], each layout drawn in a cell `cell` that TOP places at the origin.
+    fn pair_in(
+        &self,
+        deck: &str,
+        rule: &str,
+        case: &str,
+        cell: &str,
+        good: Vec<Shape>,
+        bad: Vec<Shape>,
+    ) {
+        for (polarity, shapes) in [("good", good), ("bad", bad)] {
+            let elems = shapes.iter().map(|s| self.element(s)).collect();
+            let mut lib = library(cell, elems);
+            let mut top = gds21::GdsStruct::new("TOP");
+            top.elems
+                .push(GdsElement::GdsStructRef(gds21::GdsStructRef {
+                    name: cell.into(),
+                    xy: gds21::GdsPoint::new(0, 0),
+                    ..Default::default()
+                }));
+            lib.structs.push(top);
+            lib.set_all_dates(gds21::GdsDateTime::from(&[0i16, 1, 1, 0, 0, 0]));
+            let dir = format!("{DIR}/{deck}");
+            std::fs::create_dir_all(&dir).expect("pattern directory");
+            write_gz(&format!("{dir}/{rule}.{case}.{polarity}.gds.gz"), lib);
+        }
+    }
+
     fn write(&self, deck: &str, name: &str, shapes: Vec<Shape>) {
         let elems = shapes.iter().map(|s| self.element(s)).collect();
         let dir = format!("{DIR}/{deck}");
