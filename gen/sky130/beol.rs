@@ -5,7 +5,7 @@
 //! Local interconnect to met5: the metals, the contacts and vias, the MIM capacitors,
 //! the pad, density and floating metal.
 
-use super::{Corpus, STEP, Shape, bx, ell, ring};
+use super::{Corpus, Rect, STEP, Shape, bx, ell, ring};
 
 pub(super) fn generate(c: &Corpus<'_>) {
     li1(c);
@@ -778,6 +778,20 @@ fn density(c: &Corpus<'_>) {
             ]
         };
         c.pair("density", id, "dense", at(0.0), at(0.05));
+        // The same share in eight strips, the last a step taller in the bad one: the
+        // drawing, the fill and each other datatype the deck reads with the drawing.
+        let strips = |extra: f64| {
+            let h = side * pct / 100.0 / 8.0;
+            let others = ["pin", "obs", "res", "short", "block", "fillalt"]
+                .map(|d| &*Box::leak(format!("{metal}.{d}").into_boxed_str()));
+            let mut v = vec![bx("prBoundary", 0.0, 0.0, side, side)];
+            for (i, l) in [metal, fill].into_iter().chain(others).enumerate() {
+                let top = if i == 7 { extra } else { 0.0 };
+                v.push(Rect(l, [0.0, i as f64 * h, side, (i + 1) as f64 * h + top]));
+            }
+            v
+        };
+        c.pair("density", id, "datatypes", strips(0.0), strips(0.05));
     }
 }
 
