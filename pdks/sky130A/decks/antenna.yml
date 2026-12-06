@@ -1,0 +1,166 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Gate antenna ratios, magic's partial model: each layer on its own, on the net as it is
+# once that layer is made, over the area of the gates on it.  Sidewall layers read their
+# perimeter times their thickness.  A net with diffusion on it (a protection diode, or a
+# driver's source or drain) may reach value + diode_bonus + diode_slope * its area (µm²).
+rules:
+  - id: ant.poly.1
+    check: antenna_ratio
+    layers: [polyField]
+    value: 50
+    params:
+      metric: sidewall
+      thickness: 0.18
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      antenna_net_of: poly
+      level: poly
+  - id: ant.licon.1
+    check: antenna_ratio
+    layers: [licon1]
+    value: 3
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+  - id: ant.li.1
+    check: antenna_ratio
+    layers: [li1]
+    value: 75
+    params:
+      metric: sidewall
+      thickness: 0.1
+      diode_slope: 450
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.mcon.1
+    check: antenna_ratio
+    layers: [mcon]
+    value: 3
+    params:
+      diode_slope: 18
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.met1.1
+    check: antenna_ratio
+    layers: [met1]
+    value: 400
+    params:
+      metric: sidewall
+      thickness: 0.36
+      diode_bonus: 2200
+      diode_slope: 400
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.met2.1
+    check: antenna_ratio
+    layers: [met2]
+    value: 400
+    params:
+      metric: sidewall
+      thickness: 0.36
+      diode_bonus: 2200
+      diode_slope: 400
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.met3.1
+    check: antenna_ratio
+    layers: [met3]
+    value: 400
+    params:
+      metric: sidewall
+      thickness: 0.845
+      diode_bonus: 2200
+      diode_slope: 400
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.met4.1
+    check: antenna_ratio
+    layers: [met4]
+    value: 400
+    params:
+      metric: sidewall
+      thickness: 0.845
+      diode_bonus: 2200
+      diode_slope: 400
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.met5.1
+    check: antenna_ratio
+    layers: [met5]
+    value: 400
+    params:
+      metric: sidewall
+      thickness: 1.26
+      diode_bonus: 2200
+      diode_slope: 400
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.via.1
+    check: antenna_ratio
+    layers: [via]
+    value: 3
+    params:
+      diode_slope: 18
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.via2.1
+    check: antenna_ratio
+    layers: [via2]
+    value: 6
+    params:
+      diode_slope: 36
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.via3.1
+    check: antenna_ratio
+    layers: [via3]
+    value: 6
+    params:
+      diode_slope: 36
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD
+  - id: ant.via4.1
+    check: antenna_ratio
+    layers: [via4]
+    value: 6
+    params:
+      diode_slope: 36
+    layer_params:
+      gate: allFets
+      gate_net_of: poly
+      diode_1: activeNonFet
+      diode_1_net_of: diffTapSD

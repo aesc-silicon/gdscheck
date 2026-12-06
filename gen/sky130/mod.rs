@@ -10,6 +10,7 @@
 //! (`libs.tech/klayout/drc/sky130A_mr.drc` and `met_min_ca_density.lydrc`); the
 //! generator checks the decks against them.
 
+mod antenna;
 mod beol;
 mod device;
 mod feol;
@@ -197,4 +198,5 @@ pub fn generate(pdk: &PdkConfig) {
     feol::generate(&c);
     offgrid::generate(&c);
     device::generate(&c);
+    antenna::generate(&c);
 }

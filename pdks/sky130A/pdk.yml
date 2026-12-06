@@ -23,6 +23,9 @@ suites:
   - name: density
     path: suites/density.yml
     description: Chip-level metal density
+  - name: antenna
+    path: suites/antenna.yml
+    description: Gate antenna ratios, from magic's partial model
   - name: floating
     path: suites/floating.yml
     description: Metal touching no via (opt-in upstream)
@@ -184,6 +187,9 @@ decks:
   - name: devmet
     path: decks/devmet.yml
     description: Metal attached to huge metal, from magic's deck
+  - name: antenna
+    path: decks/antenna.yml
+    description: Gate antenna ratios per layer, with a protection diode's credit
 
 # Cells checked as delivered.  The KLayout deck reads met1's mcon enclosure with these
 # cells left out of the layout.
@@ -211,6 +217,36 @@ waivers:
             "*sky130_fd_pr__rf_pfet_20v0_withptap"]
     rules: [nwell.5a]
     reason: fixed-layout devices, whose deep n-well has no n-well ring
+
+# The nets the antenna rules read: licon joins poly and the diffusion beside a gate to
+# li1, and each via the metals either side.
+connectivity:
+  - connector: licon1
+    layers: [poly]
+  - connector: licon1
+    layers: [diffTapSD]
+  - connector: licon1
+    layers: [li1]
+  - connector: mcon
+    layers: [li1]
+  - connector: mcon
+    layers: [met1]
+  - connector: via
+    layers: [met1]
+  - connector: via
+    layers: [met2]
+  - connector: via2
+    layers: [met2]
+  - connector: via2
+    layers: [met3]
+  - connector: via3
+    layers: [met3]
+  - connector: via3
+    layers: [met4]
+  - connector: via4
+    layers: [met4]
+  - connector: via4
+    layers: [met5]
 
 virtual_layers:
   # ---- Wells and implants -------------------------------------------------
@@ -620,6 +656,9 @@ virtual_layers:
   offMvndiff: mvpsd grow 0.3 not mvndiff
   offMvpdiff: mvnsd grow 0.3 not mvpdiff
   activeNonFet: diffTap not allFets
+  # ---- Antenna: the diffusion either side of a gate, and poly off it ------
+  diffTapSD: diffTap not poly
+  polyField: poly not allFets
   offActiveNonFet: fetsNoLvt grow 0.415 not activeNonFet
   offMvnGate: mvndiff grow 1.055 not mvnfet
   offMvpGate: mvpdiff grow 1.05 not mvpfet

@@ -19,14 +19,14 @@ fn ids(pdk: &gdscheck::pdk::PdkConfig, suite: &str) -> BTreeSet<String> {
 }
 
 #[test]
-fn main_is_feol_beol_density_and_device() {
+fn main_is_feol_beol_density_device_and_antenna() {
     let pdk = gdscheck::pdk::PdkConfig::for_process(PDK).expect("PDK loads");
-    let parts = ["feol", "beol", "density", "device"].map(|s| ids(&pdk, s));
+    let parts = ["feol", "beol", "density", "device", "antenna"].map(|s| ids(&pdk, s));
     let mut all = BTreeSet::new();
     for part in &parts {
         assert!(
             all.is_disjoint(part),
-            "a rule in two of feol, beol, density and device"
+            "a rule in two of feol, beol, density, device and antenna"
         );
         all.extend(part.iter().cloned());
     }
@@ -79,7 +79,9 @@ fn pattern(deck: &str, rule: &str, case: &str, count: usize, ignore: &[&str]) {
     for (polarity, want) in [("good", 0), ("bad", count)] {
         let path = format!("tests/data/sky130A/generated/{deck}/{rule}.{case}.{polarity}.gds.gz");
         let mut got = BTreeMap::new();
-        for v in run_drc(&path, PDK, &[deck], None, "TOP", false).expect("DRC run failed") {
+        for v in
+            run_drc(&path, PDK, &[deck], None, "TOP", deck == "antenna").expect("DRC run failed")
+        {
             if v.waived.is_none() && !ignore.contains(&v.rule_id.as_str()) {
                 *got.entry(v.rule_id).or_insert(0usize) += 1;
             }
@@ -391,6 +393,37 @@ fn floating(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("zero_area_shape", "line", 1)]
 fn zeroarea(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("zeroarea", rule, case, count, &[]);
+}
+
+/// A gate tied up a stack to met5, one layer's bar or row of cuts at its antenna ratio
+/// and past it, with and without a tap on the li bar.
+#[rstest]
+#[case("ant.poly.1", "plain", 1)]
+#[case("ant.licon.1", "plain", 1)]
+#[case("ant.li.1", "plain", 1)]
+#[case("ant.li.1", "diode", 1)]
+#[case("ant.mcon.1", "plain", 1)]
+#[case("ant.mcon.1", "diode", 1)]
+#[case("ant.met1.1", "plain", 1)]
+#[case("ant.met1.1", "diode", 1)]
+#[case("ant.met2.1", "plain", 1)]
+#[case("ant.met2.1", "diode", 1)]
+#[case("ant.met3.1", "plain", 1)]
+#[case("ant.met3.1", "diode", 1)]
+#[case("ant.met4.1", "plain", 1)]
+#[case("ant.met4.1", "diode", 1)]
+#[case("ant.met5.1", "plain", 1)]
+#[case("ant.met5.1", "diode", 1)]
+#[case("ant.via.1", "plain", 1)]
+#[case("ant.via.1", "diode", 1)]
+#[case("ant.via2.1", "plain", 1)]
+#[case("ant.via2.1", "diode", 1)]
+#[case("ant.via3.1", "plain", 1)]
+#[case("ant.via3.1", "diode", 1)]
+#[case("ant.via4.1", "plain", 1)]
+#[case("ant.via4.1", "diode", 1)]
+fn antenna(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("antenna", rule, case, count, &[]);
 }
 
 /// The high-voltage marker in the periphery.

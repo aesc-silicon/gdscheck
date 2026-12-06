@@ -8,6 +8,7 @@
 #
 #   hardening/oracle-magic-sky130.sh drc     <layout.gds[.gz]> [topcell]
 #   hardening/oracle-magic-sky130.sh devices <layout.gds[.gz]> [topcell]
+#   hardening/oracle-magic-sky130.sh antenna <layout.gds[.gz]> [topcell]
 #
 # `drc` prints one line per message magic's full DRC (`drc(full)`) gives: the count,
 # then the message, whose rule id is in parentheses.  `devices` compares gdscheck's
@@ -15,6 +16,8 @@
 # the top cell flattened, magic's types written next to it as layers 1000+, and a
 # deck asking, per device layer, for what gdscheck has and magic has not
 # (`<layer>.extra`) and the reverse (`<layer>.missing`).  It prints the rules that fired.
+# `antenna` extracts the top cell flattened and prints what `antennacheck` says, as the
+# PDK's check_antenna.py runs it.
 #
 # Known differences in `devices`, all magic's:
 # - Its contact types are licon under li, and fill the gap between two licons closer
@@ -36,7 +39,7 @@
 
 set -euo pipefail
 
-mode=${1:?usage: $0 drc|devices <layout.gds> [topcell]}
+mode=${1:?usage: $0 drc|devices|antenna <layout.gds> [topcell]}
 gds=$(readlink -f "${2:?layout}")
 top=${3:-}
 here=$(cd "$(dirname "$0")" && pwd)
@@ -84,6 +87,25 @@ save /work/out/flat.mag
 quit -noprompt
 EOF
 
+cat "$work/load.tcl" - > "$work/antenna.tcl" <<'EOF'
+flatten ORACLEFLAT
+load ORACLEFLAT
+select top cell
+expand
+cd /work/out
+extract do local
+extract no all
+extract all
+antennacheck
+set n [feedback count]
+puts "FEEDBACK\t$n"
+for {set i 1} {$i <= $n} {incr i} {
+    feedback find $i
+    puts "A\t[feedback why]\t[box values]"
+}
+quit -noprompt
+EOF
+
 magic() {
     podman run --rm -v "$PDK":/pdk:ro -v "$work":/work -v "$(dirname "$gds")":/in:ro \
         -e PDK_ROOT=/pdk -e TOP="$top" -e GDS="/in/$(basename "$gds")" -w /tmp "$IMAGE" \
@@ -93,6 +115,9 @@ magic() {
 case $mode in
 drc)
     magic drc.tcl | grep "^R	" | cut -f2- | sort -t'	' -k2
+    ;;
+antenna)
+    magic antenna.tcl
     ;;
 devices)
     top=$(magic dump.tcl | sed -n 's/^TOP\t//p')
@@ -104,7 +129,7 @@ devices)
     tail -n1 "$work/out/run.txt"
     ;;
 *)
-    echo "usage: $0 drc|devices <layout.gds> [topcell]" >&2
+    echo "usage: $0 drc|devices|antenna <layout.gds> [topcell]" >&2
     exit 2
     ;;
 esac
