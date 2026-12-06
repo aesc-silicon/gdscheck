@@ -125,7 +125,8 @@ fn capm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("capm", rule, case, count, ignore);
 }
 
-/// Each metal at its density limit over the boundary, drawing and fill together.
+/// Each metal at its density limit over the boundary, drawing and fill together, and
+/// with every other datatype the deck reads.
 #[rstest]
 #[case("li1.pd.1d", "dense", 1)]
 #[case("m1.pd.1d", "dense", 1)]
@@ -133,6 +134,12 @@ fn capm(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("m3.pd.1d", "dense", 1)]
 #[case("m4.pd.1d", "dense", 1)]
 #[case("m5.pd.1d", "dense", 1)]
+#[case("li1.pd.1d", "datatypes", 1)]
+#[case("m1.pd.1d", "datatypes", 1)]
+#[case("m2.pd.1d", "datatypes", 1)]
+#[case("m3.pd.1d", "datatypes", 1)]
+#[case("m4.pd.1d", "datatypes", 1)]
+#[case("m5.pd.1d", "datatypes", 1)]
 fn density(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("density", rule, case, count, &[]);
 }

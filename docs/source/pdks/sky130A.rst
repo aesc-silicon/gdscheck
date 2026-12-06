@@ -92,7 +92,11 @@ Reading the KLayout deck
   poly or a via passes. Both are ``no_corner`` with ``bend: convex``: the tip of a
   sharp notch is not flagged.
 * Density is ``max_density``: KLayout asks for at least 40 % clear area (24 % on met5),
-  which is at most 60 % (76 %) metal, drawing and fill together.
+  which is at most 60 % (76 %) metal, drawing and fill together. KLayout reads the
+  metal on every datatype but the label (5), 10 and the via (44); here that is every
+  datatype the PDK defines on it: the drawing, pin (16), LEF obstruction (4), res
+  (13), short (15), block (98) and fill-alt (99). A datatype the PDK does not define
+  is not read.
 
 
 Device types

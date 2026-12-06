@@ -338,12 +338,12 @@ virtual_layers:
   met5Floating: met5 not_interacting via4
 
   # ---- Density: drawing and fill ------------------------------------------
-  li1Density: li1 or li1.fill
-  met1Density: met1 or met1.fill
-  met2Density: met2 or met2.fill
-  met3Density: met3 or met3.fill
-  met4Density: met4 or met4.fill
-  met5Density: met5 or met5.fill
+  li1Density: li1 or li1.pin or li1.obs or li1.res or li1.short or li1.block or li1.fillalt or li1.fill
+  met1Density: met1 or met1.pin or met1.obs or met1.res or met1.short or met1.block or met1.fillalt or met1.fill
+  met2Density: met2 or met2.pin or met2.obs or met2.res or met2.short or met2.block or met2.fillalt or met2.fill
+  met3Density: met3 or met3.pin or met3.obs or met3.res or met3.short or met3.block or met3.fillalt or met3.fill
+  met4Density: met4 or met4.pin or met4.obs or met4.res or met4.short or met4.block or met4.fillalt or met4.fill
+  met5Density: met5 or met5.pin or met5.obs or met5.res or met5.short or met5.block or met5.fillalt or met5.fill
 
   # ---- Grid and angles: diff and tap of the 20 V devices may bend at 45° -------
   enUhvi: areaid.en and uhvi
@@ -963,6 +963,95 @@ layers:
   - name: met5.label
     gds_layer: 72
     gds_datatype: 5
+
+  # The other datatypes the density deck reads with the drawing (67-72/0-4,6-9,11-43,45-*).
+  - name: li1.obs
+    gds_layer: 67
+    gds_datatype: 4
+  - name: li1.short
+    gds_layer: 67
+    gds_datatype: 15
+  - name: li1.block
+    gds_layer: 67
+    gds_datatype: 98
+  - name: li1.fillalt
+    gds_layer: 67
+    gds_datatype: 99
+  - name: met1.obs
+    gds_layer: 68
+    gds_datatype: 4
+  - name: met1.res
+    gds_layer: 68
+    gds_datatype: 13
+  - name: met1.short
+    gds_layer: 68
+    gds_datatype: 15
+  - name: met1.block
+    gds_layer: 68
+    gds_datatype: 98
+  - name: met1.fillalt
+    gds_layer: 68
+    gds_datatype: 99
+  - name: met2.obs
+    gds_layer: 69
+    gds_datatype: 4
+  - name: met2.res
+    gds_layer: 69
+    gds_datatype: 13
+  - name: met2.short
+    gds_layer: 69
+    gds_datatype: 15
+  - name: met2.block
+    gds_layer: 69
+    gds_datatype: 98
+  - name: met2.fillalt
+    gds_layer: 69
+    gds_datatype: 99
+  - name: met3.obs
+    gds_layer: 70
+    gds_datatype: 4
+  - name: met3.res
+    gds_layer: 70
+    gds_datatype: 13
+  - name: met3.short
+    gds_layer: 70
+    gds_datatype: 15
+  - name: met3.block
+    gds_layer: 70
+    gds_datatype: 98
+  - name: met3.fillalt
+    gds_layer: 70
+    gds_datatype: 99
+  - name: met4.obs
+    gds_layer: 71
+    gds_datatype: 4
+  - name: met4.res
+    gds_layer: 71
+    gds_datatype: 13
+  - name: met4.short
+    gds_layer: 71
+    gds_datatype: 15
+  - name: met4.block
+    gds_layer: 71
+    gds_datatype: 98
+  - name: met4.fillalt
+    gds_layer: 71
+    gds_datatype: 99
+  - name: met5.obs
+    gds_layer: 72
+    gds_datatype: 4
+  - name: met5.res
+    gds_layer: 72
+    gds_datatype: 13
+  - name: met5.short
+    gds_layer: 72
+    gds_datatype: 15
+  - name: met5.block
+    gds_layer: 72
+    gds_datatype: 98
+  - name: met5.fillalt
+    gds_layer: 72
+    gds_datatype: 99
 
   # The chip boundary the density deck divides by.
   - name: prBoundary
