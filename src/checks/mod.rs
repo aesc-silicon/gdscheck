@@ -157,6 +157,7 @@ pub fn run_rule(
         "offgrid" => shape::offgrid::run(rule, layout, dbu_to_um, merged),
         "offtrack" => shape::offtrack::run(rule, layout, dbu_to_um, merged),
         "wide_uncovered" => shape::wide_uncovered::run(rule, layout, dbu_to_um, merged),
+        "zero_area" => shape::zero_area::run(rule, layout, dbu_to_um),
         // Area: a region's area, per region, hole, containment or chip.
         "min_area" => area::run(area::Kind::Min, rule, layout, dbu_to_um, merged, conn),
         "max_area" => area::run(area::Kind::Max, rule, layout, dbu_to_um, merged, conn),

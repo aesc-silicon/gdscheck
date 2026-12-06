@@ -44,6 +44,8 @@ decks:
     path: decks/grid.yml
   - name: edge_distance
     path: decks/edge_distance.yml
+  - name: zero_area
+    path: decks/zero_area.yml
 
 # Cells checked as delivered: a violation inside a placed `PADLIB_*` instance is
 # reported waived for ENC.proj, and for nothing else.

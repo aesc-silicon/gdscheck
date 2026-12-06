@@ -196,9 +196,23 @@ pub struct FlatLayout {
     layers: HashMap<(i16, i16), Shapes>,
     texts: HashMap<(i16, i16), Vec<Text>>,
     waived: Vec<WaivedInstance>,
+    /// The shapes drawn with no area, which the merge cannot see; recorded only when a
+    /// rule asks (see [`ZeroArea`]).
+    zero_area: Vec<ZeroArea>,
     /// The box of every shape, in DBU, once something asked; cleared by an insert.
     /// Thirty density rules each walked ten million contacts to find the chip.
     bbox: std::sync::OnceLock<Option<(i64, i64, i64, i64)>>,
+}
+
+/// A shape drawn with no area - a polygon or box whose vertices enclose nothing, a
+/// path of no width - or a path whose points all coincide: its layer and its first
+/// vertex, placed, in DBU.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ZeroArea {
+    pub layer: i16,
+    pub datatype: i16,
+    pub x: i32,
+    pub y: i32,
 }
 
 /// A placed instance of a cell a PDK waiver names: its cell and the bounding box of
@@ -227,6 +241,15 @@ impl FlatLayout {
         &self.waived
     }
 
+    pub fn push_zero_area(&mut self, z: ZeroArea) {
+        self.zero_area.push(z);
+    }
+
+    /// The shapes drawn with no area, if the flattener was asked to record them.
+    pub fn zero_area(&self) -> &[ZeroArea] {
+        &self.zero_area
+    }
+
     /// Every coordinate times `k`: the layout read in a DBU `k` times finer.  Exact, as
     /// a multiple of a whole number is one.
     pub fn scale(&mut self, k: i32) {
@@ -242,6 +265,10 @@ impl FlatLayout {
                 t.x *= k;
                 t.y *= k;
             }
+        }
+        for z in &mut self.zero_area {
+            z.x *= k;
+            z.y *= k;
         }
         for w in &mut self.waived {
             w.x0 *= k;

@@ -199,6 +199,8 @@ struct Waiving<'a> {
     waivers: &'a [crate::pdk::Waiver],
     boxes: HashMap<String, Option<(i64, i64, i64, i64)>>,
     scopes: &'a [crate::pdk::CellScope],
+    /// Record the shapes drawn with no area, on every layer.
+    zero_area: bool,
 }
 
 impl Waiving<'_> {
@@ -278,6 +280,17 @@ fn flatten_cell(
     };
 
     for elem in &cell.elems {
+        if waiving.zero_area
+            && let Some((layer, datatype, p)) = no_area(elem)
+        {
+            let p = transform.apply(p.x, p.y);
+            out.push_zero_area(crate::layout::ZeroArea {
+                layer,
+                datatype,
+                x: p.x,
+                y: p.y,
+            });
+        }
         match elem {
             GdsElement::GdsBoundary(b) if wanted(waiving.needed, b.layer, b.datatype) => {
                 let new_xy: Vec<GdsPoint> =
@@ -353,6 +366,34 @@ fn flatten_cell(
             }
             _ => {} // node, or an element on an unwanted layer
         }
+    }
+}
+
+/// A polygon, box or path drawn with no area, or a path whose points all coincide, as
+/// KLayout's `zeroarea.rb` reads them: its layer, datatype and first vertex.
+fn no_area(elem: &GdsElement) -> Option<(i16, i16, GdsPoint)> {
+    let twice_area = |xy: &[GdsPoint]| {
+        let n = xy.len();
+        (0..n)
+            .map(|i| {
+                let (a, b) = (&xy[i], &xy[(i + 1) % n]);
+                a.x as i64 * b.y as i64 - b.x as i64 * a.y as i64
+            })
+            .sum::<i64>()
+    };
+    match elem {
+        GdsElement::GdsBoundary(b) if twice_area(&b.xy) == 0 => {
+            Some((b.layer, b.datatype, b.xy.first()?.clone()))
+        }
+        GdsElement::GdsBox(b) if twice_area(&b.xy) == 0 => {
+            Some((b.layer, b.boxtype, b.xy.first()?.clone()))
+        }
+        GdsElement::GdsPath(p)
+            if p.width.unwrap_or(0) == 0 || p.xy.iter().all(|q| *q == p.xy[0]) =>
+        {
+            Some((p.layer, p.datatype, p.xy.first()?.clone()))
+        }
+        _ => None,
     }
 }
 
@@ -470,6 +511,7 @@ pub fn flatten_to_elems(
     needed: Needed,
     waivers: &[crate::pdk::Waiver],
     scopes: &[crate::pdk::CellScope],
+    zero_area: bool,
 ) -> FlatLayout {
     let cell_map: HashMap<&str, &GdsStruct> =
         lib.structs.iter().map(|s| (s.name.as_str(), s)).collect();
@@ -480,6 +522,7 @@ pub fn flatten_to_elems(
         waivers,
         boxes: HashMap::new(),
         scopes,
+        zero_area,
     };
     let active = waiving.opens(topcell);
     flatten_cell(

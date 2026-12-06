@@ -50,7 +50,7 @@ fn library(elems: Vec<GdsElement>) -> GdsLibrary {
 fn extract(lib: &GdsLibrary, tile_um: f64) -> Connectivity {
     let pdk = PdkConfig::for_process("gt2n").unwrap();
     let dbu_to_um = lib.units.1 * 1e6;
-    let mut layout = flatten::flatten_to_elems("TOP", lib, None, &[], &[]);
+    let mut layout = flatten::flatten_to_elems("TOP", lib, None, &[], &[], false);
     let eager = pdk.eager_layers(&[]).unwrap();
     pdk.compute_virtual_layers(&mut layout, dbu_to_um, &eager);
     let mut cache = merge::MergedCache::new(

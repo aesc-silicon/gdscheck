@@ -1,0 +1,14 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shapes drawn with no area, on every layer and on Outer.
+rules:
+  - id: Z.all
+    check: zero_area
+    layers: []
+    value: 0.0
+  - id: Z.outer
+    check: zero_area
+    layers: [Outer]
+    value: 0.0

@@ -1303,7 +1303,8 @@ impl PdkConfig {
             .rules
             .into_iter()
             .map(|r| {
-                if r.layers.is_empty() {
+                // `zero_area` with no layers reads every layer in the stream.
+                if r.layers.is_empty() && r.check != "zero_area" {
                     return Err(format!("Rule '{}' must define at least one layer", r.id));
                 }
                 let layers = r

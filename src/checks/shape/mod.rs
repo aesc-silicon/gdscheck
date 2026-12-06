@@ -21,6 +21,7 @@ pub mod ring;
 pub mod ring_covers_boundary;
 pub mod vertices;
 pub mod wide_uncovered;
+pub mod zero_area;
 
 /// Which bound a rule puts on what it reads.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
