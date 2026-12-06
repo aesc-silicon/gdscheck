@@ -1,0 +1,10 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Shapes drawn with no area, on every layer: zeroarea.rb.
+rules:
+  - id: zero_area_shape
+    check: zero_area
+    layers: []
+    value: 0.0

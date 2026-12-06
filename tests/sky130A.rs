@@ -33,6 +33,7 @@ fn main_is_feol_beol_density_and_device() {
     assert_eq!(ids(&pdk, "main"), all);
     assert!(ids(&pdk, "floating").is_disjoint(&ids(&pdk, "main")));
     assert!(ids(&pdk, "offgrid").is_disjoint(&ids(&pdk, "main")));
+    assert!(ids(&pdk, "zeroarea").is_disjoint(&ids(&pdk, "main")));
 }
 
 /// Every rule in every deck has a generated fixture, and every fixture names a rule
@@ -383,6 +384,13 @@ fn dnwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("m5.x", "alone", 1)]
 fn floating(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("floating", rule, case, count, &[]);
+}
+
+/// A met1 polygon drawn with no area.
+#[rstest]
+#[case("zero_area_shape", "line", 1)]
+fn zeroarea(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("zeroarea", rule, case, count, &[]);
 }
 
 /// The high-voltage marker in the periphery.
