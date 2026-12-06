@@ -23,6 +23,7 @@ pub(super) fn generate(c: &Corpus<'_>) {
     pad(c);
     density(c);
     legacy_mcon(c);
+    zero_area(c);
     floating(c);
 }
 
@@ -313,6 +314,20 @@ const TAIL: f64 = 2.0;
 /// top]`.
 fn landed(metal: &'static str, size: f64, [l, r, b, t]: [f64; 4]) -> Shape {
     super::Rect(metal, [-l, -b, size + r, size + t])
+}
+
+/// zeroarea.rb: a met1 polygon whose vertices all lie on one line, beside a plain square
+/// (the good one draws the square only).
+fn zero_area(c: &Corpus<'_>) {
+    let square = || bx("met1", 0.0, 0.0, 1.0, 1.0);
+    let line = super::Poly("met1", vec![(2.0, 0.0), (3.0, 0.0), (4.0, 0.0)]);
+    c.pair(
+        "zeroarea",
+        "zero_area_shape",
+        "line",
+        vec![square()],
+        vec![square(), line],
+    );
 }
 
 /// m1.4a: in the legacy cells, met1 round an mcon by 0.005 all round (none on one side

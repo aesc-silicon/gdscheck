@@ -32,6 +32,9 @@ suites:
   - name: offgrid
     path: suites/offgrid.yml
     description: Manufacturing grid and corner angles (opt-in upstream)
+  - name: zeroarea
+    path: suites/zeroarea.yml
+    description: Shapes drawn with no area (a separate script upstream)
 
 decks:
   - name: dnwell
@@ -148,6 +151,9 @@ decks:
   - name: floating
     path: decks/floating.yml
     description: Metal touching no via
+  - name: zeroarea
+    path: decks/zeroarea.yml
+    description: Shapes drawn with no area, on every layer
   - name: offgrid
     path: decks/offgrid.yml
     description: Manufacturing grid and corner angles

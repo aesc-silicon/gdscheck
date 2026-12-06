@@ -39,6 +39,8 @@ beol     ``li1``, ``mcon``, ``met1`` … ``met5``, ``via`` … ``via4``, ``capm`
 density  ``density``: each metal's density over ``prBoundary`` (235/4)
 floating ``floating``: metal touching no via, opt-in as upstream
 offgrid  ``offgrid``: the 5 nm grid and corner angles, opt-in as upstream
+zeroarea ``zeroarea``: shapes drawn with no area on any layer, ``zeroarea.rb``'s,
+         a separate script upstream
 device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and the
          contacts beside them, by device type; ``devwell``: wells and threshold
          implants by device type; ``devlicon``: contacts by device type;
@@ -247,6 +249,8 @@ Differences from KLayout
   rather than dropped.
 * KLayout leaves the nwell of the SRAM macros and of two IO cells out of ``nwell.6``; here
   ``nwell.6`` is waived in those cells.
+* ``zeroarea.rb`` counts each cell's zero-area shapes once, in every cell of the
+  library; ``zero_area_shape`` reports each where it is placed under the top cell.
 * ``m1.4a_a`` subtracts the met1 of the legacy cells from itself and cannot fire; it is
   not checked. ``m1.4a``, the looser enclosure those cells get instead, reads the met1
   drawn in them (``met1.cell6``), as KLayout does.
