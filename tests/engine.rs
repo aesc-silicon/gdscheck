@@ -85,7 +85,7 @@ fn hierarchy_lib() -> GdsLibrary {
 #[test]
 fn flatten_resolves_refs_arrays_and_rotation() {
     let lib = hierarchy_lib();
-    let layout = flatten_to_elems("TOP", &lib, None, &[], &[]);
+    let layout = flatten_to_elems("TOP", &lib, None, &[], &[], false);
 
     let boxes: Vec<(i32, i32, i32, i32)> = layout.get(10, 0).iter().map(bbox).collect();
 
@@ -712,4 +712,88 @@ fn a_cell_scoped_layer_reads_the_named_cells_and_their_subcells_only() {
     lib.structs.push(square);
     lib.structs.push(wrap);
     assert_eq!(count(&lib), n, "read through the hierarchy");
+}
+
+// ---------------------------------------------------------------------------
+// Zero-area shapes: the merge never sees them, so the flattener records them.
+// ---------------------------------------------------------------------------
+
+/// In a cell placed at (10, 0) µm: a polygon on 7/3, a layer the PDK does not name,
+/// whose four vertices lie on one line; a path of no width on Outer; a 0.1 µm wide
+/// path on Inner whose points all coincide; and a plain square on Outer.  Z.all
+/// reports the three with no area, at their first vertex placed; Z.outer the one on
+/// Outer.
+#[test]
+fn zero_area_reports_the_shapes_with_no_area_on_every_layer_or_its_own() {
+    use gds21::{GdsBox, GdsPath};
+    let pts = |v: &[(i32, i32)]| GdsPoint::vec(v);
+    let mut sub = GdsStruct::new("SUB");
+    sub.elems.push(GdsElement::GdsBoundary(GdsBoundary {
+        layer: 7,
+        datatype: 3,
+        xy: pts(&[(0, 0), (1000, 0), (2000, 0), (500, 0), (0, 0)]),
+        ..Default::default()
+    }));
+    sub.elems.push(GdsElement::GdsPath(GdsPath {
+        layer: 1,
+        datatype: 0,
+        xy: pts(&[(0, 3000), (2000, 3000)]),
+        width: Some(0),
+        ..Default::default()
+    }));
+    sub.elems.push(GdsElement::GdsPath(GdsPath {
+        layer: 2,
+        datatype: 0,
+        xy: pts(&[(0, 6000), (0, 6000)]),
+        width: Some(100),
+        ..Default::default()
+    }));
+    sub.elems.push(GdsElement::GdsBox(GdsBox {
+        layer: 1,
+        boxtype: 0,
+        xy: pts(&[
+            (0, 9000),
+            (1000, 9000),
+            (1000, 10000),
+            (0, 10000),
+            (0, 9000),
+        ])
+        .try_into()
+        .unwrap(),
+        ..Default::default()
+    }));
+    let mut top = GdsStruct::new("TOP");
+    top.elems.push(GdsElement::GdsStructRef(GdsStructRef {
+        name: "SUB".into(),
+        xy: GdsPoint::new(10000, 0),
+        ..Default::default()
+    }));
+    let mut lib = GdsLibrary::new("ZERO");
+    lib.units = gds21::GdsUnits(1e-6, 1e-9);
+    lib.structs = vec![sub, top];
+    let v = gdscheck::run_drc_with(
+        &lib,
+        "tests/data/engine/pdk.yml",
+        &["zero_area"],
+        None,
+        "TOP",
+        false,
+    )
+    .expect("run");
+    let at = |id: &str| {
+        let mut p: Vec<_> = v
+            .iter()
+            .filter(|v| v.rule_id == id)
+            .map(|v| match v.geometry {
+                gdscheck::violation::ViolationGeometry::Point { x, y } => {
+                    ((x * 1000.0).round() as i64, (y * 1000.0).round() as i64)
+                }
+                _ => panic!("a point marker: {v:?}"),
+            })
+            .collect();
+        p.sort_unstable();
+        p
+    };
+    assert_eq!(at("Z.all"), vec![(10000, 0), (10000, 3000), (10000, 6000)]);
+    assert_eq!(at("Z.outer"), vec![(10000, 3000)]);
 }

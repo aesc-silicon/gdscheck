@@ -1327,6 +1327,7 @@ fn run_drc_impl(
         needed.as_ref(),
         &pdk.waivers,
         &pdk.cell_scopes,
+        rules.iter().any(|r| r.check == "zero_area"),
     );
     // Nothing reads the hierarchy past this point.  Handed back to the system only
     // when it was large: the plan below reads the resident set, and a trim costs a

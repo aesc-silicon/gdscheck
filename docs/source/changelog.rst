@@ -18,8 +18,8 @@ PDKs
 * New: SkyWater SKY130, variant A (``sky130A``), after the KLayout decks the PDK ships:
   the front end (wells, implants, diffusion, poly, licon) and the back end (li1 to met5,
   the vias, the MIM capacitors, the pad) of line, and the metal density. Suites
-  ``main``, ``feol``, ``beol``, ``density`` and the opt-in ``floating`` and
-  ``offgrid`` (the manufacturing grid and corner angles).
+  ``main``, ``feol``, ``beol``, ``density`` and the opt-in ``floating``,
+  ``offgrid`` (the manufacturing grid and corner angles) and ``zeroarea``.
 
 Checks
 ~~~~~~
@@ -32,6 +32,8 @@ Checks
 * A drawn layer may name ``cells:``: it is then its GDS layer's shapes drawn in placed
   instances of the matching cells, their subcells included, only - for a rule a foundry
   states for named library cells.
+* New check ``zero_area``: shapes drawn with no area, and paths whose points all
+  coincide, which the merge never sees; with no layers it reads every layer.
 
 v0.2.2 (2026-11-21)
 -------------------

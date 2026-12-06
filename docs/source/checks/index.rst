@@ -53,3 +53,4 @@ One chapter per check type, as referenced by the ``check:`` field of a deck rule
    offtrack
    ring_covers_boundary
    wide_uncovered
+   zero_area

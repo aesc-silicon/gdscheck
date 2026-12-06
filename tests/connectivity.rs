@@ -19,7 +19,7 @@ fn extract(process: &str, fixture: &str) -> (Connectivity, f64) {
     let lib = load_gds(fixture).expect("load fixture");
     let dbu_to_um = lib.units.1 * 1e6;
 
-    let mut layout = flatten::flatten_to_elems("TOP", &lib, None, &[], &[]);
+    let mut layout = flatten::flatten_to_elems("TOP", &lib, None, &[], &[], false);
     // No rules here, so only the layers whose op has no tiled form are materialised.
     let eager = pdk.eager_layers(&[]).expect("eager layers");
     pdk.compute_virtual_layers(&mut layout, dbu_to_um, &eager);
