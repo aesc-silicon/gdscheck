@@ -24,12 +24,13 @@ threshold implants, those on the contacts, and those on poly beside diffusion, t
 resistors and butted junctions, the latch-up ones and those on the MIM capacitors,
 photodiodes, varactors and RDL, the direction-dependent ones on butting taps,
 source/drain direction and extended drain, and those on metal attached to huge metal
-are checked; the antenna rules are not yet.
+are checked, and so are the antenna ratios, after magic's extraction deck
+(``libs.tech/magic/sky130A-extract.tech``).
 
 ======== ==========================================================================
 Suite    Decks
 ======== ==========================================================================
-main     ``feol``, ``beol``, ``density`` and ``device``
+main     ``feol``, ``beol``, ``density``, ``device`` and ``antenna``
 feol     ``dnwell``, ``nwell``, the implants and markers (``hvtp``, ``hvtr``,
          ``lvtn``, ``ncm``, ``pwde``, ``tunm``, ``ldntm``, ``rpm``, ``urpm``,
          ``npc``, ``nsdm``, ``psdm``, ``nsm``, ``rdl``, ``hvi``, ``hvntm``),
@@ -48,6 +49,7 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          junctions; ``devlu``: latch-up; ``devmisc``: MIM capacitors,
          photodiodes, varactors and RDL; ``devdir``: butting taps, source/drain
          direction and extended drain; ``devmet``: metal attached to huge metal
+antenna  ``antenna``: each layer's antenna ratio, with a diode's credit
 ======== ==========================================================================
 
 
@@ -202,6 +204,36 @@ Reading magic's deck
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 
+Antenna ratios
+--------------
+
+The ``antenna`` deck is magic's ``partial`` model: each layer on its own (not summed up
+the stack), on the net as it is once that layer is made, over the area of the gates on
+that net. The ids are the rule manual's under ``ant.``: ``ant.poly.1``,
+``ant.licon.1``, ``ant.li.1``, ``ant.mcon.1``, ``ant.met1.1`` … ``ant.met5.1``,
+``ant.via.1`` … ``ant.via4.1``. Values are magic's:
+
+============== ===================== ===== ====== ======
+Layer          Measured              Ratio Bonus  Slope
+============== ===================== ===== ====== ======
+poly on field  sidewall, 0.18 µm     50
+licon          area                  3
+li1            sidewall, 0.10 µm     75           450
+mcon, via      area                  3            18
+met1 … met3    sidewall, 0.36, 0.36, 400   2200   400
+               0.845 µm
+via2 … via4    area                  6            36
+met4, met5     sidewall, 0.845, 1.26 400   2200   400
+============== ===================== ===== ====== ======
+
+On a net with diffusion or tap beside no gate on it at that layer (a protection diode,
+or a driver's source or drain), the limit is ratio + bonus + slope times the diode's
+area in µm². A tap counts as a diode, as magic counts it.
+
+Where it departs from the rule manual, it follows magic: the manual asks 6 and 36 of
+via, and its met5 is 1.2 µm thick; it does not check a net tied to a p-tap outside the
+n-well (``ar.1``), which magic checks as any other.
+
 Differences from magic
 ----------------------
 
@@ -239,6 +271,10 @@ Differences from magic
   device drawn for the fixtures has it. Here it is the drift region's width. No cell
   of the PDK's libraries draws an extended-drain device (areaid.en), so these rules
   are checked against the fixtures only.
+* Magic reports no ``ant.poly.1`` and no ``ant.licon.1``, however far over. It reads
+  li and metal sidewalls a little longer than drawn, by the contacts on them: its li
+  limit falls about 0.5 % short of the drawn ratio, its met1 limit 0.06 %. It reads
+  mcon about 0.3 % over the drawn limit and via about 2 % under it.
 * Magic counts a rule's markers per edge fragment; here a pair or a shape is one marker.
 
 Differences from KLayout
