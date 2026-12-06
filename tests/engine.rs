@@ -85,7 +85,7 @@ fn hierarchy_lib() -> GdsLibrary {
 #[test]
 fn flatten_resolves_refs_arrays_and_rotation() {
     let lib = hierarchy_lib();
-    let layout = flatten_to_elems("TOP", &lib, None, &[]);
+    let layout = flatten_to_elems("TOP", &lib, None, &[], &[]);
 
     let boxes: Vec<(i32, i32, i32, i32)> = layout.get(10, 0).iter().map(bbox).collect();
 
@@ -656,4 +656,60 @@ fn waiver_marks_violations_inside_a_named_cell_for_its_rules_only() {
     );
     let waived = proj.iter().find(|v| v.waived.is_some()).unwrap();
     assert_eq!(waived.waived.as_deref(), Some("PADLIB_A: library cell"));
+}
+
+/// A layer read inside named cells only: ENC.pad's Outer is the one `PADLIB_*` cells
+/// draw, so it reports the square in the library cell and not the one in the top cell.
+/// Placed one level down, under a wrapper, and its square drawn in a subcell of the
+/// library cell, it is read all the same.
+#[test]
+fn a_cell_scoped_layer_reads_the_named_cells_and_their_subcells_only() {
+    let count = |lib: &GdsLibrary| {
+        let v = gdscheck::run_drc_with(
+            lib,
+            "tests/data/engine/pdk.yml",
+            &["min_enclosure"],
+            None,
+            "TOP",
+            false,
+        )
+        .expect("run");
+        let pad: Vec<_> = v.iter().filter(|v| v.rule_id == "ENC.pad").collect();
+        let at = |v: &gdscheck::violation::Violation| match v.geometry {
+            gdscheck::violation::ViolationGeometry::Point { x, .. } => x,
+            gdscheck::violation::ViolationGeometry::Edge { x1, x2, .. } => (x1 + x2) * 0.5,
+            gdscheck::violation::ViolationGeometry::None => f64::NAN,
+        };
+        assert!(pad.iter().all(|v| at(v) < 5.0), "outside the cell: {pad:?}");
+        pad.len()
+    };
+    let flat = waiver_lib();
+    let n = count(&flat);
+    assert!(n > 0, "the square in PADLIB_A is reported");
+
+    // TOP -> WRAP -> PADLIB_A -> SQUARE, and the top cell's own square.
+    let mut lib = waiver_lib();
+    let pad = lib
+        .structs
+        .iter_mut()
+        .find(|s| s.name == "PADLIB_A")
+        .unwrap();
+    let mut square = GdsStruct::new("SQUARE");
+    square.elems = std::mem::take(&mut pad.elems);
+    pad.elems.push(GdsElement::GdsStructRef(GdsStructRef {
+        name: "SQUARE".into(),
+        xy: GdsPoint::new(0, 0),
+        ..Default::default()
+    }));
+    let mut wrap = GdsStruct::new("WRAP");
+    let top = lib.structs.iter_mut().find(|s| s.name == "TOP").unwrap();
+    wrap.elems.push(top.elems.remove(0));
+    top.elems.push(GdsElement::GdsStructRef(GdsStructRef {
+        name: "WRAP".into(),
+        xy: GdsPoint::new(0, 0),
+        ..Default::default()
+    }));
+    lib.structs.push(square);
+    lib.structs.push(wrap);
+    assert_eq!(count(&lib), n, "read through the hierarchy");
 }

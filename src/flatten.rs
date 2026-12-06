@@ -191,14 +191,47 @@ fn placed_bbox(tr: &Transform, (x0, y0, x1, y1): (i64, i64, i64, i64)) -> (i64, 
     out.expect("four corners")
 }
 
-/// What the flattener records besides geometry: the waivers to match instances
-/// against, and the memo of cell boxes for the instances that match.
+/// What the flattener reads and records besides geometry: the layers it keeps, the
+/// waivers to match instances against, the memo of cell boxes for the instances that
+/// match, and the layers read inside named cells only.
 struct Waiving<'a> {
+    needed: Needed<'a>,
     waivers: &'a [crate::pdk::Waiver],
     boxes: HashMap<String, Option<(i64, i64, i64, i64)>>,
+    scopes: &'a [crate::pdk::CellScope],
 }
 
 impl Waiving<'_> {
+    /// The scopes an instance of `cell` opens, as a mask over [`Self::scopes`].
+    fn opens(&self, cell: &str) -> u64 {
+        self.scopes
+            .iter()
+            .enumerate()
+            .filter(|(_, s)| s.matches_cell(cell))
+            .fold(0, |m, (i, _)| m | 1 << i)
+    }
+
+    /// Insert `xy` on `(layer, datatype)`, and on every scope open in `active` that
+    /// reads that layer.
+    fn insert(
+        &self,
+        out: &mut FlatLayout,
+        active: u64,
+        layer: i16,
+        datatype: i16,
+        xy: &[GdsPoint],
+    ) {
+        out.insert_xy(layer, datatype, xy);
+        if active == 0 {
+            return;
+        }
+        for (i, s) in self.scopes.iter().enumerate() {
+            if active & (1 << i) != 0 && s.src == (layer, datatype) {
+                out.insert_xy(s.key.0, s.key.1, xy);
+            }
+        }
+    }
+
     /// Record a placed instance of `cell` once for each waiver that names it.
     fn note(
         &mut self,
@@ -231,9 +264,9 @@ fn flatten_cell(
     cell_map: &HashMap<&str, &GdsStruct>,
     transform: &Transform,
     depth: u32,
-    needed: Needed,
     out: &mut FlatLayout,
     waiving: &mut Waiving,
+    active: u64,
 ) {
     if depth > 64 {
         eprintln!("flatten: depth limit reached inside cell '{}'", cell_name);
@@ -246,31 +279,34 @@ fn flatten_cell(
 
     for elem in &cell.elems {
         match elem {
-            GdsElement::GdsBoundary(b) if wanted(needed, b.layer, b.datatype) => {
+            GdsElement::GdsBoundary(b) if wanted(waiving.needed, b.layer, b.datatype) => {
                 let new_xy: Vec<GdsPoint> =
                     b.xy.iter().map(|p| transform.apply(p.x, p.y)).collect();
-                out.insert_xy(b.layer, b.datatype, &new_xy);
+                waiving.insert(out, active, b.layer, b.datatype, &new_xy);
             }
-            GdsElement::GdsPath(p) if wanted(needed, p.layer, p.datatype) => {
-                add_path(p, transform, out)
+            GdsElement::GdsPath(p) if wanted(waiving.needed, p.layer, p.datatype) => {
+                if let Some(xy) = path_outline(p, transform) {
+                    waiving.insert(out, active, p.layer, p.datatype, &xy);
+                }
             }
-            GdsElement::GdsBox(b) if wanted(needed, b.layer, b.boxtype) => {
+            GdsElement::GdsBox(b) if wanted(waiving.needed, b.layer, b.boxtype) => {
                 // A BOX is a rectangle; BOXTYPE plays the role of the datatype.
                 let xy: Vec<GdsPoint> = b.xy.iter().map(|p| transform.apply(p.x, p.y)).collect();
-                out.insert_xy(b.layer, b.boxtype, &xy);
+                waiving.insert(out, active, b.layer, b.boxtype, &xy);
             }
             GdsElement::GdsStructRef(sr) => {
                 let child_tr = Transform::from_strans(sr.strans.as_ref(), sr.xy.x, sr.xy.y);
                 let composed = transform.compose(&child_tr);
                 waiving.note(&sr.name, cell_map, &composed, out);
+                let active = active | waiving.opens(&sr.name);
                 flatten_cell(
                     &sr.name,
                     cell_map,
                     &composed,
                     depth + 1,
-                    needed,
                     out,
                     waiving,
+                    active,
                 );
             }
             GdsElement::GdsArrayRef(ar) => {
@@ -290,19 +326,20 @@ fn flatten_cell(
                         let child_tr = Transform::from_strans(ar.strans.as_ref(), ix, iy);
                         let composed = transform.compose(&child_tr);
                         waiving.note(&ar.name, cell_map, &composed, out);
+                        let active = active | waiving.opens(&ar.name);
                         flatten_cell(
                             &ar.name,
                             cell_map,
                             &composed,
                             depth + 1,
-                            needed,
                             out,
                             waiving,
+                            active,
                         );
                     }
                 }
             }
-            GdsElement::GdsTextElem(t) if wanted(needed, t.layer, t.texttype) => {
+            GdsElement::GdsTextElem(t) if wanted(waiving.needed, t.layer, t.texttype) => {
                 let p = transform.apply(t.xy.x, t.xy.y);
                 out.insert_text(
                     t.layer,
@@ -319,17 +356,15 @@ fn flatten_cell(
     }
 }
 
-/// Convert a `GdsPath` (a centreline with a width) into filled rectangles — one
-/// per segment — inserted as boundaries so the downstream merge unions them into
-/// the full ribbon.  Each interior joint is extended by a half-width so abutting
-/// segment rectangles overlap and fill the corner with no gap; the two true ends
-/// honour `path_type` (0 = flush, 1/2 = extended by a half-width, 4 = explicit
-/// `begin_extn`/`end_extn`).  Rounded ends (type 1) are approximated by their
-/// bounding square, a conservative superset that never under-fills.
-fn add_path(path: &GdsPath, transform: &Transform, out: &mut FlatLayout) {
-    let Some(width) = path.width else { return }; // zero-width path encloses no area
+/// The outline of a `GdsPath` (a centreline with a width), placed by `transform`: one
+/// polygon, its ends as `path_type` says (0 = flush, 1/2 = extended by a half-width,
+/// 4 = explicit `begin_extn`/`end_extn`; rounded ends, type 1, by their bounding
+/// square, a superset that never under-fills).  `None` for a path that encloses no
+/// area.
+fn path_outline(path: &GdsPath, transform: &Transform) -> Option<Vec<GdsPoint>> {
+    let width = path.width?; // zero-width path encloses no area
     if width == 0 || path.xy.len() < 2 {
-        return;
+        return None;
     }
     let hw = width.unsigned_abs() as f64 / 2.0;
     // Consecutive duplicate points carry no direction and would divide by zero below.
@@ -342,7 +377,7 @@ fn add_path(path: &GdsPath, transform: &Transform, out: &mut FlatLayout) {
     }
     let n = pts.len();
     if n < 2 {
-        return;
+        return None;
     }
     let ptype = path.path_type.unwrap_or(0);
     let cap = |is_begin: bool| -> f64 {
@@ -420,13 +455,13 @@ fn add_path(path: &GdsPath, transform: &Transform, out: &mut FlatLayout) {
     let left = side(1.0);
     let mut right = side(-1.0);
     right.reverse();
-    let xy: Vec<GdsPoint> = left
-        .iter()
-        .chain(right.iter())
-        .chain(std::iter::once(&left[0]))
-        .map(|&(x, y)| transform.apply(x.round() as i32, y.round() as i32))
-        .collect();
-    out.insert_xy(path.layer, path.datatype, &xy);
+    Some(
+        left.iter()
+            .chain(right.iter())
+            .chain(std::iter::once(&left[0]))
+            .map(|&(x, y)| transform.apply(x.round() as i32, y.round() as i32))
+            .collect(),
+    )
 }
 
 pub fn flatten_to_elems(
@@ -434,23 +469,27 @@ pub fn flatten_to_elems(
     lib: &GdsLibrary,
     needed: Needed,
     waivers: &[crate::pdk::Waiver],
+    scopes: &[crate::pdk::CellScope],
 ) -> FlatLayout {
     let cell_map: HashMap<&str, &GdsStruct> =
         lib.structs.iter().map(|s| (s.name.as_str(), s)).collect();
 
     let mut out = FlatLayout::new();
     let mut waiving = Waiving {
+        needed,
         waivers,
         boxes: HashMap::new(),
+        scopes,
     };
+    let active = waiving.opens(topcell);
     flatten_cell(
         topcell,
         &cell_map,
         &Transform::identity(),
         0,
-        needed,
         &mut out,
         &mut waiving,
+        active,
     );
     out.shrink_to_fit();
     out

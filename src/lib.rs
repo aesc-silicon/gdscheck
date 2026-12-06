@@ -1307,6 +1307,12 @@ fn run_drc_impl(
                         }
                     }
                 }
+                // A layer read inside named cells is copied from its GDS layer.
+                for sc in &pdk.cell_scopes {
+                    if n.contains(&sc.key) {
+                        added |= n.insert(sc.src);
+                    }
+                }
                 if !added {
                     break;
                 }
@@ -1315,7 +1321,13 @@ fn run_drc_impl(
         };
 
     watch.at("flattening the layout");
-    let mut layout = flatten::flatten_to_elems(topcell, lib, needed.as_ref(), &pdk.waivers);
+    let mut layout = flatten::flatten_to_elems(
+        topcell,
+        lib,
+        needed.as_ref(),
+        &pdk.waivers,
+        &pdk.cell_scopes,
+    );
     // Nothing reads the hierarchy past this point.  Handed back to the system only
     // when it was large: the plan below reads the resident set, and a trim costs a
     // walk over every arena, which a thousand small runs side by side - the test

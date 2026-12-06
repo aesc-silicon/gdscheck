@@ -197,6 +197,26 @@ pub struct Layer {
     pub name: String,
     pub gds_layer: u16,
     pub gds_datatype: u16,
+    /// Cell name patterns (`*` any run): the layer is its GDS layer's shapes drawn in
+    /// placed instances of a matching cell, their subcells included, only.  The loader
+    /// gives it a key of its own and records the scope in [`PdkConfig::cell_scopes`].
+    #[serde(default)]
+    pub cells: Vec<String>,
+}
+
+/// A drawn layer read inside named cells only: the flattener copies the shapes of
+/// `src` it meets under a matching instance to `key` as well.
+#[derive(Debug, Clone)]
+pub struct CellScope {
+    pub key: (i16, i16),
+    pub src: (i16, i16),
+    pub cells: Vec<String>,
+}
+
+impl CellScope {
+    pub fn matches_cell(&self, cell: &str) -> bool {
+        self.cells.iter().any(|p| glob_matches(p, cell))
+    }
 }
 
 /// A derived region layer: one operation of a sentence under `virtual_layers:` (see
@@ -510,6 +530,10 @@ struct DeckRaw {
 /// Must not overlap with any real PDK layer number.
 const VIRTUAL_LAYER_BASE: u16 = 30000;
 
+/// Synthetic GDS layer numbers for layers read inside named cells start here, below
+/// the virtual layers'.
+const CELL_SCOPE_BASE: u16 = 29000;
+
 /// Parse a raw `"layer/datatype"` string (e.g. `"134/30"`) into a `Layer`.
 fn parse_layer_datatype(s: &str) -> Option<Layer> {
     let (l, d) = s.split_once('/')?;
@@ -517,6 +541,7 @@ fn parse_layer_datatype(s: &str) -> Option<Layer> {
         name: s.to_string(),
         gds_layer: l.trim().parse().ok()?,
         gds_datatype: d.trim().parse().ok()?,
+        cells: Vec::new(),
     })
 }
 
@@ -534,6 +559,8 @@ pub struct PdkConfig {
     pub connectivity: Vec<crate::connectivity::ConnectSpec>,
     /// Cells whose violations are reported waived (see [`Waiver`]).
     pub waivers: Vec<Waiver>,
+    /// Drawn layers read inside named cells only (see [`Layer::cells`]).
+    pub cell_scopes: Vec<CellScope>,
     layer_map: HashMap<String, Layer>,
     source: PdkSource,
 }
@@ -648,6 +675,31 @@ impl PdkConfig {
             .map(|l| (l.name.clone(), l))
             .collect();
 
+        // A layer read inside named cells only takes a key of its own, which the
+        // flattener fills from its GDS layer.  In name order, so the keys are stable.
+        let mut scoped: Vec<&mut Layer> = layer_map
+            .values_mut()
+            .filter(|l| !l.cells.is_empty())
+            .collect();
+        scoped.sort_by(|a, b| a.name.cmp(&b.name));
+        let cell_scopes: Vec<CellScope> = scoped
+            .into_iter()
+            .enumerate()
+            .map(|(i, l)| {
+                let src = (l.gds_layer as i16, l.gds_datatype as i16);
+                l.gds_layer = CELL_SCOPE_BASE + i as u16;
+                l.gds_datatype = 0;
+                CellScope {
+                    key: (l.gds_layer as i16, 0),
+                    src,
+                    cells: l.cells.clone(),
+                }
+            })
+            .collect();
+        if cell_scopes.len() > 64 {
+            return Err("at most 64 layers may be read inside named cells".into());
+        }
+
         // What kind of layer each name is, so a sentence can be typed against the names
         // it uses - including ones declared after it.  Every drawn layer is a region; a
         // sentence's kind follows from its words, read with the table so far, and the
@@ -693,6 +745,7 @@ impl PdkConfig {
                         name: def.name().to_string(),
                         gds_layer: next,
                         gds_datatype: 0,
+                        cells: Vec::new(),
                     },
                 );
                 next += 1;
@@ -753,6 +806,7 @@ impl PdkConfig {
             edge_layers,
             connectivity,
             waivers: raw.waivers,
+            cell_scopes,
             layer_map,
             source,
         })

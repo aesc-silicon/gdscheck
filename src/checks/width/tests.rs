@@ -73,6 +73,7 @@ fn layer(l: (i16, i16)) -> Layer {
         name: format!("L{}", l.0),
         gds_layer: l.0 as u16,
         gds_datatype: l.1 as u16,
+        cells: Vec::new(),
     }
 }
 
