@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# The PDK's KLayout precheck level: its front and back end rules, no off-grid,
+# density, pin or zero-area check.
+include:
+  - deck: dnwell
+  - deck: nwell
+  - deck: hvtp
+  - deck: pwde
+  - deck: hvtr
+  - deck: lvtn
+  - deck: ncm
+  - deck: difftap
+  - deck: tunm
+  - deck: hvi
+  - deck: hvntm
+  - deck: thkox
+  - deck: poly
+  - deck: ldntm
+  - deck: rpm
+  - deck: urpm
+  - deck: rdl
+  - deck: npc
+  - deck: nsdm
+  - deck: psdm
+  - deck: licon
+  - deck: nsm
+  - deck: li1
+  - deck: mcon
+  - deck: met1
+  - deck: via
+  - deck: met2
+  - deck: via2
+  - deck: met3
+  - deck: via3
+  - deck: met4
+  - deck: via4
+  - deck: met5
+  - deck: capm
+  - deck: cap2m
+  - deck: pad

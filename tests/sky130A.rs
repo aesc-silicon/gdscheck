@@ -34,6 +34,15 @@ fn main_is_feol_beol_density_device_and_antenna() {
     assert!(ids(&pdk, "floating").is_disjoint(&ids(&pdk, "main")));
     assert!(ids(&pdk, "offgrid").is_disjoint(&ids(&pdk, "main")));
     assert!(ids(&pdk, "zeroarea").is_disjoint(&ids(&pdk, "main")));
+    let mut core = ids(&pdk, "main");
+    core.retain(|r| !parts[2].contains(r) && !parts[4].contains(r));
+    assert_eq!(
+        ids(&pdk, "core"),
+        core,
+        "core is main but density and antenna"
+    );
+    let precheck: BTreeSet<String> = parts[0].union(&parts[1]).cloned().collect();
+    assert_eq!(ids(&pdk, "precheck"), precheck, "precheck is feol and beol");
 }
 
 /// Every rule in every deck has a generated fixture, and every fixture names a rule

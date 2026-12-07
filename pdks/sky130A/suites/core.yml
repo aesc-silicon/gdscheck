@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Geometric DRC: `main` minus the chip-level density and the antenna ratios, for a
+# block not yet filled or wired up to its pins.
+include:
+  - deck: dnwell
+  - deck: nwell
+  - deck: hvtp
+  - deck: pwde
+  - deck: hvtr
+  - deck: lvtn
+  - deck: ncm
+  - deck: difftap
+  - deck: tunm
+  - deck: hvi
+  - deck: hvntm
+  - deck: thkox
+  - deck: poly
+  - deck: ldntm
+  - deck: rpm
+  - deck: urpm
+  - deck: rdl
+  - deck: npc
+  - deck: nsdm
+  - deck: psdm
+  - deck: licon
+  - deck: nsm
+  - deck: li1
+  - deck: mcon
+  - deck: met1
+  - deck: via
+  - deck: met2
+  - deck: via2
+  - deck: met3
+  - deck: via3
+  - deck: met4
+  - deck: via4
+  - deck: met5
+  - deck: capm
+  - deck: cap2m
+  - deck: pad
+  - deck: devdiff
+  - deck: devgate
+  - deck: devwell
+  - deck: devlicon
+  - deck: devpoly
+  - deck: devlu
+  - deck: devmisc
+  - deck: devdir
+  - deck: devmet
+  - deck: devangle

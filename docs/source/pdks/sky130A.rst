@@ -31,6 +31,8 @@ the edge angles are checked, and so are the antenna ratios, after magic's extrac
 Suite    Decks
 ======== ==========================================================================
 main     ``feol``, ``beol``, ``density``, ``device`` and ``antenna``
+core     ``main`` but ``density`` and ``antenna``: a block not yet filled or wired
+precheck ``feol`` and ``beol``, the PDK's KLayout precheck level
 feol     ``dnwell``, ``nwell``, the implants and markers (``hvtp``, ``hvtr``,
          ``lvtn``, ``ncm``, ``pwde``, ``tunm``, ``ldntm``, ``rpm``, ``urpm``,
          ``npc``, ``nsdm``, ``psdm``, ``nsm``, ``rdl``, ``hvi``, ``hvntm``),
