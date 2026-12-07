@@ -12,6 +12,7 @@
 
 mod antenna;
 mod beol;
+mod devangle;
 mod device;
 mod feol;
 mod offgrid;
@@ -199,4 +200,5 @@ pub fn generate(pdk: &PdkConfig) {
     offgrid::generate(&c);
     device::generate(&c);
     antenna::generate(&c);
+    devangle::generate(&c);
 }

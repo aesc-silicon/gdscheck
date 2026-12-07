@@ -187,6 +187,9 @@ decks:
   - name: devmet
     path: decks/devmet.yml
     description: Metal attached to huge metal, from magic's deck
+  - name: devangle
+    path: decks/devangle.yml
+    description: Edge angles, from magic's deck
   - name: antenna
     path: decks/antenna.yml
     description: Gate antenna ratios per layer, with a protection diode's credit
@@ -211,7 +214,7 @@ waivers:
     rules: [difftap.8, difftap.9, difftap.10, difftap.11, difftap.14, difftap.15a,
             difftap.15b, difftap.17, difftap.18, difftap.19, difftap.20, difftap.21,
             difftap.22, difftap.24, nsdm.10b, psdm.10b, poly.1b, poly.7, poly.8, poly.11,
-            poly.13, licon.9, licon.10, licon.11, licon.14]
+            poly.13, licon.9, licon.10, licon.11, licon.14, x.2]
     reason: fixed-layout devices, whose magic views hide their diffusion from the device rules
   - cells: ["*sky130_fd_pr__rf_nfet_20v0_withptap", "*sky130_fd_pr__rf_nfet_20v0_zvt_withptap",
             "*sky130_fd_pr__rf_pfet_20v0_withptap"]
@@ -394,6 +397,17 @@ virtual_layers:
   tapOffEnUhvi: tap not enUhvi
   tapEnUhvi: tap and enUhvi
 
+  # ---- Angles: the layers magic's x.2 and x.3a read -----------------------
+  angleActive: diff or tap
+  anglePoly: poly or poly.fill or poly.fill28
+  angleLiAll: li1 or li1.pin
+  angleLi: angleLiAll not areaid.ce
+  angleLiCore: angleLiAll and areaid.ce
+  angleMet1: met1 or met1.pin or met1.fill or met1.fillalt
+  angleMet2: met2 or met2.pin
+  angleMet3: met3 or met3.pin
+  angleMet4: met4 or met4.pin
+  angleMet5: met5 or met5.pin
   # ---- Devices, as magic's GDS reader recognises them (sky130A-cifin.tech) -----
   # Names are magic's types.  Where two types would claim the same area, the one
   # magic paints last keeps it.  LV is off hvi, MV on it.
@@ -835,6 +849,10 @@ layers:
     gds_layer: 67
     gds_datatype: 13
 
+  # Magic's poly fill; the density deck's is 66/99.
+  - name: poly.fill28
+    gds_layer: 28
+    gds_datatype: 28
   # Fill, as the density deck reads it.
   - name: poly.fill
     gds_layer: 66

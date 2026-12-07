@@ -23,8 +23,8 @@ and tap, those on the gates and the contacts beside them, those on the wells and
 threshold implants, those on the contacts, and those on poly beside diffusion, the poly
 resistors and butted junctions, the latch-up ones and those on the MIM capacitors,
 photodiodes, varactors and RDL, the direction-dependent ones on butting taps,
-source/drain direction and extended drain, and those on metal attached to huge metal
-are checked, and so are the antenna ratios, after magic's extraction deck
+source/drain direction and extended drain, those on metal attached to huge metal and
+the edge angles are checked, and so are the antenna ratios, after magic's extraction deck
 (``libs.tech/magic/sky130A-extract.tech``).
 
 ======== ==========================================================================
@@ -48,7 +48,8 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
          ``devpoly``: poly beside diffusion, the poly resistors and butted
          junctions; ``devlu``: latch-up; ``devmisc``: MIM capacitors,
          photodiodes, varactors and RDL; ``devdir``: butting taps, source/drain
-         direction and extended drain; ``devmet``: metal attached to huge metal
+         direction and extended drain; ``devmet``: metal attached to huge metal;
+         ``devangle``: edge angles
 antenna  ``antenna``: each layer's antenna ratio, with a diode's credit
 ======== ==========================================================================
 
@@ -195,12 +196,14 @@ Reading magic's deck
   ``m1.3ab`` … ``m4.5ab`` measure from the huge metal only, so two fingers out of a
   plate are checked here. Magic's wide spacing (``met1.3b`` …) is the KLayout deck's
   ``m1.3ab`` …, its ``via2.4a`` the KLayout deck's ``via2.5``.
-* Magic's angle rules (``x.2``, ``x.3a``) are the opt-in ``offgrid`` deck's, read as
-  the KLayout deck reads them: it flags the convex corners an edge off the allowed
-  angles makes, and allows 45° li everywhere and 45° diffusion and tap under areaid.en
-  and uhvi, where magic flags every edge off 90° (45° on li in the SRAM core). Magic reports ``x.2``
-  on the chamfered poly of ``rf_npn_11v0`` and on the 45° diffusion of the 20 V ESD
-  nFETs; ``offgrid`` does not.
+* The angle rules are read twice, as each tool reads them by default. Magic checks
+  them always: ``devangle`` (in ``main``) flags every edge of diffusion, tap, poly and
+  li off 90° (45° allowed on li in the SRAM core), and of the metals off 45°, under
+  magic's ids ``x.2`` and ``x.3a``. It reports the chamfered poly of ``rf_npn_11v0``
+  and the 45° diffusion of the 20 V ESD nFETs, as magic does. The KLayout deck checks
+  them only with ``offgrid``, which the opt-in deck of that name follows: it flags the
+  convex corners an edge off the allowed angles makes, and allows 45° li everywhere and
+  45° diffusion and tap under areaid.en and uhvi.
 * An MV n-well (``nwell.8``) is one holding MV diffusion. Its 2 µm space holds inside
   one well as well, as a notch.
 
