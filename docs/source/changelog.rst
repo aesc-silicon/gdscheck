@@ -19,9 +19,9 @@ PDKs
   the front end (wells, implants, diffusion, poly, licon) and the back end (li1 to met5,
   the vias, the MIM capacitors, the pad) of line, and the metal density; and after
   magic's decks, the device rules the KLayout deck lacks and the antenna ratios. Suites
-  ``main``, ``feol``, ``beol``, ``density``, ``device``, ``antenna`` and the opt-in
-  ``floating``, ``offgrid`` (the manufacturing grid and corner angles) and
-  ``zeroarea``.
+  ``main``, ``core``, ``precheck``, ``feol``, ``beol``, ``density``, ``device``,
+  ``antenna`` and the opt-in ``floating``, ``offgrid`` (the manufacturing grid and
+  corner angles) and ``zeroarea``.
 
 Checks
 ~~~~~~
