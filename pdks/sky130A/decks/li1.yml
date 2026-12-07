@@ -21,7 +21,7 @@ rules:
     layers: [li1, licon1Peri]
     value: 0.08
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: li.6
     check: min_area

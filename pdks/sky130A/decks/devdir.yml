@@ -59,25 +59,25 @@ rules:
       gap_outside: offPsd
   - id: poly.6
     check: min_space
-    layers: [psd, nGateLv]
+    layers: [buttedPsd, nGateLv]
     value: 0.3
     layer_params:
       gap_outside: offNdiff
   - id: poly.6
     check: min_space
-    layers: [nsd, pGatesPoly6]
+    layers: [buttedNsd, pGatesPoly6]
     value: 0.3
     layer_params:
       gap_outside: offPdiff
   - id: poly.6
     check: min_space
-    layers: [mvpsd, nGateMv]
+    layers: [buttedMvpsd, nGateMv]
     value: 0.3
     layer_params:
       gap_outside: offMvndiff
   - id: poly.6
     check: min_space
-    layers: [mvnsd, pGateMv]
+    layers: [buttedMvnsd, pGateMv]
     value: 0.3
     layer_params:
       gap_outside: offMvpdiff

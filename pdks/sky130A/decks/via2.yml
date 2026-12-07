@@ -52,5 +52,5 @@ rules:
     layers: [met2, via2]
     value: 0.085
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1

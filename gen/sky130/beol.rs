@@ -429,6 +429,19 @@ fn li1(c: &Corpus<'_>) {
         ]
     };
     c.pair(d, "li.5", "opposite", at(e), at(e - STEP));
+    // Short below and flush on the right where a column rises from the li, which runs on
+    // to the right past the short side's corner (good) or past the top one (bad): only
+    // a corner both of whose walls fall short is one.
+    let short = e - STEP;
+    let run = |below: bool| {
+        let (lo, hi) = if below { (0.6, k) } else { (k, 0.6) };
+        vec![
+            bx("licon1", 0.0, 0.0, k, k),
+            super::Rect("li1", [-0.2, -short, lo, 0.1]),
+            super::Rect("li1", [-0.2, 0.1, hi, k + 0.2]),
+        ]
+    };
+    c.pair(d, "li.5", "corner", run(true), run(false));
 
     let a = c.v("li.6", "min_area", 0.0561);
     assert!((0.17 * 0.33_f64 - a).abs() < 1e-9);

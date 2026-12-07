@@ -1133,6 +1133,17 @@ fn devdir(c: &Corpus<'_>) {
         };
         c.pair(d, "poly.6", case, f(g), f(g - STEP));
     }
+    // A p-tap off the diffusion, 0.11 right of the gate's corner and 0.27 above it, as
+    // the crow flies short of the value: no butting edge, no rule.
+    let mut apart = Fet::lv(K_N).draw();
+    apart.extend(at(PTAP, 0.76, 0.69, 0.5, 0.42));
+    let mut butted = Fet {
+        sl: g - STEP,
+        ..Fet::lv(K_N)
+    }
+    .draw();
+    butted.extend(at(PTAP, -0.5, 0.0, 0.5, 0.42));
+    c.pair(d, "poly.6", "apart", apart, butted);
 
     let g = c.v("lvtn.3b", "min_space", 0.415);
     let f = |g| two_gates("nsdm", "lvtn", None, false, g);
