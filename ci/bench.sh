@@ -54,7 +54,7 @@ bin_b=$(build "$b")
 
 designs=()
 if [[ $# -eq 0 ]]; then
-    set -- ihp-sg13g2 ihp-sg13cmos5l gf180mcuD
+    set -- ihp-sg13g2 ihp-sg13cmos5l gf180mcuD sky130A
 fi
 for process in "$@"; do
     while IFS=$'\t' read -r name _ path topcell; do
