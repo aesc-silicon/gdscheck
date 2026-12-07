@@ -7,6 +7,11 @@
 # false violations on real layouts. The designs are not golden references; every
 # rule has its own synthetic fixture, so a real design is expected to be clean.
 #
+# A design with real violations, which the PDK's own checkers report too, lists them in
+# ci/known-violations/<design>.txt, one "<rule> <count>" per line ('#' starts a
+# comment). Its run passes when it reports exactly those: a count that moves, a rule
+# that comes or goes, fails it, and so does a clean run while the file is there.
+#
 #   ci/run-designs.sh <process>
 #
 # Environment:
@@ -32,6 +37,7 @@ suite=${SUITE:-main}
 limit=${TIMEOUT:-15m}
 reports=${REPORTS:-$here/reports}
 traces=$(mktemp -d)
+known_dir=$here/known-violations
 
 [[ -x $gdscheck ]] || gdscheck=gdscheck
 command -v "$gdscheck" >/dev/null || { echo "gdscheck not found" >&2; exit 1; }
@@ -54,6 +60,7 @@ outcome() {
         0)   echo PASS ;;
         2)   echo "FAIL (violations)" ;;
         3)   echo "FAIL (incomplete: a rule was not checked)" ;;
+        4)   echo "FAIL (known violations changed)" ;;
         124) echo "FAIL (timeout after $limit)" ;;
         101) echo "FAIL (crash)" ;;
         *)   echo "FAIL (exit $1)" ;;
@@ -85,6 +92,20 @@ while IFS=$'\t' read -r name _ path topcell; do
         "$gdscheck" run --process "$process" --suite "$suite" \
         --topcell "$topcell" --input "$path" --report "$report" \
         2>"$trace" | tee "$trace.out" || status=${PIPESTATUS[0]}
+    known=$known_dir/$name.txt
+    if [[ -f $known ]]; then
+        # The run's own summary, "  [rule] count" per rule, against the list.
+        got=$(sed -n 's/^  \[\(.*\)\] \([0-9]*\)$/\1 \2/p' "$trace.out" | sort)
+        want=$(sed 's/#.*//' "$known" | awk 'NF {print $1, $2}' | sort)
+        if [[ $status -eq 2 && $got == "$want" ]]; then
+            echo "=== $name: the known violations of $known"
+            status=0
+        elif [[ $status -eq 0 || $status -eq 2 ]]; then
+            echo "=== $name: violations differ from $known (< known, > this run):"
+            diff <(echo "$want") <(echo "$got") || true
+            status=4
+        fi
+    fi
     result=$(outcome "$status")
     echo "=== $name: $result"
     "$here/perf-summary.py" "$name" "$trace" "$trace.time" "$trace.out"

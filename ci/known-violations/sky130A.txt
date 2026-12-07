@@ -1,0 +1,13 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+#
+# The SKY130 SAR ADC (iic-jku/SKY130_SAR-ADC1): real violations of the layout.
+# MIM capacitor spacing in the capacitor arrays; the PDK's KLayout deck reports the
+# same, magic as capm.11.
+capm.2b_a 460
+# The comparator's input gates, on the arrays' met4; magic's antennacheck flags them.
+ant.met4.1 10
+# Taps without a contact in adc_array_matrix_12bit; the KLayout deck has no such rule
+# and magic's never fires.
+licon.16 4

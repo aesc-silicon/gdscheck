@@ -29,7 +29,10 @@ CI additionally runs the ``main`` suite over the real layouts in
 `aesc-silicon/reference-designs <https://github.com/aesc-silicon/reference-designs>`_
 (``ci/run-designs.sh``, one job per PDK) to catch crashes, hangs and false violations
 that the synthetic fixtures cannot. Run it locally with ``just designs <process>``
-against a sibling checkout of that repository.
+against a sibling checkout of that repository. A design with real violations, which the
+PDK's own checkers report as well, lists them in ``ci/known-violations/<design>.txt``,
+one ``<rule> <count>`` per line: its run passes when it reports exactly those, and fails
+when a count moves, a rule comes or goes, or the design turns clean.
 
 Every design's run in that workflow prints its performance figures after the result
 (wall and CPU time, cores, peak memory, the slowest rules; ``ci/perf-summary.py``), and
