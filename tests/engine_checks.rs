@@ -656,6 +656,10 @@ fn notch_rules_meet_the_bound_exactly_and_read_their_gates(
 ///   maximum of nothing passes only the via flush on a pair.
 ///   `facing` with `sides: opposite` is refused, not read as `opposite` alone: nothing,
 ///   where `E.opp` reports `enc_short`.
+/// - `enc_run` / `enc_cut`: a via short on its bottom and flush on part of its right
+///   wall, where its wire runs on to the right below or above.  `sides: corner` wants
+///   one of the two walls at each corner at the value: only `enc_cut` has a corner
+///   with both short, which `opposite` cannot tell from `enc_run`.
 #[rstest]
 #[case("narrow_x", "W.x", 2)]
 #[case("narrow_x", "W.y", 0)]
@@ -687,6 +691,14 @@ fn notch_rules_meet_the_bound_exactly_and_read_their_gates(
 #[case("enc_flush", "E.x", 2)]
 #[case("enc_flush", "E.opp", 0)]
 #[case("enc_flush", "E.max_opp", 0)]
+#[case("enc_x", "E.corner", 0)]
+#[case("enc_y", "E.corner", 0)]
+#[case("enc_short", "E.corner", 1)]
+#[case("enc_flush", "E.corner", 0)]
+#[case("enc_run", "E.opp", 1)]
+#[case("enc_run", "E.corner", 0)]
+#[case("enc_cut", "E.opp", 1)]
+#[case("enc_cut", "E.corner", 1)]
 fn facing_rules_read_one_axis_and_opposite_sides_one_pair(
     #[case] pattern: &str,
     #[case] rule: &str,

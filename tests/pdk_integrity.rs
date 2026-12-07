@@ -265,7 +265,10 @@ fn every_mode_word_is_one_its_check_knows() {
                 "window",
             ],
         ),
-        ("sides", &["all", "any", "opposite", "adjacent", "line_end"]),
+        (
+            "sides",
+            &["all", "any", "opposite", "adjacent", "corner", "line_end"],
+        ),
         ("span", &["any", "narrowest"]),
         ("touching", &["separate"]),
         ("walls", &["unshared"]),

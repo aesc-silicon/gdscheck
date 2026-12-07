@@ -3647,6 +3647,71 @@ pub fn opposite_margin(inner: &Outline, outer: &Outline, largest: bool) -> i64 {
     m.round() as i64
 }
 
+/// The margin of `inner` within `outer` at its worst corner, in DBU, and that corner: at
+/// each convex corner the larger of its two walls' margins there, so a corner falls
+/// short only when both walls meeting at it do, right up to it (SKY130 `li.5`, "of 2
+/// adjacent edges", as the PDK's KLayout deck reads it).  A wall's margin at its end is
+/// the nearest outward wall over a stretch reaching that end, so a wire running on past
+/// one corner of a via leaves that corner enclosed however short the wall's other end
+/// falls.  A shape with no convex corner reads `i64::MAX >> 24`, clear of any value.
+pub fn corner_margin(inner: &Outline, outer: &Outline) -> (i64, (i64, i64)) {
+    // The margin at the end `at_end` (start or finish) of the wall `(a0, a1)`.
+    let at = |(a0, a1): Seg, at_end: bool| {
+        let d = ((a1.0 - a0.0) as f64, (a1.1 - a0.1) as f64);
+        let len = d.0.hypot(d.1);
+        let (ux, uy) = (d.0 / len, d.1 / len);
+        let (nx, ny) = (uy, -ux);
+        let t = if at_end { len } else { 0.0 };
+        let mut best = f64::INFINITY;
+        for &(b0, b1) in outer.segs() {
+            let along = |p: (i64, i64)| ((p.0 - a0.0) as f64) * ux + ((p.1 - a0.1) as f64) * uy;
+            let out = |p: (i64, i64)| ((p.0 - a0.0) as f64) * nx + ((p.1 - a0.1) as f64) * ny;
+            let (t0, t1) = (along(b0), along(b1));
+            let (n0, n1) = (out(b0), out(b1));
+            let (lo, hi) = (t0.min(t1).max(0.0), t0.max(t1).min(len));
+            if hi - lo <= 0.0 || t < lo || t > hi || n0.max(n1) < 0.0 {
+                continue; // not over this end, or the far wall
+            }
+            let m = if (t1 - t0).abs() < 1e-9 {
+                n0.min(n1)
+            } else {
+                n0 + (n1 - n0) * (t - t0) / (t1 - t0)
+            };
+            best = best.min(m.max(0.0));
+        }
+        best
+    };
+    let mut worst = (f64::INFINITY, (0, 0));
+    for ring in inner.poly().rings() {
+        let mut pts: Vec<(i64, i64)> = ring.iter().map(|p| (p.x as i64, p.y as i64)).collect();
+        pts.dedup();
+        if pts.len() > 1 && pts.first() == pts.last() {
+            pts.pop();
+        }
+        let n = pts.len();
+        if n < 3 {
+            continue;
+        }
+        for i in 0..n {
+            let (p, q, r) = (pts[(i + n - 1) % n], pts[i], pts[(i + 1) % n]);
+            let turn = (q.0 - p.0) as i128 * (r.1 - q.1) as i128
+                - (q.1 - p.1) as i128 * (r.0 - q.0) as i128;
+            if turn <= 0 {
+                continue; // a reflex corner, or none: the walls run on
+            }
+            let m = at((p, q), true).max(at((q, r), false));
+            if m < worst.0 {
+                worst = (m, q);
+            }
+        }
+    }
+    if worst.0.is_finite() {
+        (worst.0.round() as i64, worst.1)
+    } else {
+        (i64::MAX >> 24, worst.1)
+    }
+}
+
 /// The larger margin of the best opposite pair whose two sides both reach `other`.
 /// Each outward direction keeps its least margin, so a short segment cannot borrow
 /// enclosure from another segment on the same side. Returns zero if no pair qualifies.

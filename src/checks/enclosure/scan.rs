@@ -299,6 +299,10 @@ pub enum Sides {
     Opposite,
     /// A side below `trigger` forces the sides bordering it to reach `value`.
     Adjacent,
+    /// No corner with both its walls short of `value` right up to it - "of 2 adjacent
+    /// edges", as SKY130's KLayout deck reads `li.5`: a wire running on past one corner
+    /// of a via leaves that corner enclosed.
+    Corner,
     /// Only the side facing a *line end* of the enclosing layer: the cap across the tip
     /// of a track narrower than `max_width` and at least `min_length` long.
     ///
@@ -319,11 +323,12 @@ impl Sides {
             Ok(Some("any")) => Some(Sides::Any),
             Ok(Some("opposite")) => Some(Sides::Opposite),
             Ok(Some("adjacent")) => Some(Sides::Adjacent),
+            Ok(Some("corner")) => Some(Sides::Corner),
             Ok(Some("line_end")) => Some(Sides::LineEnd),
             Ok(Some(other)) => {
                 eprintln!(
-                    "[{}] {name}: sides can only be `all`, `any`, `opposite`, `adjacent` or \
-                     `line_end`, not `{other}`",
+                    "[{}] {name}: sides can only be `all`, `any`, `opposite`, `adjacent`, \
+                     `corner` or `line_end`, not `{other}`",
                     rule.id
                 );
                 None
@@ -389,7 +394,7 @@ pub fn run(
     }
     let opposite_dbu = opposite_value.map(|v| Limit::at_least(v, dbu_to_um).dbu());
     // Which margin of a shape the bound is judged on: see `worse`.
-    let largest = max != matches!(sides, Sides::Any | Sides::Opposite);
+    let largest = max != matches!(sides, Sides::Any | Sides::Opposite | Sides::Corner);
     let Some(euclidian) = euclidian(rule, kind.name()) else {
         return vec![];
     };
@@ -575,7 +580,11 @@ pub fn run(
     // and whether it is enclosed at all - needs every wall in one view: the region is
     // put together from its pieces and read once, in the tile that holds its marker.
     // A minimum reads wall by wall, and every piece in its own tile will do.
-    let whole = max || matches!(sides, Sides::Any | Sides::Opposite | Sides::Adjacent);
+    let whole = max
+        || matches!(
+            sides,
+            Sides::Any | Sides::Opposite | Sides::Adjacent | Sides::Corner
+        );
     let jobs: Vec<Job> = if whole {
         // The stitched regions, put together and filed under the tile holding their
         // marker; the whole shapes of each tile stay with it, side by side.
@@ -865,6 +874,15 @@ pub fn run(
                         first.1.0 as f64,
                         first.1.1 as f64,
                     );
+                    if sides == Sides::Corner {
+                        let (m, (x, y)) = corner_margin(&bp, a);
+                        let m = m as i128;
+                        let worst = ((m * m, 1), (x as f64, y as f64, x as f64, y as f64));
+                        if best.is_none_or(|(b, _)| worse(largest, b, worst.0)) {
+                            best = Some(worst);
+                        }
+                        continue;
+                    }
                     if (sides == Sides::Any && !max) || sides == Sides::Opposite {
                         let m = if let Some(other) = opposite_dbu {
                             asymmetric_opposite_margin(&bp, a, other)
@@ -1209,7 +1227,7 @@ pub fn run(
                             cy,
                         ),
                     ));
-                } else if max || matches!(sides, Sides::Any | Sides::Opposite) {
+                } else if max || matches!(sides, Sides::Any | Sides::Opposite | Sides::Corner) {
                     if let Some(((num, den), e)) = best
                         && num < i128::MAX / 4
                         && limit.broken_by_sq(num, den)

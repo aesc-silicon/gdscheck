@@ -40,6 +40,8 @@ Checks
   difference, such as poly over field, lost the wall where it ended on one.
 * New check ``zero_area``: shapes drawn with no area, and paths whose points all
   coincide, which the merge never sees; with no layers it reads every layer.
+* ``min_enclosure`` takes ``sides: corner``: no corner with both its walls short of the
+  value right up to it, a contact enclosed "on 2 adjacent edges" as SKY130 states it.
 
 v0.2.2 (2026-11-21)
 -------------------

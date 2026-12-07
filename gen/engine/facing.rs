@@ -2,9 +2,10 @@
 //
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
-//! Patterns for `facing` and `sides: opposite`: a rule on one axis, read on shapes that
-//! break the bound across one axis and keep it across the other, and a via enclosed on
-//! one pair of opposite sides, on the other, on both and on neither.
+//! Patterns for `facing`, `sides: opposite` and `sides: corner`: a rule on one axis,
+//! read on shapes that break the bound across one axis and keep it across the other, a
+//! via enclosed on one pair of opposite sides, on the other, on both and on neither,
+//! and one whose wire runs on past one corner.
 //!
 //! Every value in `decks/facing.yml` is 0.5 µm.  A width or enclosure short on two
 //! opposite walls reports each wall; a spacing or notch reports once.
@@ -103,5 +104,29 @@ pub fn generate(pdk: &PdkConfig) {
     write(
         "enc_flush",
         vec![square(), rect(inner, 30.0, 31.0, 33.0, 32.0)],
+    );
+
+    // A 1 µm via 0.2 above its wire's bottom wall, 1 in from the left and the top,
+    // flush on the right where a column rises from the wire, which runs on 2 to the
+    // right below 31.6 (`enc_run`) or above 31.4 (`enc_cut`).  E.opp reads the short
+    // bottom and the flush right in both: 1, 1.  E.corner reads the right wall at its
+    // ends: below, the wire runs on past the short bottom's corner (0), or the right
+    // wall is flush there too (1).
+    let via = || rect(inner, 31.0, 31.0, 32.0, 32.0);
+    write(
+        "enc_run",
+        vec![
+            rect(outer, 30.0, 30.8, 34.0, 31.6),
+            rect(outer, 30.0, 31.6, 32.0, 33.0),
+            via(),
+        ],
+    );
+    write(
+        "enc_cut",
+        vec![
+            rect(outer, 30.0, 30.8, 32.0, 31.4),
+            rect(outer, 30.0, 31.4, 34.0, 33.0),
+            via(),
+        ],
     );
 }

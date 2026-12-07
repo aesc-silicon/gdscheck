@@ -6,7 +6,8 @@
 //!
 //! Two rules read it, at least and at most, and both take `sides` for which sides have
 //! to make the margin: every one (`all`, the default), at least one (`any`, a wire's
-//! endcap round a via), the sides bordering a short one (`adjacent`), or the side facing
+//! endcap round a via), a pair of opposite ones (`opposite`), the sides bordering a short
+//! one (`adjacent`), one of the two walls at every corner (`corner`), or the side facing
 //! a narrow track's tip (`line_end`).  The measurement is the facing-edge scan in
 //! [`scan`], under the `projection` or the `euclidian` metric; what a rule adds is its
 //! bound, its sides, and the three flags for a region cut to its enclosing layer.
@@ -115,9 +116,12 @@ fn run_sides(
     }
     // `any` and `opposite` choose among both axes from the shape as a whole; on one axis
     // `opposite` is that axis's pair of sides, which `sides: all` with `facing` reads.
-    if facing && (sides == Sides::Opposite || (sides == Sides::Any && kind == Kind::Min)) {
+    if facing
+        && (matches!(sides, Sides::Opposite | Sides::Corner)
+            || (sides == Sides::Any && kind == Kind::Min))
+    {
         eprintln!(
-            "[{}] {}: facing reads one axis and sides `any` / `opposite` choose among both - \
+            "[{}] {}: facing reads one axis and sides `any` / `opposite` / `corner` read both - \
              write sides: all with facing for one pair of opposite sides",
             rule.id,
             kind.name()
@@ -126,10 +130,10 @@ fn run_sides(
     }
     // A short side asking something of its neighbours, or a track's tip: both are
     // about a margin being small, and have no reading as a maximum.
-    if kind == Kind::Max && matches!(sides, Sides::Adjacent | Sides::LineEnd) {
+    if kind == Kind::Max && matches!(sides, Sides::Adjacent | Sides::Corner | Sides::LineEnd) {
         eprintln!(
-            "[{}] max_enclosure: sides can be `all`, `any` or `opposite` - `adjacent` and \
-             `line_end` are about a margin falling short",
+            "[{}] max_enclosure: sides can be `all`, `any` or `opposite` - `adjacent`, \
+             `corner` and `line_end` are about a margin falling short",
             rule.id
         );
         return vec![];
