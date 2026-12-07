@@ -79,84 +79,84 @@ rules:
     layers: [nDiffPastGate, ndc]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [pDiffPastGate, pdc]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [ndiode, ndic]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [pdiode, pdic]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [mvnDiffPastGate, mvndc]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [mvpDiffPastGate, mvpdc]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [mvndiode, mvndic]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
     layers: [mvpdiode, mvpdic]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
     layers: [nscEncl, nsc]
     value: 0.12
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
     layers: [pscEncl, psc]
     value: 0.12
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
     layers: [mvnsd, mvnsc]
     value: 0.12
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
     layers: [mvpsd, mvpsc]
     value: 0.12
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.8
     check: min_enclosure
@@ -167,7 +167,7 @@ rules:
     layers: [pcEncl, pc]
     value: 0.08
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: licon.16
     check: forbidden

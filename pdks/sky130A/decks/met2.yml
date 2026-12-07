@@ -43,7 +43,7 @@ rules:
     layers: [met2, viaPeri]
     value: 0.085
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: m2.6
     check: min_area

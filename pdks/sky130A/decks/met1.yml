@@ -43,7 +43,7 @@ rules:
     layers: [met1, mconPeri]
     value: 0.06
     params:
-      sides: opposite
+      sides: corner
       interacting_only: 1
   - id: m1.6
     check: min_area

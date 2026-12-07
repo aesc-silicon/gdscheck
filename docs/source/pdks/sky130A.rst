@@ -61,9 +61,10 @@ Reading the KLayout deck
   ``isolated`` is ``min_space`` alone and ``separation`` a two-layer ``min_space``.
   ``enclosing`` is ``min_enclosure`` with ``metric: euclidian``.
 * The enclosures KLayout requires on "2 adjacent edges" (``li.5``, ``m1.5``,
-  ``via.5a``, ``m2.5``, ``via2.5``, ``via3.5``) are ``sides: opposite``: a
-  rectangle's walls are covered by two adjacent ones exactly when one of each opposite
-  pair is.
+  ``via.5a``, ``m2.5``, ``via2.5``, ``via3.5``) are ``sides: corner``: a contact
+  falls short only at a corner where both walls do, right up to it, as KLayout keeps
+  only the short stretches meeting at a corner. A wire running on past one corner of a
+  contact - the li and met1 of the standard cells - encloses that corner.
 * The space to metal wider than 3 µm (``m1.3ab``, ``m2.3ab``, ``m3.3cd``, ``m4.5ab``)
   reads KLayout's own construction: the metal opened by 1.5 µm (``met1Huge`` …
   ``met4Huge``), and a two-layer space from it to the metal. A plate exactly 3 µm
@@ -150,7 +151,8 @@ Reading magic's deck
   (``prBoundary``); ``hvi.5`` hvi within 0.7 of an LV n-well, away from where the two
   abut.
 * Magic's ``surround … directional`` (``licon.5c``, ``.7``, ``.8a``) is a
-  ``min_enclosure`` with ``sides: opposite``.
+  ``min_enclosure`` with ``sides: corner``, as the KLayout ids are: magic passes a
+  contact whose poly runs on past one corner.
 * Magic's ``spacing … corner_ok`` (``poly.4``, ``poly.5``) lets the two layers meet
   corner to corner at a gate: sides facing across x and y are a ``min_space`` with
   ``facing``, corners one with ``facing: none`` whose gap may not lie at a gate.
@@ -179,8 +181,9 @@ Reading magic's deck
     off the strip straight across;
   - ``difftap.5``: a tap between two diffusions of the other implant is 0.4 µm wide,
     a space between the diffusions across a gap off their own implant;
-  - ``poly.6``: an implant butting a gate of the other type is 0.3 µm from it, a
-    space across a gap off the gate's diffusion; ``lvtn.3b``: 0.415 µm between an
+  - ``poly.6``: a tap butting a diffusion is 0.3 µm from a gate of the other type on
+    it, a space from the butted tap across a gap off the gate's diffusion; a tap off
+    the diffusion has no butting edge and no rule, however near a gate's corner; ``lvtn.3b``: 0.415 µm between an
     LVT FET and another FET, across a gap with no other diffusion in it;
   - ``denmos.1``/``depmos.1``: the gate of an extended-drain transistor is 1.055 µm
     (1.05 µm) long from its source to the drift region, across x or y;
