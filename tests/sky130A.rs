@@ -395,6 +395,24 @@ fn zeroarea(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("zeroarea", rule, case, count, &[]);
 }
 
+/// Edges off 90° on diffusion, tap, poly and li (off 45° on li in the SRAM core), and
+/// off 45° on the metals.
+#[rstest]
+#[case("x.2", "diff", 1)]
+#[case("x.2", "tap", 1)]
+#[case("x.2", "poly", 1)]
+#[case("x.2", "polyfill", 1)]
+#[case("x.2", "li", 1)]
+#[case("x.2", "licore", 1)]
+#[case("x.3a", "met1", 1)]
+#[case("x.3a", "met2", 1)]
+#[case("x.3a", "met3", 1)]
+#[case("x.3a", "met4", 1)]
+#[case("x.3a", "met5", 1)]
+fn devangle(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devangle", rule, case, count, &[]);
+}
+
 /// A gate tied up a stack to met5, one layer's bar or row of cuts at its antenna ratio
 /// and past it, with and without a tap on the li bar.
 #[rstest]

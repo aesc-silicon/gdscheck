@@ -1,0 +1,55 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Magic's angle rules: every edge of diffusion, tap, poly and li at 0 or 90 degrees (45
+# on li in the SRAM core), and of the metals at a multiple of 45.
+rules:
+  - id: x.2
+    check: no_angle
+    layers: [angleActive]
+    value: 0.0
+  - id: x.2
+    check: no_angle
+    layers: [anglePoly]
+    value: 0.0
+  - id: x.2
+    check: no_angle
+    layers: [angleLi]
+    value: 0.0
+  - id: x.2
+    check: no_angle
+    layers: [angleLiCore]
+    value: 0.0
+    params:
+      step: 45
+  - id: x.3a
+    check: no_angle
+    layers: [angleMet1]
+    value: 0.0
+    params:
+      step: 45
+  - id: x.3a
+    check: no_angle
+    layers: [angleMet2]
+    value: 0.0
+    params:
+      step: 45
+  - id: x.3a
+    check: no_angle
+    layers: [angleMet3]
+    value: 0.0
+    params:
+      step: 45
+  - id: x.3a
+    check: no_angle
+    layers: [angleMet4]
+    value: 0.0
+    params:
+      step: 45
+  - id: x.3a
+    check: no_angle
+    layers: [angleMet5]
+    value: 0.0
+    params:
+      step: 45
