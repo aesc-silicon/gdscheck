@@ -570,6 +570,7 @@ virtual_layers:
   nscEncl: nsd or pdiff or corenvar
   pscEncl: psd or ndiff or corepvar
   pcEncl: polyPlain or mrp1 or xhrpoly or uhrpoly
+  pcPeri: pc not areaid.ce
   # A tap with no contact, off the core and off the 20 V devices.
   tapAll: nsd or psd or mvnsd or mvpsd
   tapNoLicon: tapAll not_inside areaid.ce not_interacting licon1 not_interacting uhvi
@@ -644,7 +645,7 @@ virtual_layers:
   varPastGate: nsd or var or varhvt
   mvVarPastGate: mvnsd or mvvar
   # Magic's varac.5 and .7 name the LV and MV varactors, not the HVT one.
-  varLvMv: var or mvvar
+  varLvMv: var or mvvar or varhvt
   varPolyOffNwell: poly interacting varLvMv grow 0.15 not nwell
   varNwell: nwell interacting varLvMv
   pDiffInVarWell: pDiffAll and varNwell
