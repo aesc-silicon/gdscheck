@@ -707,11 +707,13 @@ fn devlicon(c: &Corpus<'_>) {
         );
     }
 
-    let pc = |h: f64, x: f64, y: f64| {
+    let pc_npc = |h: f64, x: f64, y: f64, e: f64| {
         let mut v = vec![bx("poly", 0.0, 0.0, 1.0, h)];
         v.extend(licon(x, y));
+        v.push(Rect("npc", [x - e, y - e, x + 0.17 + e, y + 0.17 + e]));
         v
     };
+    let pc = |h: f64, x: f64, y: f64| pc_npc(h, x, y, 0.1);
     let e = c.v("licon.8", "min_enclosure", 0.05);
     c.pair(
         d,
@@ -728,6 +730,11 @@ fn devlicon(c: &Corpus<'_>) {
         pc(0.17 + 0.08 + e, 0.05, 0.08),
         pc(0.17 + 0.08 + e - STEP, 0.05, 0.08),
     );
+    // Magic draws the NPC itself on writing GDS and reads none; the manual asks it of
+    // the drawing.
+    let e = c.v("licon.15", "min_enclosure", 0.1);
+    let npc = |e: f64| pc_npc(1.0, 0.415, 0.415, e);
+    c.pair(d, "licon.15", "npc", npc(e), npc(e - STEP));
 }
 
 /// A 1 µm square of `t` at x, in an n-well when `well`.
@@ -1010,6 +1017,13 @@ fn devmisc(c: &Corpus<'_>) {
         var_gate(0.5, 1.0, 0.5, 0.5, 0.15),
         var_gate(0.5, 1.0, 0.5, 0.5, 0.15 - STEP),
     );
+    // The high-Vt varactor too, which magic's var_poly_no_nwell leaves out.
+    let hvt = |e: f64| {
+        let mut v = var_gate(0.5, 1.0, 0.5, 0.5, e);
+        v.push(Rect("hvtp", [-0.5, -0.5, 2.0, 1.5]));
+        v
+    };
+    c.pair(d, "varac.5", "hvt", hvt(0.15), hvt(0.15 - STEP));
     c.v("varac.7", "forbidden", 0.0);
     let pdiff = |x: f64| {
         let mut v = var_gate(0.5, 1.0, 0.5, 0.5, 1.0);

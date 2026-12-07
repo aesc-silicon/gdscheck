@@ -171,7 +171,8 @@ Reading magic's deck
 * Magic reads a via2 (via3) grown by its metal enclosure, 0.04 µm (0.06 µm), and
   keeps it ``capm.8 - via2.4`` (``cap2m.8 - via3.4``) from the MIM capacitor: here
   that is 0.14 µm from the drawn via, square.
-* ``varac.5`` and ``varac.7`` name the LV and MV varactors only, as magic's deck does.
+* ``varac.7`` names the LV and MV varactors only, as magic's deck does; ``varac.5``
+  the high-Vt one too (see below).
 * Magic's ``edge4way`` rules look a distance from an edge between two types into one
   of them, and accept what lies past it only if it is of a third. Here each is a
   ``min_space`` or a ``forbidden`` on the types the edge joins:
@@ -269,6 +270,12 @@ Differences from magic
 * Magic reads the contacts of the HVT and LVT pd2nw diodes as an other diode type than
   the diffusion round them, and reports ``licon.5a`` on every one; here they are
   enclosed.
+* Magic's ``varac.5`` leaves the high-Vt varactor out of the layer it checks; here
+  the n-well encloses every varactor's poly by 0.15 µm. The PDK's ``cap_var_hvt`` is
+  short of it as ``cap_var_lvt`` is.
+* Magic reads no drawn NPC (it writes its own around every poly contact) and the
+  KLayout deck has no ``licon.15``; here it is the manual's rule, NPC 0.1 µm round a
+  poly contact off the SRAM core (``areaid.ce``).
 * Magic's ``var.2`` measures the varactor together with the poly past it: with the
   usual 0.2 µm of poly, it reports a varactor narrower than 0.8 µm. Here it is the
   manual's width of the varactor, 1 µm.

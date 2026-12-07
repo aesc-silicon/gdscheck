@@ -277,6 +277,7 @@ fn devwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("licon.7", "ptap", 1)]
 #[case("licon.8", "pad", 1)]
 #[case("licon.8a", "pad", 1)]
+#[case("licon.15", "npc", 1)]
 fn devlicon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devlicon", rule, case, count, &[]);
 }
@@ -331,6 +332,7 @@ fn devlu(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("var.2", "narrow", 2)]
 #[case("var.4", "tap", 1)]
 #[case("varac.5", "well", 2)]
+#[case("varac.5", "hvt", 2)]
 #[case("varac.7", "pdiff", 1)]
 fn devmisc(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devmisc", rule, case, count, &[]);

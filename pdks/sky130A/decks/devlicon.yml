@@ -169,6 +169,10 @@ rules:
     params:
       sides: corner
       interacting_only: 1
+  - id: licon.15
+    check: min_enclosure
+    layers: [npc, pcPeri]
+    value: 0.1
   - id: licon.16
     check: forbidden
     layers: [tapNoLicon]
