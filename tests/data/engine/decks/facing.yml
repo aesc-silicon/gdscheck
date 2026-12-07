@@ -60,6 +60,12 @@ rules:
     value: 0.5
     params:
       sides: opposite
+  - id: E.corner
+    check: min_enclosure
+    layers: [Outer, Inner]
+    value: 0.5
+    params:
+      sides: corner
   - id: E.max_opp
     check: max_enclosure
     layers: [Outer, Inner]

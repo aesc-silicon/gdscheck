@@ -99,6 +99,16 @@ Parameters
       reach ``value`` (GF180 ``S.CO.6_ii``: a contact may sit flush on one side when the
       two sides next to it have the full margin).
 
+   ``corner``
+      No convex corner has both its walls short of ``value`` right up to it: at each
+      corner one of the two walls meeting there must reach ``value`` at the corner
+      itself (SKY130 ``li.5``, "of 2 adjacent edges", as the PDK's KLayout deck reads
+      it). A wall's margin at its end is the nearest outward wall over a stretch
+      reaching that end, so a wire running on past one corner of a via encloses that
+      corner even where the same wall is flush further along. On a rectangle inside a
+      rectangle this is ``opposite``; the two part company where the enclosing shape
+      steps along a wall.
+
    ``line_end``
       Only the side facing a *line end* of the enclosing layer — the cap across the tip
       of a track narrower than ``max_width`` that runs for at least ``min_length``
@@ -112,7 +122,7 @@ Parameters
    walls against the enclosing shape's), ``y`` only those across y. A margin read at an
    angle is off. ASAP7 asks a horizontal and a vertical extension of one layer past
    another separately (``NSELECT.ACTIVE.EN.1`` and ``.EN.2``). Only with ``sides: all``,
-   ``adjacent`` or ``line_end``: ``any`` and ``opposite`` choose among both axes, and one
+   ``adjacent`` or ``line_end``: ``any``, ``opposite`` and ``corner`` read both axes, and one
    pair of opposite sides on one axis is ``sides: all`` with ``facing``. Not on edge
    layers.
 
@@ -194,7 +204,9 @@ KLayout equivalent
 ``inner.enclosed(outer, value, metric: RBA::Region::projection, ...)`` — ``skip_coincident``
 mirrors ``consider_intersecting_edges: false`` / ``without_distance(0)``; ``skip_clipped``
 has no single built-in KLayout flag and is a region-level generalization of the same idea.
-Neither ``sides: any`` nor ``adjacent`` is a single operator; ``line_end`` is the
+Neither ``sides: any`` nor ``adjacent`` is a single operator; ``corner`` is the
+``enclosing(…, projection).second_edges`` of a SKY130 rule, kept where two of them meet
+at a corner (``width(angle_limit(100), 1.dbu)``); ``line_end`` is the
 ``enclosed`` of the via against the enclosing layer's line-end edges alone.
 
 
