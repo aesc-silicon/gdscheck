@@ -9,8 +9,8 @@ Changelog
 user-visible changes: new checks, new PDKs, breaking deck/CLI changes and notable
 correctness fixes. The commit history is the full record of what changed and why.
 
-Unreleased
-----------
+v0.2.3 (2026-12-10)
+-------------------
 
 PDKs
 ~~~~
