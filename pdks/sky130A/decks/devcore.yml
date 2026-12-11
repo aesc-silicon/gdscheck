@@ -1,0 +1,34 @@
+# SPDX-FileCopyrightText: 2026 aesc silicon
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
+# Magic's rules on the transistors of the SRAM core (areaid.ce), which the device
+# decks leave alone.  Opt-in: the PDK's OpenRAM bit cells do not meet poly.8 and
+# licon.11 at these values.
+rules:
+  - id: poly.8
+    check: min_enclosure
+    layers: [polyPastGate, fetsCe]
+    value: 0.11
+    params:
+      skip_coincident: 1
+  - id: difftap.2
+    check: min_gate_length
+    layers: [nfetCore, diffTap]
+    value: 0.21
+  - id: difftap.2
+    check: min_gate_length
+    layers: [ppu, diffTap]
+    value: 0.14
+  - id: licon.11
+    check: min_space
+    layers: [diffContactLv, nfetCore]
+    value: 0.04
+    params:
+      abutting: report
+  - id: licon.11
+    check: min_space
+    layers: [diffContactLv, ppu]
+    value: 0.04
+    params:
+      abutting: report

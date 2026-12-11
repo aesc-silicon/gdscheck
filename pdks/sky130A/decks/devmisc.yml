@@ -49,38 +49,38 @@ rules:
       abutting: report
   - id: var.1
     check: min_width
-    layers: [varAll]
+    layers: [varAllPeri]
     value: 0.18
   - id: var.2
     check: min_gate_length
-    layers: [varAll, diffTap]
+    layers: [varAllPeri, diffTap]
     value: 1.0
   - id: var.4
     check: min_enclosure
-    layers: [varPastGate, var]
+    layers: [varPastGate, varPeri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: var.4
     check: min_enclosure
-    layers: [varPastGate, varhvt]
+    layers: [varPastGate, varhvtPeri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: var.4
     check: min_enclosure
-    layers: [mvVarPastGate, mvvar]
+    layers: [mvVarPastGate, mvvarPeri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: varac.5
     check: forbidden
-    layers: [varPolyOffNwell]
+    layers: [varPolyOffNwellPeri]
     value: 0.0
     description: "varac.5: the n-well must enclose the varactor's poly by 0.15 um"
   - id: varac.7
     check: forbidden
-    layers: [pDiffInVarWell]
+    layers: [pDiffInVarWellPeri]
     value: 0.0
     description: "varac.7: no p-diffusion in a varactor's n-well"
   - id: rdl.3

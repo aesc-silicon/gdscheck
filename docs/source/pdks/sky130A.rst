@@ -55,6 +55,9 @@ device   ``devdiff``: diffusion and tap by device type; ``devgate``: gates, and 
 antenna  ``antenna``: each layer's antenna ratio, with a diode's credit
 ======== ==========================================================================
 
+One deck is in no suite: ``devcore``, magic's rules on the transistors of the SRAM core
+(see *The SRAM core* below). Run it with ``--deck devcore``.
+
 
 Reading the KLayout deck
 ------------------------
@@ -122,6 +125,34 @@ one it paints last keeps it, so each sentence names what it gives way to.
   layers here are drawn diffusion and include them as well.
 * The ``hvi`` marker makes a type MV; ``areaid.en`` marks the extended-drain devices,
   whose poly over the drift region is gate too, and ``areaid.ed`` the ESD ones.
+
+The SRAM core
+-------------
+
+The core marker (``areaid.ce``) covers the foundry's bit cells, which are drawn to rules
+of their own that no public deck has. The KLayout deck reads its front-end rules off the
+marker, and the device decks do the same: every rule of theirs on diffusion, tap, poly
+and the contacts on them reads its device layers cut at the marker (``ndcPeri`` is ``ndc
+not areaid.ce``, and so on). So the PDK's ``sky130_sram_*kbyte`` macros pass
+``device``, ``core`` and ``main`` as they pass the KLayout deck. (The older
+``sram_1rw1r_32_256_8_sky130`` next to them keeps 840 items of ``nsdm.10b`` and
+``psdm.10b``: taps of 0.17 µm by 0.41 µm in its periphery, off the marker.)
+
+* Only the layers a rule checks are cut. The layer that must enclose them (the
+  diffusion round a contact, the poly past a gate), the walls a gate is measured to and
+  the wells stay whole, so a device beside the core, on a diffusion or poly that runs on
+  into it, is read as drawn.
+* The device types themselves are not cut: under "Devices" they stay magic's, the
+  core's ``nfetCore`` (magic's ``npd`` and ``npass``), ``ppu``, ``corenvar`` and
+  ``corepvar`` among them, and the antenna rules read gates in the core as anywhere.
+* The rules on wells, markers and metal (``nwell.4`` … ``nwell.8``, ``hvi.5``, the MIM,
+  photodiode and RDL rules, ``devmet``, ``devangle``) are checked in the core too.
+* Magic's deck gives the core's transistors three values of their own: ``poly.8``
+  (0.11 µm of poly past a core gate), ``difftap.2`` (0.21 µm for a core nFET, 0.14 µm
+  for the pull-up) and ``licon.11`` (0.04 µm from a contact to a core gate). They are
+  the opt-in ``devcore`` deck. The OpenRAM dual-port cells do not meet two of them:
+  a diffusion and a tap of theirs end under a gate (``poly.8``), and their contacts sit
+  0.035 µm from the pass gates (``licon.11``).
 
 ``hardening/oracle-magic-sky130.sh`` runs magic in the container: ``drc`` lists the
 rules its full deck reports, ``devices`` compares these layers with the types magic reads
@@ -255,6 +286,11 @@ Differences from magic
   that ``difftap.17`` and ``.19`` would otherwise report. Three of them draw no n-well
   ring on their deep n-well, which magic reports as ``nwell.5a`` too; they are waived
   for it as well. Magic reads the 45° npn as other types as well.
+* Magic's deck has no exception for the SRAM core: its rules name the core's
+  transistors next to the periphery's, at the periphery's values but for three. Read
+  that way the OpenRAM cells as drawn in GDS break them throughout (contacts on 0.14 µm
+  and 0.21 µm diffusion, n-diffusion 0.32 µm from the well …). Here the device decks
+  read off ``areaid.ce``, see *The SRAM core*.
 * Where a diffusion ends under a gate, magic reports ``difftap.2`` (its width rule
   looks from that end into the gate); here the gate has no two walls on the diffusion
   to measure across, and it is ``poly.8`` that reports it, as magic does too.

@@ -6,53 +6,53 @@
 rules:
   - id: poly.1b
     check: min_width
-    layers: [pfetlvt]
+    layers: [pfetlvtPeri]
     value: 0.35
   - id: poly.7
     check: min_enclosure
-    layers: [nDiffPastGate, nFetsPoly7]
+    layers: [nDiffPastGate, nFetsPoly7Peri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: poly.7
     check: min_enclosure
-    layers: [mvnDiffPastGate, mvnFetsPoly7]
+    layers: [mvnDiffPastGate, mvnFetsPoly7Peri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: poly.7
     check: min_enclosure
-    layers: [pDiffPastGate, pFetsPoly7]
+    layers: [pDiffPastGate, pFetsPoly7Peri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: poly.7
     check: min_enclosure
-    layers: [mvpDiffPastGate, pGateMv]
+    layers: [mvpDiffPastGate, pGateMvPeri]
     value: 0.25
     params:
       skip_coincident: 1
   - id: poly.8
     check: min_enclosure
-    layers: [polyPastGate, fetsStd]
+    layers: [polyPastGate, fetsStdPeri]
     value: 0.13
     params:
       skip_coincident: 1
   - id: poly.8
     check: min_enclosure
-    layers: [polyPastGate, fetsSpecial]
+    layers: [polyPastGate, fetsSpecialPeri]
     value: 0.13
     params:
       skip_coincident: 1
   - id: poly.8
     check: min_enclosure
-    layers: [polyPastGate, fetsCore]
+    layers: [polyPastGate, nsonosPeri]
     value: 0.11
     params:
       skip_coincident: 1
   - id: poly.11
     check: no_corner
-    layers: [allFets]
+    layers: [allFetsPeri]
     value: 0.0
     params:
       min: 0.0001
@@ -60,7 +60,7 @@ rules:
       bend: concave
   - id: poly.11
     check: no_corner
-    layers: [allFets]
+    layers: [allFetsPeri]
     value: 0.0
     params:
       min: 0.0001
@@ -68,7 +68,7 @@ rules:
       bend: convex
   - id: poly.11
     check: no_corner
-    layers: [allFets]
+    layers: [allFetsPeri]
     value: 0.0
     params:
       min: 90.0001
@@ -76,117 +76,97 @@ rules:
       bend: convex
   - id: poly.13
     check: min_gate_length
-    layers: [mvnGateL, poly]
+    layers: [mvnGateLPeri, poly]
     value: 0.5
   - id: poly.13
     check: min_gate_length
-    layers: [pGateMv, poly]
+    layers: [pGateMvPeri, poly]
     value: 0.5
   - id: poly.13
     check: min_gate_length
-    layers: [mvvar, poly]
+    layers: [mvvarPeri, poly]
     value: 0.5
   - id: difftap.2
     check: min_gate_length
-    layers: [fetsStd, diffTap]
+    layers: [fetsStdPeri, diffTap]
     value: 0.42
   - id: difftap.2
     check: min_gate_length
-    layers: [fetsSpecial, diffTap]
+    layers: [fetsSpecialPeri, diffTap]
     value: 0.36
   - id: difftap.2
     check: min_gate_length
-    layers: [nfetCore, diffTap]
+    layers: [nsonosPeri, diffTap]
     value: 0.21
-  - id: difftap.2
-    check: min_gate_length
-    layers: [nsonos, diffTap]
-    value: 0.21
-  - id: difftap.2
-    check: min_gate_length
-    layers: [ppu, diffTap]
-    value: 0.14
   - id: licon.9
     check: min_space
-    layers: [pc, pDiffAll]
+    layers: [pcPeri, pDiffAllPeri]
     value: 0.235
     params:
       abutting: report
   - id: licon.10
     check: min_space
-    layers: [nsc, var]
+    layers: [nscPeri, varPeri]
     value: 0.25
     params:
       abutting: report
   - id: licon.10
     check: min_space
-    layers: [nsc, varhvt]
+    layers: [nscPeri, varhvtPeri]
     value: 0.25
     params:
       abutting: report
   - id: licon.10
     check: min_space
-    layers: [mvnsc, mvvar]
+    layers: [mvnscPeri, mvvarPeri]
     value: 0.25
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactLv, fetsLvContact]
+    layers: [diffContactLvPeri, fetsLvContactPeri]
     value: 0.055
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactLv, fetsSpecial]
+    layers: [diffContactLvPeri, fetsSpecialPeri]
     value: 0.05
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactLv, nfetCore]
-    value: 0.04
-    params:
-      abutting: report
-  - id: licon.11
-    check: min_space
-    layers: [diffContactLv, ppu]
-    value: 0.04
-    params:
-      abutting: report
-  - id: licon.11
-    check: min_space
-    layers: [diffContactLv, nsonos]
+    layers: [diffContactLvPeri, nsonosPeri]
     value: 0.075
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactMv, mvnfet]
+    layers: [diffContactMvPeri, mvnfetPeri]
     value: 0.055
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactMv, mvnfetesd]
+    layers: [diffContactMvPeri, mvnfetesdPeri]
     value: 0.055
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactMv, mvnnfet]
+    layers: [diffContactMvPeri, mvnnfetPeri]
     value: 0.055
     params:
       abutting: report
   - id: licon.11
     check: min_space
-    layers: [diffContactMv, pGateMv]
+    layers: [diffContactMvPeri, pGateMvPeri]
     value: 0.055
     params:
       abutting: report
   - id: licon.14
     check: min_space
-    layers: [pc, diffTap]
+    layers: [pcPeri, diffTapPeri]
     value: 0.19
     params:
       abutting: report

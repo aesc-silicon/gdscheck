@@ -184,6 +184,7 @@ fn difftap(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("difftap.3", "nfet", 1)]
 #[case("difftap.3", "pfet", 1)]
 #[case("difftap.8", "well", 1)]
+#[case("difftap.9", "incore", 1)]
 #[case("difftap.9", "well", 1)]
 #[case("difftap.10", "well", 1)]
 #[case("difftap.11", "inside", 1)]
@@ -215,20 +216,18 @@ fn devdiff(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 
 /// Gates by device type: magic's lists, a value per type where it has one.
 #[rstest]
-#[case("difftap.2", "core", 2)]
-#[case("difftap.2", "ppu", 2)]
 #[case("difftap.2", "sc", 2)]
 #[case("difftap.2", "sonos", 2)]
 #[case("difftap.2", "std", 2)]
 #[case("licon.10", "mvvar", 1)]
 #[case("licon.10", "var", 1)]
-#[case("licon.11", "core", 1)]
 #[case("licon.11", "hvt", 1)]
+#[case("licon.11", "incore", 1)]
 #[case("licon.11", "lv", 1)]
 #[case("licon.11", "mv", 1)]
-#[case("licon.11", "ppu", 1)]
 #[case("licon.11", "sc", 1)]
 #[case("licon.11", "sonos", 1)]
+#[case("licon.14", "incore", 1)]
 #[case("licon.14", "ndiff", 1)]
 #[case("licon.9", "pdiff", 1)]
 #[case("poly.11", "step", 2)]
@@ -236,15 +235,101 @@ fn devdiff(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("poly.13", "mvp", 2)]
 #[case("poly.13", "mvvar", 2)]
 #[case("poly.1b", "short", 2)]
+#[case("poly.7", "incore", 1)]
 #[case("poly.7", "mvn", 1)]
 #[case("poly.7", "mvp", 1)]
 #[case("poly.7", "n", 1)]
 #[case("poly.7", "p", 1)]
-#[case("poly.8", "core", 2)]
 #[case("poly.8", "sc", 2)]
+#[case("poly.8", "sonos", 2)]
 #[case("poly.8", "std", 2)]
 fn devgate(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
     pattern("devgate", rule, case, count, &[]);
+}
+
+/// Magic's rules on the SRAM core's transistors, which the device decks leave alone.
+#[rstest]
+#[case("difftap.2", "core", 2)]
+#[case("difftap.2", "ppu", 2)]
+#[case("licon.11", "core", 1)]
+#[case("licon.11", "ppu", 1)]
+#[case("poly.8", "core", 2)]
+fn devcore(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
+    pattern("devcore", rule, case, count, &[]);
+}
+
+/// The device rules on diffusion, tap, poly and their contacts leave the SRAM core
+/// (areaid.ce) to rules of its own: every layout one of them reports is silent once
+/// the core marker covers it. The `incore` patterns draw that for the rules the PDK's
+/// OpenRAM bit cells break; this covers each bad pattern of those decks.
+#[test]
+fn device_rules_leave_the_sram_core() {
+    use gds21::{GdsBoundary, GdsElement, GdsPoint};
+    let pdk = gdscheck::pdk::PdkConfig::for_process(PDK).unwrap();
+    let ce = pdk.layer("areaid.ce").expect("areaid.ce");
+    // The decks whose every rule reads off the core, and the rules that do in the
+    // decks that also hold rules on wells, metal and markers.
+    let decks: [(&str, &[&str]); 8] = [
+        ("devdiff", &[]),
+        ("devgate", &[]),
+        ("devlicon", &[]),
+        ("devpoly", &[]),
+        ("devlu", &[]),
+        ("devdir", &[]),
+        (
+            "devwell",
+            &[
+                "dnwell.5", "hvtp.4", "lvtn.3a", "lvtn.9", "tunm.6a", "tunm.8",
+            ],
+        ),
+        (
+            "devmisc",
+            &["var.1", "var.2", "var.4", "varac.5", "varac.7"],
+        ),
+    ];
+    let mut covered = 0;
+    for (deck, only) in decks {
+        let dir = format!("tests/data/sky130A/generated/{deck}");
+        for entry in std::fs::read_dir(&dir).unwrap() {
+            let name = entry.unwrap().file_name().into_string().unwrap();
+            let Some(stem) = name.strip_suffix(".bad.gds.gz") else {
+                continue;
+            };
+            let rule = stem.rsplit_once('.').unwrap().0;
+            if !only.is_empty() && !only.contains(&rule) {
+                continue;
+            }
+            let path = format!("{dir}/{name}");
+            let mut lib = gdscheck::load_gds(&path).unwrap();
+            let rules = |lib: &gds21::GdsLibrary| -> BTreeSet<String> {
+                gdscheck::run_drc_with(lib, PDK, &[deck], None, "TOP", false)
+                    .expect("DRC run failed")
+                    .into_iter()
+                    .filter(|v| v.waived.is_none())
+                    .map(|v| v.rule_id)
+                    .collect()
+            };
+            assert!(rules(&lib).contains(rule), "{path}: not a bad pattern");
+            // The marker over everything drawn, any marker already there included.
+            let top = lib.structs.iter_mut().find(|s| s.name == "TOP").unwrap();
+            let far = 1_000_000;
+            top.elems.push(GdsElement::GdsBoundary(GdsBoundary {
+                layer: ce.gds_layer as i16,
+                datatype: ce.gds_datatype as i16,
+                xy: GdsPoint::vec(&[
+                    (-far, -far),
+                    (far, -far),
+                    (far, far),
+                    (-far, far),
+                    (-far, -far),
+                ]),
+                ..Default::default()
+            }));
+            assert_eq!(rules(&lib), BTreeSet::new(), "{path} under areaid.ce");
+            covered += 1;
+        }
+    }
+    assert!(covered > 100, "only {covered} patterns covered");
 }
 
 /// Wells and threshold implants by device type.
@@ -274,6 +359,8 @@ fn devwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("licon.1b", "narrow", 2)]
 #[case("licon.1c", "short", 1)]
 #[case("licon.2", "butted", 1)]
+#[case("licon.5a", "atcore", 1)]
+#[case("licon.5a", "incore", 1)]
 #[case("licon.5a", "mvn", 1)]
 #[case("licon.5a", "mvp", 1)]
 #[case("licon.5a", "n", 1)]
@@ -284,6 +371,7 @@ fn devwell(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("licon.5c", "p", 1)]
 #[case("licon.7", "ntap", 1)]
 #[case("licon.7", "ptap", 1)]
+#[case("licon.8", "incore", 1)]
 #[case("licon.8", "pad", 1)]
 #[case("licon.8a", "pad", 1)]
 #[case("licon.15", "npc", 1)]
@@ -297,6 +385,7 @@ fn devlicon(#[case] rule: &str, #[case] case: &str, #[case] count: usize) {
 #[case("nsdm.5a", "step", 1)]
 #[case("nsdm.5b", "step", 1)]
 #[case("poly.4", "corner", 1)]
+#[case("poly.4", "incore", 1)]
 #[case("poly.4", "side", 1)]
 #[case("poly.5", "mvptap", 1)]
 #[case("poly.5", "ntap", 1)]

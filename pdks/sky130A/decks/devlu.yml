@@ -6,16 +6,16 @@
 rules:
   - id: LU.2
     check: forbidden
-    layers: [ptapMissing]
+    layers: [ptapMissingPeri]
     value: 0.0
     description: "LU.2: n-diffusion farther than 15 um from a p-tap contact"
   - id: LU.2.1
     check: forbidden
-    layers: [dptapMissing]
+    layers: [dptapMissingPeri]
     value: 0.0
     description: "LU.2.1: n-diffusion in a deep n-well farther than 15 um from a p-tap contact"
   - id: LU.3
     check: forbidden
-    layers: [ntapMissing]
+    layers: [ntapMissingPeri]
     value: 0.0
     description: "LU.3: p-diffusion farther than 15 um from an n-tap contact"

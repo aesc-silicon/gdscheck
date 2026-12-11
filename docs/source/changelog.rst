@@ -9,6 +9,18 @@ Changelog
 user-visible changes: new checks, new PDKs, breaking deck/CLI changes and notable
 correctness fixes. The commit history is the full record of what changed and why.
 
+Unreleased
+----------
+
+PDKs
+~~~~
+
+* SKY130: the device rules on diffusion, tap, poly and their contacts read off the SRAM
+  core (``areaid.ce``), as the KLayout deck's front-end rules do. The PDK's
+  ``sky130_sram_*kbyte`` macros, whose bit cells are drawn to rules of their own,
+  reported some 555 000 items each in ``device``, ``core`` and ``main`` and now pass. Magic's three values for the core's
+  transistors (``poly.8``, ``difftap.2``, ``licon.11``) are the opt-in ``devcore`` deck.
+
 v0.2.3 (2026-12-10)
 -------------------
 

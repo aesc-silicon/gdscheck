@@ -196,6 +196,9 @@ decks:
   - name: devangle
     path: decks/devangle.yml
     description: Edge angles, from magic's deck
+  - name: devcore
+    path: decks/devcore.yml
+    description: Magic's rules on the SRAM core's transistors, opt-in
   - name: antenna
     path: decks/antenna.yml
     description: Gate antenna ratios per layer, with a protection diode's credit
@@ -531,7 +534,7 @@ virtual_layers:
   fetsStd: nfet or nfetlvt or mvnfet or mvnfetesd or mvnnfet or pfet or pfethvt or pfetlvt
     or pfetmvt or mvpfet or mvpfetesd
   fetsSpecial: scnfet or scnfetlvt or scpfet or scpfethvt
-  fetsCore: nfetCore or nsonos or ppu or corenvar or corepvar
+  fetsCe: nfetCore or ppu or corenvar or corepvar
   allFets: nFets or pFets or var or varhvt or mvvar or corenvar or corepvar
   fetsLvContact: nfet or nfetlvt or pfet or pfethvt or pfetlvt or pfetmvt
   diffContactLv: ndc or pdc
@@ -689,6 +692,130 @@ virtual_layers:
   offEdN: edDrain grow 2.51 not edPath
   offEdP: edDrainP grow 2.11 not edPath
   edBorder: poly or diffTap
+
+  # ---- The device decks' layers, off the SRAM core -------------------------
+  # The core (areaid.ce) is the foundry's bit cells, drawn to rules of their own that
+  # no public deck has: the KLayout deck reads its front-end rules off the marker, and
+  # so do the device decks.  A rule's device layers are cut at the marker; the layer
+  # that encloses them, the walls a gate is measured to and the wells stay whole, so a
+  # device beside the core is read as it is drawn.
+  allFetsPeri: allFets not areaid.ce
+  buttedMvnsdPeri: buttedMvnsd not areaid.ce
+  buttedMvpsdPeri: buttedMvpsd not areaid.ce
+  buttedNsdPeri: buttedNsd not areaid.ce
+  buttedPsdPeri: buttedPsd not areaid.ce
+  diffContactLvPeri: diffContactLv not areaid.ce
+  diffContactMvPeri: diffContactMv not areaid.ce
+  diffLvVarPeri: diffLvVar not areaid.ce
+  diffMvPeri: diffMv not areaid.ce
+  diffNonFetPeri: diffNonFet not areaid.ce
+  diffTapPeri: diffTap not areaid.ce
+  dptapMissingPeri: dptapMissing not areaid.ce
+  edPeri: ed not areaid.ce
+  edDrainPeri: edDrain not areaid.ce
+  edDrainPPeri: edDrainP not areaid.ce
+  fetsLvContactPeri: fetsLvContact not areaid.ce
+  fetsNoLvtPeri: fetsNoLvt not areaid.ce
+  fetsSpecialPeri: fetsSpecial not areaid.ce
+  fetsStdPeri: fetsStd not areaid.ce
+  hvtDevsPeri: hvtDevs not areaid.ce
+  hvtpDevsPeri: hvtpDevs not areaid.ce
+  lvInMvNwellPeri: lvInMvNwell not areaid.ce
+  lvInMvNwellAnyPeri: lvInMvNwellAny not areaid.ce
+  lvNPeri: lvN not areaid.ce
+  lvNOffNwellPeri: lvNOffNwell not areaid.ce
+  lvNearMvNwellPeri: lvNearMvNwell not areaid.ce
+  lvPPeri: lvP not areaid.ce
+  lvPInNwellPeri: lvPInNwell not areaid.ce
+  lvtnDevsPeri: lvtnDevs not areaid.ce
+  mrp1Peri: mrp1 not areaid.ce
+  mvDiffNonTapPeri: mvDiffNonTap not areaid.ce
+  mvDiffNonTapNoVarPeri: mvDiffNonTapNoVar not areaid.ce
+  mvInNwellPeri: mvInNwell not areaid.ce
+  mvNPeri: mvN not areaid.ce
+  mvNDiffNonTapPeri: mvNDiffNonTap not areaid.ce
+  mvNDiffVarPeri: mvNDiffVar not areaid.ce
+  mvNOffNwellPeri: mvNOffNwell not areaid.ce
+  mvNsdm5aPeri: mvNsdm5a not areaid.ce
+  mvNsdm5bPeri: mvNsdm5b not areaid.ce
+  mvPPeri: mvP not areaid.ce
+  mvPDiffNonTapPeri: mvPDiffNonTap not areaid.ce
+  mvPInNwellPeri: mvPInNwell not areaid.ce
+  mvPsdm5aPeri: mvPsdm5a not areaid.ce
+  mvPsdm5bPeri: mvPsdm5b not areaid.ce
+  mvnFetsPoly7Peri: mvnFetsPoly7 not areaid.ce
+  mvnGateLPeri: mvnGateL not areaid.ce
+  mvndcPeri: mvndc not areaid.ce
+  mvndicPeri: mvndic not areaid.ce
+  mvndiffPeri: mvndiff not areaid.ce
+  mvnfetPeri: mvnfet not areaid.ce
+  mvnfetesdPeri: mvnfetesd not areaid.ce
+  mvnnfetPeri: mvnnfet not areaid.ce
+  mvnscPeri: mvnsc not areaid.ce
+  mvnsdPeri: mvnsd not areaid.ce
+  mvnsdLenPeri: mvnsdLen not areaid.ce
+  mvpdcPeri: mvpdc not areaid.ce
+  mvpdicPeri: mvpdic not areaid.ce
+  mvpdiffPeri: mvpdiff not areaid.ce
+  mvpscPeri: mvpsc not areaid.ce
+  mvpsdPeri: mvpsd not areaid.ce
+  mvpsdLenPeri: mvpsdLen not areaid.ce
+  mvvarPeri: mvvar not areaid.ce
+  nActiveNonFetPeri: nActiveNonFet not areaid.ce
+  nActiveNonTapPeri: nActiveNonTap not areaid.ce
+  nDiffContPeri: nDiffCont not areaid.ce
+  nFetsPeri: nFets not areaid.ce
+  nFetsPoly7Peri: nFetsPoly7 not areaid.ce
+  nGateLvPeri: nGateLv not areaid.ce
+  nGateMvPeri: nGateMv not areaid.ce
+  nTapsPeri: nTaps not areaid.ce
+  ndcPeri: ndc not areaid.ce
+  ndicPeri: ndic not areaid.ce
+  ndiffPeri: ndiff not areaid.ce
+  nscPeri: nsc not areaid.ce
+  nsdPeri: nsd not areaid.ce
+  nsdLenPeri: nsdLen not areaid.ce
+  nsdm5aPeri: nsdm5a not areaid.ce
+  nsdm5bPeri: nsdm5b not areaid.ce
+  nsonosPeri: nsonos not areaid.ce
+  nsonosOffBoundaryPeri: nsonosOffBoundary not areaid.ce
+  nsonosOffDnwellPeri: nsonosOffDnwell not areaid.ce
+  ntapMissingPeri: ntapMissing not areaid.ce
+  pActiveNonFetPeri: pActiveNonFet not areaid.ce
+  pActiveNonTapPeri: pActiveNonTap not areaid.ce
+  pDiffAllPeri: pDiffAll not areaid.ce
+  pDiffAtDnwellPeri: pDiffAtDnwell not areaid.ce
+  pDiffContPeri: pDiffCont not areaid.ce
+  pDiffInVarWellPeri: pDiffInVarWell not areaid.ce
+  pFetsPeri: pFets not areaid.ce
+  pFetsPoly7Peri: pFetsPoly7 not areaid.ce
+  pGateMvPeri: pGateMv not areaid.ce
+  pGatesPoly6Peri: pGatesPoly6 not areaid.ce
+  pTapsPeri: pTaps not areaid.ce
+  pTapsInNwellPeri: pTapsInNwell not areaid.ce
+  pdcPeri: pdc not areaid.ce
+  pdicPeri: pdic not areaid.ce
+  pdiffPeri: pdiff not areaid.ce
+  pfetlvtPeri: pfetlvt not areaid.ce
+  pfetsNoHvtPeri: pfetsNoHvt not areaid.ce
+  polyNonFetPeri: polyNonFet not areaid.ce
+  polyPlainPeri: polyPlain not areaid.ce
+  polyResPeri: polyRes not areaid.ce
+  precResPeri: precRes not areaid.ce
+  pscPeri: psc not areaid.ce
+  psdPeri: psd not areaid.ce
+  psdLenPeri: psdLen not areaid.ce
+  psdm5aPeri: psdm5a not areaid.ce
+  psdm5bPeri: psdm5b not areaid.ce
+  ptapMissingPeri: ptapMissing not areaid.ce
+  rpmMvNPeri: rpmMvN not areaid.ce
+  rpmNDiffPeri: rpmNDiff not areaid.ce
+  rpmPolyPeri: rpmPoly not areaid.ce
+  varPeri: var not areaid.ce
+  varAllPeri: varAll not areaid.ce
+  varPolyOffNwellPeri: varPolyOffNwell not areaid.ce
+  varhvtPeri: varhvt not areaid.ce
+  xpcPeri: xpc not areaid.ce
 
 layers:
   - name: dnwell

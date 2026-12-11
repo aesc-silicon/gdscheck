@@ -27,6 +27,13 @@ fn typed(l: &'static str, marks: &[&'static str], x: f64, y: f64, w: f64, h: f64
     v
 }
 
+/// `shapes` under the SRAM core marker, which the device decks read off: what a rule
+/// reports of them drawn in the periphery, it leaves alone in the core.
+fn in_core(mut shapes: Vec<Shape>) -> Vec<Shape> {
+    shapes.push(Rect("areaid.ce", [-5.0, -5.0, 10.0, 10.0]));
+    shapes
+}
+
 const NDIFF: (&str, &[&str]) = ("diff", &["nsdm"]);
 const PDIFF: (&str, &[&str]) = ("diff", &["psdm"]);
 const NTAP: (&str, &[&str]) = ("tap", &["nsdm"]);
@@ -91,6 +98,8 @@ fn fet_beside(implant: &'static str, other: &'static str, well: bool, d: f64) ->
 
 fn devdiff(c: &Corpus<'_>) {
     let d = "devdiff";
+    let near = || off_well(NDIFF, c.v("difftap.9", "min_space", 0.34) - STEP);
+    c.pair(d, "difftap.9", "incore", in_core(near()), near());
     let s = c.v("difftap.3", "min_space", 0.27);
     let lvmv = |g| beside(PTAP, None, MVNDIFF, None, g);
     c.pair(d, "difftap.3", "lvmv", lvmv(s), lvmv(s - STEP));
@@ -301,6 +310,8 @@ fn varactor(marks: &[&'static str], gap: f64) -> Vec<Shape> {
 
 fn devgate(c: &Corpus<'_>) {
     let d = "devgate";
+    const CORE: &str = "devcore";
+    const LV: &str = "diffContactLvPeri";
     let l = c.v("poly.1b", "min_width", 0.35);
     let lvt = |l| {
         Fet {
@@ -312,23 +323,29 @@ fn devgate(c: &Corpus<'_>) {
     c.pair(d, "poly.1b", "short", lvt(l), lvt(l - STEP));
 
     for (case, f, layers) in [
-        ("n", Fet::lv(K_N), ["nDiffPastGate", "nFetsPoly7"]),
-        ("p", Fet::lv(K_P), ["pDiffPastGate", "pFetsPoly7"]),
-        ("mvn", Fet::mv(K_MVN), ["mvnDiffPastGate", "mvnFetsPoly7"]),
-        ("mvp", Fet::mv(K_MVP), ["mvpDiffPastGate", "pGateMv"]),
+        ("n", Fet::lv(K_N), ["nDiffPastGate", "nFetsPoly7Peri"]),
+        ("p", Fet::lv(K_P), ["pDiffPastGate", "pFetsPoly7Peri"]),
+        (
+            "mvn",
+            Fet::mv(K_MVN),
+            ["mvnDiffPastGate", "mvnFetsPoly7Peri"],
+        ),
+        ("mvp", Fet::mv(K_MVP), ["mvpDiffPastGate", "pGateMvPeri"]),
     ] {
         let s = c.vl("poly.7", "min_enclosure", &layers, 0.25);
         let g = |s| Fet { sr: s, ..f }.draw();
         c.pair(d, "poly.7", case, g(s), g(s - STEP));
     }
-    for (case, f, layer, v) in [
-        ("std", Fet::lv(K_N), "fetsStd", 0.13),
-        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.13),
-        ("core", Fet::lv(K_CORE), "fetsCore", 0.11),
+    // The core's transistors are devcore's: the device decks read off the marker.
+    for (deck, case, f, layer, v) in [
+        (d, "std", Fet::lv(K_N), "fetsStdPeri", 0.13),
+        (d, "sc", Fet::lv(K_SCN), "fetsSpecialPeri", 0.13),
+        (d, "sonos", Fet::lv(K_SONOS), "nsonosPeri", 0.11),
+        (CORE, "core", Fet::lv(K_CORE), "fetsCe", 0.11),
     ] {
         let e = c.vl("poly.8", "min_enclosure", &["polyPastGate", layer], v);
         let g = |cap| Fet { cap, ..f }.draw();
-        c.pair(d, "poly.8", case, g(e), g(e - STEP));
+        c.pair(deck, "poly.8", case, g(e), g(e - STEP));
     }
 
     // A gate that steps across the diffusion, against a straight one.
@@ -354,14 +371,14 @@ fn devgate(c: &Corpus<'_>) {
     c.pair(d, "poly.11", "step", wide.draw(), stepped);
 
     for (case, f, layer) in [
-        ("mvn", Fet::mv(K_MVN), "mvnGateL"),
-        ("mvp", Fet::mv(K_MVP), "pGateMv"),
+        ("mvn", Fet::mv(K_MVN), "mvnGateLPeri"),
+        ("mvp", Fet::mv(K_MVP), "pGateMvPeri"),
     ] {
         let l = c.vl("poly.13", "min_gate_length", &[layer, "poly"], 0.5);
         let g = |l| Fet { l, ..f }.draw();
         c.pair(d, "poly.13", case, g(l), g(l - STEP));
     }
-    let l = c.vl("poly.13", "min_gate_length", &["mvvar", "poly"], 0.5);
+    let l = c.vl("poly.13", "min_gate_length", &["mvvarPeri", "poly"], 0.5);
     let mvvar = |l: f64| {
         let mut v = typed("tap", &["nsdm", "hvi"], 0.0, 0.0, 2.0, 0.6);
         v.push(bx("poly", 0.75, -0.13, l, 0.86));
@@ -370,16 +387,16 @@ fn devgate(c: &Corpus<'_>) {
     };
     c.pair(d, "poly.13", "mvvar", mvvar(l), mvvar(l - STEP));
 
-    for (case, f, layer, v) in [
-        ("std", Fet::lv(K_N), "fetsStd", 0.42),
-        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.36),
-        ("core", Fet::lv(K_CORE), "nfetCore", 0.21),
-        ("sonos", Fet::lv(K_SONOS), "nsonos", 0.21),
-        ("ppu", Fet::lv(K_PPU), "ppu", 0.14),
+    for (deck, case, f, layer, v) in [
+        (d, "std", Fet::lv(K_N), "fetsStdPeri", 0.42),
+        (d, "sc", Fet::lv(K_SCN), "fetsSpecialPeri", 0.36),
+        (CORE, "core", Fet::lv(K_CORE), "nfetCore", 0.21),
+        (d, "sonos", Fet::lv(K_SONOS), "nsonosPeri", 0.21),
+        (CORE, "ppu", Fet::lv(K_PPU), "ppu", 0.14),
     ] {
         let w = c.vl("difftap.2", "min_gate_length", &[layer, "diffTap"], v);
         let g = |w| Fet { w, ..f }.draw();
-        c.pair(d, "difftap.2", case, g(w), g(w - STEP));
+        c.pair(deck, "difftap.2", case, g(w), g(w - STEP));
     }
 
     let g = c.v("licon.9", "min_space", 0.235);
@@ -388,6 +405,7 @@ fn devgate(c: &Corpus<'_>) {
     let g = c.v("licon.14", "min_space", 0.19);
     let n = |g| pc_beside(NDIFF, false, g);
     c.pair(d, "licon.14", "ndiff", n(g), n(g - STEP));
+    c.pair(d, "licon.14", "incore", in_core(n(g - STEP)), n(g - STEP));
 
     let g = c.v("licon.10", "min_space", 0.25);
     c.pair(
@@ -400,18 +418,41 @@ fn devgate(c: &Corpus<'_>) {
     let mv = |g| varactor(&["nsdm", "hvi"], g);
     c.pair(d, "licon.10", "mvvar", mv(g), mv(g - STEP));
 
-    for (case, f, layer, v) in [
-        ("lv", Fet::lv(K_N), "fetsLvContact", 0.055),
-        ("hvt", Fet::lv(K_PHVT), "fetsLvContact", 0.055),
-        ("sc", Fet::lv(K_SCN), "fetsSpecial", 0.05),
-        ("core", Fet::lv(K_CORE), "nfetCore", 0.04),
-        ("ppu", Fet::lv(K_PPU), "ppu", 0.04),
-        ("sonos", Fet::lv(K_SONOS), "nsonos", 0.075),
+    for (deck, case, f, contact, layer, v) in [
+        (d, "lv", Fet::lv(K_N), LV, "fetsLvContactPeri", 0.055),
+        (d, "hvt", Fet::lv(K_PHVT), LV, "fetsLvContactPeri", 0.055),
+        (d, "sc", Fet::lv(K_SCN), LV, "fetsSpecialPeri", 0.05),
+        (
+            CORE,
+            "core",
+            Fet::lv(K_CORE),
+            "diffContactLv",
+            "nfetCore",
+            0.04,
+        ),
+        (CORE, "ppu", Fet::lv(K_PPU), "diffContactLv", "ppu", 0.04),
+        (d, "sonos", Fet::lv(K_SONOS), LV, "nsonosPeri", 0.075),
     ] {
-        let g = c.vl("licon.11", "min_space", &["diffContactLv", layer], v);
-        c.pair(d, "licon.11", case, f.contact(g), f.contact(g - STEP));
+        let g = c.vl("licon.11", "min_space", &[contact, layer], v);
+        c.pair(deck, "licon.11", case, f.contact(g), f.contact(g - STEP));
     }
-    let g = c.vl("licon.11", "min_space", &["diffContactMv", "mvnfet"], 0.055);
+    // In the core the gate is a core transistor, and devcore's to check.
+    let near = || Fet::lv(K_N).contact(0.055 - STEP);
+    c.pair(d, "licon.11", "incore", in_core(near()), near());
+    let short = || {
+        Fet {
+            sr: 0.25 - STEP,
+            ..Fet::lv(K_N)
+        }
+        .draw()
+    };
+    c.pair(d, "poly.7", "incore", in_core(short()), short());
+    let g = c.vl(
+        "licon.11",
+        "min_space",
+        &["diffContactMvPeri", "mvnfetPeri"],
+        0.055,
+    );
     let f = Fet::mv(K_MVN);
     c.pair(d, "licon.11", "mv", f.contact(g), f.contact(g - STEP));
 }
@@ -576,7 +617,12 @@ fn devwell(c: &Corpus<'_>) {
     };
     c.pair(d, "hvi.5", "lvnwell", hvi(0.7), hvi(0.7 - STEP));
 
-    let g = c.vl("hvtp.4", "min_space", &["hvtpDevs", "pfetsNoHvt"], 0.36);
+    let g = c.vl(
+        "hvtp.4",
+        "min_space",
+        &["hvtpDevsPeri", "pfetsNoHvtPeri"],
+        0.36,
+    );
     let p = |g| two_gates("psdm", "hvtp", None, true, g);
     c.pair(d, "hvtp.4", "pfet", p(g), p(g - STEP));
     let g = c.v("lvtn.3a", "min_space", 0.36);
@@ -672,6 +718,22 @@ fn devlicon(c: &Corpus<'_>) {
         let f = |e| contact_in(t, well, 1.0, e, 0.415);
         c.pair(d, "licon.5a", case, f(e), f(e - STEP));
     }
+    let f = |e| contact_in(NDIFF, false, 1.0, e, 0.415);
+    c.pair(d, "licon.5a", "incore", in_core(f(e - STEP)), f(e - STEP));
+    // A contact beside the core, on a diffusion that runs on into it: the marker ends
+    // 0.01 short of the contact, and the diffusion under it still encloses the contact.
+    let beside_core = |e: f64| {
+        let mut v = f(e);
+        v.push(Rect("areaid.ce", [-1.0, -1.0, e - 0.01, 2.0]));
+        v
+    };
+    c.pair(
+        d,
+        "licon.5a",
+        "atcore",
+        beside_core(e),
+        beside_core(e - STEP),
+    );
     // Near the left end, and as far from top and bottom as the diffusion allows.
     let e = c.v("licon.5c", "min_enclosure", 0.06);
     for (case, t, well) in [("n", NDIFF, false), ("p", PDIFF, true)] {
@@ -715,6 +777,8 @@ fn devlicon(c: &Corpus<'_>) {
     };
     let pc = |h: f64, x: f64, y: f64| pc_npc(h, x, y, 0.1);
     let e = c.v("licon.8", "min_enclosure", 0.05);
+    let near = || pc(1.0, e - STEP, 0.415);
+    c.pair(d, "licon.8", "incore", in_core(near()), near());
     c.pair(
         d,
         "licon.8",
@@ -800,6 +864,7 @@ fn devpoly(c: &Corpus<'_>) {
     let g = c.v("poly.4", "min_space", 0.075);
     let f = |g| poly_beside(NDIFF, false, g);
     c.pair(d, "poly.4", "side", f(g), f(g - STEP));
+    c.pair(d, "poly.4", "incore", in_core(f(g - STEP)), f(g - STEP));
     // A transistor's poly meets its diffusion at the gate's corners; a poly square off
     // the diffusion's corner does not.
     let corner = |g: f64| {
@@ -1001,7 +1066,7 @@ fn devmisc(c: &Corpus<'_>) {
         var_gate(0.5, w, 0.5, 0.5, 1.0),
         var_gate(0.5, w - STEP, 0.5, 0.5, 1.0),
     );
-    let o = c.vl("var.4", "min_enclosure", &["varPastGate", "var"], 0.25);
+    let o = c.vl("var.4", "min_enclosure", &["varPastGate", "varPeri"], 0.25);
     c.pair(
         d,
         "var.4",

@@ -6,165 +6,165 @@
 rules:
   - id: licon.1b
     check: min_width
-    layers: [xpc]
+    layers: [xpcPeri]
     value: 0.35
   - id: licon.1c
     check: min_area
-    layers: [xpc]
+    layers: [xpcPeri]
     value: 0.7
   - id: licon.2
     check: min_space
-    layers: [nDiffCont, pDiffCont]
+    layers: [nDiffContPeri, pDiffContPeri]
     value: 0.17
     params:
       abutting: report
   - id: licon.5a
     check: min_enclosure
-    layers: [nDiffPastGate, ndc]
+    layers: [nDiffPastGate, ndcPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [pDiffPastGate, pdc]
+    layers: [pDiffPastGate, pdcPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [ndiode, ndic]
+    layers: [ndiode, ndicPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [pdiode, pdic]
+    layers: [pdiode, pdicPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [mvnDiffPastGate, mvndc]
+    layers: [mvnDiffPastGate, mvndcPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [mvpDiffPastGate, mvpdc]
+    layers: [mvpDiffPastGate, mvpdcPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [mvndiode, mvndic]
+    layers: [mvndiode, mvndicPeri]
     value: 0.04
   - id: licon.5a
     check: min_enclosure
-    layers: [mvpdiode, mvpdic]
+    layers: [mvpdiode, mvpdicPeri]
     value: 0.04
   - id: licon.5b
     check: min_space
-    layers: [psc, nActiveNonTap]
+    layers: [pscPeri, nActiveNonTapPeri]
     value: 0.06
     params:
       abutting: report
   - id: licon.5b
     check: min_space
-    layers: [nsc, pActiveNonTap]
+    layers: [nscPeri, pActiveNonTapPeri]
     value: 0.06
     params:
       abutting: report
   - id: licon.5b
     check: min_space
-    layers: [mvpsc, mvNDiffNonTap]
+    layers: [mvpscPeri, mvNDiffNonTapPeri]
     value: 0.06
     params:
       abutting: report
   - id: licon.5b
     check: min_space
-    layers: [mvnsc, mvPDiffNonTap]
+    layers: [mvnscPeri, mvPDiffNonTapPeri]
     value: 0.06
     params:
       abutting: report
   - id: licon.5c
     check: min_enclosure
-    layers: [nDiffPastGate, ndc]
+    layers: [nDiffPastGate, ndcPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [pDiffPastGate, pdc]
+    layers: [pDiffPastGate, pdcPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [ndiode, ndic]
+    layers: [ndiode, ndicPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [pdiode, pdic]
+    layers: [pdiode, pdicPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [mvnDiffPastGate, mvndc]
+    layers: [mvnDiffPastGate, mvndcPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [mvpDiffPastGate, mvpdc]
+    layers: [mvpDiffPastGate, mvpdcPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [mvndiode, mvndic]
+    layers: [mvndiode, mvndicPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.5c
     check: min_enclosure
-    layers: [mvpdiode, mvpdic]
+    layers: [mvpdiode, mvpdicPeri]
     value: 0.06
     params:
       sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
-    layers: [nscEncl, nsc]
+    layers: [nscEncl, nscPeri]
     value: 0.12
     params:
       sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
-    layers: [pscEncl, psc]
+    layers: [pscEncl, pscPeri]
     value: 0.12
     params:
       sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
-    layers: [mvnsd, mvnsc]
+    layers: [mvnsd, mvnscPeri]
     value: 0.12
     params:
       sides: corner
       interacting_only: 1
   - id: licon.7
     check: min_enclosure
-    layers: [mvpsd, mvpsc]
+    layers: [mvpsd, mvpscPeri]
     value: 0.12
     params:
       sides: corner
       interacting_only: 1
   - id: licon.8
     check: min_enclosure
-    layers: [pcEncl, pc]
+    layers: [pcEncl, pcPeri]
     value: 0.05
   - id: licon.8a
     check: min_enclosure
-    layers: [pcEncl, pc]
+    layers: [pcEncl, pcPeri]
     value: 0.08
     params:
       sides: corner
