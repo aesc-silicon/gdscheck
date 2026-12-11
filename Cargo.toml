@@ -71,6 +71,9 @@ serde_norway = "0.9"
 flate2 = "1"
 quick-xml = { version = "0.42", features = ["serialize"] }
 rayon = "1"
-libc = "0.2"
 smallvec = { version = "1.13", features = ["union", "const_generics"] }
 i_overlay = "9.0.0"
+
+# malloc_trim and mallopt, which only glibc has.
+[target.'cfg(all(target_os = "linux", target_env = "gnu"))'.dependencies]
+libc = "0.2"

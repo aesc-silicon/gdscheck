@@ -200,14 +200,16 @@ pub fn trim() {
 /// design at 14.0 GB against 12.9, at the same speed.  One arena per thread is the
 /// point where the memory is had for nothing.
 pub fn cap_arenas(n: usize) {
-    if std::env::var_os("MALLOC_ARENA_MAX").is_some() {
-        return;
-    }
     #[cfg(all(target_os = "linux", target_env = "gnu"))]
-    // SAFETY: mallopt sets an allocator parameter and touches nothing else.
-    unsafe {
-        libc::mallopt(libc::M_ARENA_MAX, n.clamp(1, i32::MAX as usize) as i32);
+    if std::env::var_os("MALLOC_ARENA_MAX").is_none() {
+        // SAFETY: mallopt sets an allocator parameter and touches nothing else.
+        unsafe {
+            libc::mallopt(libc::M_ARENA_MAX, n.clamp(1, i32::MAX as usize) as i32);
+        }
     }
+    // Only glibc has arenas to cap.
+    #[cfg(not(all(target_os = "linux", target_env = "gnu")))]
+    let _ = n;
 }
 
 /// The resident set of this process, in bytes.
