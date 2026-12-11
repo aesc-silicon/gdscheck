@@ -32,15 +32,15 @@ rules:
       abutting: report
   - id: dnwell.5
     check: forbidden
-    layers: [pDiffAtDnwell]
+    layers: [pDiffAtDnwellPeri]
     value: 0.0
   - id: tunm.6a
     check: forbidden
-    layers: [nsonosOffDnwell]
+    layers: [nsonosOffDnwellPeri]
     value: 0.0
   - id: tunm.8
     check: forbidden
-    layers: [nsonosOffBoundary]
+    layers: [nsonosOffBoundaryPeri]
     value: 0.0
   - id: hvi.5
     check: forbidden
@@ -48,25 +48,25 @@ rules:
     value: 0.0
   - id: hvtp.4
     check: min_space
-    layers: [hvtpDevs, pfetsNoHvt]
+    layers: [hvtpDevsPeri, pfetsNoHvtPeri]
     value: 0.36
     params:
       abutting: report
   - id: hvtp.4
     check: min_space
-    layers: [hvtpDevs, var]
+    layers: [hvtpDevsPeri, varPeri]
     value: 0.36
     params:
       abutting: report
   - id: lvtn.3a
     check: min_space
-    layers: [lvtnDevs, fetsNoLvt]
+    layers: [lvtnDevsPeri, fetsNoLvtPeri]
     value: 0.36
     params:
       abutting: report
   - id: lvtn.9
     check: min_space
-    layers: [lvtnDevs, hvtDevs]
+    layers: [lvtnDevsPeri, hvtDevsPeri]
     value: 0.74
     params:
       abutting: report
