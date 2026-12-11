@@ -7,19 +7,19 @@
 rules:
   - id: poly.4
     check: min_space
-    layers: [polyNonFet, diffNonFet]
+    layers: [polyNonFetPeri, diffNonFetPeri]
     value: 0.075
     params:
       facing: x
   - id: poly.4
     check: min_space
-    layers: [polyNonFet, diffNonFet]
+    layers: [polyNonFetPeri, diffNonFetPeri]
     value: 0.075
     params:
       facing: y
   - id: poly.4
     check: min_space
-    layers: [polyNonFet, diffNonFet]
+    layers: [polyNonFetPeri, diffNonFetPeri]
     value: 0.075
     params:
       facing: none
@@ -27,19 +27,19 @@ rules:
       gap_outside: fetCorner
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, nsd]
+    layers: [polyNonFetPeri, nsdPeri]
     value: 0.055
     params:
       facing: x
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, nsd]
+    layers: [polyNonFetPeri, nsdPeri]
     value: 0.055
     params:
       facing: y
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, nsd]
+    layers: [polyNonFetPeri, nsdPeri]
     value: 0.055
     params:
       facing: none
@@ -47,19 +47,19 @@ rules:
       gap_outside: nVarCorner
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, psd]
+    layers: [polyNonFetPeri, psdPeri]
     value: 0.055
     params:
       facing: x
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, psd]
+    layers: [polyNonFetPeri, psdPeri]
     value: 0.055
     params:
       facing: y
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, psd]
+    layers: [polyNonFetPeri, psdPeri]
     value: 0.055
     params:
       facing: none
@@ -67,19 +67,19 @@ rules:
       gap_outside: pVarCorner
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, mvnsd]
+    layers: [polyNonFetPeri, mvnsdPeri]
     value: 0.055
     params:
       facing: x
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, mvnsd]
+    layers: [polyNonFetPeri, mvnsdPeri]
     value: 0.055
     params:
       facing: y
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, mvnsd]
+    layers: [polyNonFetPeri, mvnsdPeri]
     value: 0.055
     params:
       facing: none
@@ -87,70 +87,70 @@ rules:
       gap_outside: mvVarCorner
   - id: poly.5
     check: min_space
-    layers: [polyNonFet, mvpsd]
+    layers: [polyNonFetPeri, mvpsdPeri]
     value: 0.055
     params:
       abutting: report
   - id: poly.9
     check: min_space
-    layers: [polyRes, diffTap]
+    layers: [polyResPeri, diffTapPeri]
     value: 0.48
     params:
       abutting: report
   - id: poly.9
     check: min_space
-    layers: [precRes, polyPlain]
+    layers: [precResPeri, polyPlainPeri]
     value: 0.48
     params:
       abutting: report
   - id: poly.9
     check: min_space
-    layers: [mrp1, polyPlain]
+    layers: [mrp1Peri, polyPlainPeri]
     value: 0.48
   - id: rpm.6
     check: forbidden
-    layers: [rpmNDiff]
+    layers: [rpmNDiffPeri]
     value: 0.0
     description: "rpm.3 + rpm.6: n-diffusion within 0.525 of a precision resistor"
   - id: rpm.7
     check: forbidden
-    layers: [rpmPoly]
+    layers: [rpmPolyPeri]
     value: 0.0
     description: "rpm.3 + rpm.7: unrelated poly within 0.4 of a precision resistor"
   - id: rpm.9
     check: forbidden
-    layers: [rpmMvN]
+    layers: [rpmMvNPeri]
     value: 0.0
     description: "rpm.3 + rpm.9: MV n-device within 0.585 of a precision resistor"
   - id: psdm.5a
     check: forbidden
-    layers: [psdm5a]
+    layers: [psdm5aPeri]
     value: 0.0
   - id: psdm.5b
     check: forbidden
-    layers: [psdm5b]
+    layers: [psdm5bPeri]
     value: 0.0
   - id: nsdm.5a
     check: forbidden
-    layers: [nsdm5a]
+    layers: [nsdm5aPeri]
     value: 0.0
   - id: nsdm.5b
     check: forbidden
-    layers: [nsdm5b]
+    layers: [nsdm5bPeri]
     value: 0.0
   - id: psdm.5a
     check: forbidden
-    layers: [mvPsdm5a]
+    layers: [mvPsdm5aPeri]
     value: 0.0
   - id: psdm.5b
     check: forbidden
-    layers: [mvPsdm5b]
+    layers: [mvPsdm5bPeri]
     value: 0.0
   - id: nsdm.5a
     check: forbidden
-    layers: [mvNsdm5a]
+    layers: [mvNsdm5aPeri]
     value: 0.0
   - id: nsdm.5b
     check: forbidden
-    layers: [mvNsdm5b]
+    layers: [mvNsdm5bPeri]
     value: 0.0
